@@ -6,26 +6,21 @@
  * submit the sitemap in Google Search Console for Google.
  *
  * Usage:
- *   SITE_URL=https://setu.vercel.app node scripts/indexnow.mjs
- *   npm run indexnow -- --site https://setu.vercel.app
+ *   SITE_URL=https://setu-news.vercel.app node scripts/indexnow.mjs
+ *   npm run indexnow -- --site https://setu-news.vercel.app
  *
- * The key file public/<key>.txt must be deployed at the site root (it is
- * committed to the repo on purpose — that is how IndexNow verifies us).
+ * The key comes from the INDEXNOW_KEY env var (never committed). IndexNow
+ * verifies ownership by fetching https://<host>/<key>.txt — host that file
+ * at the site root (any static host) before pinging, or skip IndexNow.
  */
-import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-
-const dir = dirname(fileURLToPath(import.meta.url));
-const publicDir = join(dir, "..", "public");
-const key = readdirSync(publicDir).find((f) => /^[0-9a-f]{8,128}\.txt$/i.test(f))?.replace(/\.txt$/, "");
-if (!key) {
-  console.error("No IndexNow key file (8-128 hex chars) found in public/");
+const key = process.env.INDEXNOW_KEY?.trim();
+if (!key || !/^[0-9a-f]{8,128}$/i.test(key)) {
+  console.error("INDEXNOW_KEY env var required (8-128 hex chars). Generate one, host <key>.txt at the site root, then re-run.");
   process.exit(1);
 }
 
 const siteArg = process.argv.includes("--site") ? process.argv[process.argv.indexOf("--site") + 1] : undefined;
-const base = (siteArg || process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://setu.vercel.app").replace(/\/$/, "");
+const base = (siteArg || process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://setu-news.vercel.app").replace(/\/$/, "");
 const host = new URL(base).host;
 
 async function urlsFromSitemap(path) {

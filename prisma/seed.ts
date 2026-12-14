@@ -1,9 +1,12 @@
 /**
  * Seed data for Setu.
  *
- * Every article here is fictional sample content, written to demonstrate the
- * trilingual workflow. It is flagged with `demo: true` and labelled in the UI.
+ * Bootstrap data (topics, newsroom accounts, verified feeds, official calendar)
+ * is always created. Fictional sample articles, comments, sample price readings
+ * and community events are only kept when `SEED_DEMO=true`; otherwise they are
+ * removed so the public site starts clean for the owner's own reporting.
  */
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -34,6 +37,8 @@ function tagSlug(name: string) {
 }
 
 async function main() {
+  const seedDemo = process.env.SEED_DEMO === "true";
+
   console.log("Clearing existing data…");
   await db.socialPost.deleteMany();
   await db.wireItem.deleteMany();
@@ -51,11 +56,22 @@ async function main() {
   await db.user.deleteMany();
 
   console.log("Creating people…");
+  // Passwords are never committed: set SEED_ADMIN_PASSWORD / SEED_EDITOR_PASSWORD /
+  // SEED_READER_PASSWORD in your local .env, or the seed generates a random one
+  // and prints it once at the end (store it, then change it after first sign-in).
+  const seedPassword = (envName: string) => {
+    const fromEnv = process.env[envName];
+    if (fromEnv) return { value: fromEnv, generated: false };
+    return { value: `${randomBytes(14).toString("base64url")}A1!`, generated: true };
+  };
+  const adminPw = seedPassword("SEED_ADMIN_PASSWORD");
+  const editorPw = seedPassword("SEED_EDITOR_PASSWORD");
+  const readerPw = seedPassword("SEED_READER_PASSWORD");
   const [adminHash, editorHash, readerHash, reader2Hash] = await Promise.all([
-    bcrypt.hash("REDACTED", 12),
-    bcrypt.hash("REDACTED", 12),
-    bcrypt.hash("REDACTED", 12),
-    bcrypt.hash("REDACTED", 12),
+    bcrypt.hash(adminPw.value, 12),
+    bcrypt.hash(editorPw.value, 12),
+    bcrypt.hash(readerPw.value, 12),
+    bcrypt.hash(readerPw.value, 12),
   ]);
 
   const admin = await db.user.create({
@@ -674,7 +690,7 @@ Das Spiel wird kostenlos gestreamt; der Verband bittet Schulen, es im Unterricht
     data: { userId: reader.id, articleId: tiharArticle },
   });
 
-  console.log("Creating price history…");
+  if (seedDemo) console.log("Creating sample price history…");
   const priceSeed: {
     metric: string;
     label: string;
@@ -740,22 +756,24 @@ Das Spiel wird kostenlos gestreamt; der Verband bittet Schulen, es im Unterricht
     },
   ];
 
-  for (const series of priceSeed) {
-    await db.pricePoint.createMany({
-      data: series.values.map((value, index) => ({
-        metric: series.metric,
-        label: series.label,
-        unit: series.unit,
-        currency: series.currency,
-        region: series.region,
-        value,
-        source: series.source,
-        recordedAt: daysAgo(series.values.length - 1 - index, 8),
-      })),
-    });
+  if (seedDemo) {
+    for (const series of priceSeed) {
+      await db.pricePoint.createMany({
+        data: series.values.map((value, index) => ({
+          metric: series.metric,
+          label: series.label,
+          unit: series.unit,
+          currency: series.currency,
+          region: series.region,
+          value,
+          source: series.source,
+          recordedAt: daysAgo(series.values.length - 1 - index, 8),
+        })),
+      });
+    }
   }
 
-  console.log("Creating wire sources…");
+  console.log("Creating dormant wire sources (engine decommissioned)…");
   await db.source.createMany({
     data: [
       {
@@ -904,9 +922,10 @@ Das Spiel wird kostenlos gestreamt; der Verband bittet Schulen, es im Unterricht
       },
     ],
   });
+  await db.source.updateMany({ data: { enabled: false, autoDraft: false, autoPublish: false } });
 
-  console.log("Creating calendar submissions…");
-  await db.calendarEvent.createMany({
+  if (seedDemo) console.log("Creating sample community dates…");
+  if (seedDemo) await db.calendarEvent.createMany({
     data: [
       {
         date: daysAgo(-9, 0),
@@ -939,12 +958,24 @@ Das Spiel wird kostenlos gestreamt; der Verband bittet Schulen, es im Unterricht
     ],
   });
 
+  if (!seedDemo) {
+    await db.article.deleteMany({ where: { demo: true } });
+    await db.user.deleteMany({ where: { email: { in: ["maya@example.com", "jonas@example.com"] } } });
+    console.log("Sample articles and demo reader accounts removed — the public site is clean for real reporting.");
+    console.log("Run with SEED_DEMO=true if you want the fictional demo newsroom instead.");
+  }
+
   console.log("\nSeed complete.");
   console.log("--------------------------------------------------");
-  console.log("Admin   admin@setu.news   / REDACTED");
-  console.log("Editor  editor@setu.news  / REDACTED");
-  console.log("Reader  maya@example.com  / REDACTED");
-  console.log("Reader  jonas@example.com / REDACTED");
+  const describePw = (envName: string, pw: { value: string; generated: boolean }) =>
+    pw.generated
+      ? `${envName} (generated): ${pw.value}`
+      : `${envName} (from env — not shown)`;
+  console.log(describePw("Admin   admin@setu.news", adminPw));
+  console.log(describePw("Editor  editor@setu.news", editorPw));
+  if (adminPw.generated || editorPw.generated) {
+    console.log("Store generated passwords now, then change them after first sign-in.");
+  }
   console.log("--------------------------------------------------");
   console.log(`Editor desk: ${admin.name} & ${editor.name}`);
 }

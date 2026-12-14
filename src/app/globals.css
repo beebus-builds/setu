@@ -88,6 +88,43 @@
   }
 }
 
+/* Dark edition — token flip on <html class="dark">. Components use semantic
+ * tokens (paper/ink/line/surface), so this restyles the whole site without
+ * touching components. Ink bands (.bg-ink/.bg-night: ticker, hero cards,
+ * editions band, footer) stay dark via scoped variables: inside them,
+ * paper-colored text stays light and ink-colored text stays dark. */
+@layer base {
+  .dark {
+    --color-paper: #14110c;
+    --color-paper-deep: #1d1811;
+    --color-surface: #221c14;
+    --color-ink: #f2ead9;
+    --color-ink-soft: #d9cdb8;
+    --color-muted: #a79a87;
+    --color-line: #3b3223;
+    --color-accent: #d64550;
+    --color-accent-dark: #b93340;
+    --color-jade: #3ecf9e;
+    color-scheme: dark;
+  }
+
+  .dark .bg-ink {
+    background-color: var(--color-night);
+  }
+
+  .dark .bg-ink,
+  .dark .bg-night {
+    --color-paper: #faf7f1;
+    --color-paper-deep: #17120e;
+    --color-ink: #17120e;
+  }
+
+  .dark ::selection {
+    background: #7a2b32;
+    color: #f7e8e8;
+  }
+}
+
 @utility wrap {
   width: 100%;
   max-width: 80rem;

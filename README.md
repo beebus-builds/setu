@@ -24,17 +24,19 @@ client and loads sample content, three people and a few comments. The site
 redirects `/` to the reader's saved edition, falling back to their browser
 language.
 
-### Demo accounts
+### Newsroom accounts (created by the seed)
 
-| Role   | Email                | Password          |
-| ------ | -------------------- | ----------------- |
-| Admin  | `admin@setu.news`    | `REDACTED`  |
-| Editor | `editor@setu.news`   | `REDACTED`   |
-| Reader | `maya@example.com`   | `REDACTED` |
-| Reader | `jonas@example.com`  | `REDACTED` |
+| Role   | Email             |
+| ------ | ----------------- |
+| Admin  | `admin@setu.news` |
+| Editor | `editor@setu.news` |
 
-**Change or delete these accounts before going live.** The login page shows them
-for convenience in this demo build.
+Passwords are **never committed to this repository**. Set `SEED_ADMIN_PASSWORD`
+and `SEED_EDITOR_PASSWORD` in your local `.env` before seeding; if unset, the
+seed generates a random password and prints it once — store it in your password
+manager immediately and change it after first sign-in. Demo reader accounts
+(`maya@example.com`, `jonas@example.com`) are only created with
+`SEED_DEMO=true` and use `SEED_READER_PASSWORD` the same way.
 
 > The seeded articles are **fictional sample content**, written to demonstrate the
 > workflow. They carry `demo: true` and are labelled "Sample story" in the UI.
@@ -118,14 +120,11 @@ Search Console submission and IndexNow above.
 SHA-256 hash of the token is stored, sessions expire after 30 days, and passwords
 are bcrypt-hashed with cost 12. Changing a password invalidates all sessions.
 
-**Automatic news engine.** `/api/engine/run` fetches every enabled RSS/Atom feed,
-de-duplicates items, scores them for Nepal, Germany, the diaspora and the beats
-(technology, science, sport, accidents, conflict, economy, culture), stores a
-short attributed excerpt plus the original link, then drafts English stories
-(`origin: "WIRE"`) for the desk. It also assembles one daily brief from the
-strongest items. Drafts are never published unless an editor publishes them, or a
-source explicitly enables auto-publish. Set `CRON_SECRET` and schedule the route;
-without a secret only signed-in editors/admins may call it.
+**Manual newsroom.** Setu no longer runs an automatic wire-news engine. Every
+story is written and published by the owner in `/admin/articles`, in English,
+Nepali and German. The old wire code and tables remain only for historical
+drafts; `vercel.json` no longer schedules them, and the Wire page is hidden from
+the admin navigation.
 
 **Social publishing.** Publishing a story queues a Facebook Page post and an
 Instagram post. When `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN` and
@@ -139,43 +138,44 @@ installable. A small service worker caches the shell, static assets and pages yo
 have visited, and serves `/offline.html` when the network is gone. The worker is
 registered in production only, so local hot reload never serves stale assets.
 
-**Calendar and prices.** Holiday data combines German nationwide holidays
-(computed from Easter), a published Nepali national list and fixed international
-observances. Lunar dates are desk-confirmed against the Panchang and can be
-corrected in `/admin/calendar`. Community dates are reader submissions moderated
-by the desk. Price readings are normal rows in `PricePoint`; three consecutive
-percentage points of movement trigger a draft story rather than an automatic
-publish.
+**Calendar and prices.** German nationwide holidays are computed for any year and
+international observances are generated from fixed dates, so the calendar never
+runs out. Nepal's fixed national days repeat automatically; lunar festival dates
+follow the published 2026–2027 list and are desk-confirmed against the Panchang,
+then added or corrected in `/admin/calendar`. Community dates are reader
+submissions moderated by the desk. A Bikram Sambat ↔ Gregorian converter and a
+year-at-a-glance view sit beside the month grid.
+
+Prices stay live without a paid cron: the public page and JSON ticker call
+`ensureLivePrices()`, cached for five minutes, which pulls ECB/Frankfurter FX and
+Yahoo Finance markets, commodities, crypto and indices. The daily
+`/api/prices/run` cron keeps a long history in the database even when nobody is
+reading.
 
 ## Scheduled jobs
 
-The engine and social queue expose idempotent HTTP endpoints:
+Only prices need a schedule now that the newsroom is manual:
 
 ```bash
-# every hour: fetch feeds, draft strong items, build the daily brief
-curl -X POST "https://<your-domain>/api/engine/run" \
-  -H "Authorization: Bearer $CRON_SECRET"
-
-# every 15 minutes: publish queued Facebook/Instagram posts
-curl -X POST "https://<your-domain>/api/social/run" \
+# daily: sync FX, commodities, crypto and index history from public feeds
+curl -X POST "https://<your-domain>/api/prices/run" \
   -H "Authorization: Bearer $CRON_SECRET"
 ```
 
-On Vercel, add `vercel.json`:
+`vercel.json` schedules that one job (Hobby-safe):
 
 ```json
 {
-  "crons": [
-    { "path": "/api/engine/run?social=0", "schedule": "0 * * * *" },
-    { "path": "/api/social/run", "schedule": "*/15 * * * *" }
-  ]
+  "crons": [{ "path": "/api/prices/run", "schedule": "0 8 * * *" }]
 }
 ```
 
-Vercel Cron sends `Authorization: Bearer $CRON_SECRET` automatically when the
-variable is set. The same routes can be called by GitHub Actions, cron-job.org or
-any scheduler. They return JSON with counts and errors, and the newsroom pages show
-the latest queue and wire state.
+The public price page also refreshes itself every minute and calls the cached
+feed sync, so readings stay current even if a cron is delayed. Optional
+`/api/social/run` still flushes the Facebook/Instagram queue when Meta
+credentials are configured; add it manually on a Pro plan if you want frequent
+posting. Vercel Cron sends `Authorization: Bearer $CRON_SECRET` automatically
+when the variable is set.
 
 ---
 
@@ -191,7 +191,9 @@ the latest queue and wire state.
 | `npm run db:studio` | Prisma Studio                                  |
 | `npm run icons`     | Regenerate the PNG PWA icon set                 |
 
-**Warning:** `db:seed` deletes all rows before inserting the demo content.
+**Warning:** `db:seed` deletes all rows before inserting bootstrap data. Sample
+articles, comments and price readings are removed unless you run
+`SEED_DEMO=true npm run db:seed`.
 
 ---
 
@@ -206,7 +208,7 @@ Copy `.env.example` to `.env` and adjust:
 | `NEXT_PUBLIC_SITE_URL`  | Public origin used for canonicals, sitemap and share links      |
 | `SESSION_COOKIE_SECURE` | Set `true` behind HTTPS so session cookies are `Secure`         |
 | `UPLOAD_DIR`            | Directory for uploaded covers (default `./public/uploads`)      |
-| `CRON_SECRET`           | Bearer secret for `/api/engine/run` and `/api/social/run`       |
+| `CRON_SECRET`           | Bearer secret for `/api/prices/run` and `/api/social/run`       |
 | `FACEBOOK_PAGE_ID`      | Facebook Page id for automatic posting                          |
 | `FACEBOOK_PAGE_ACCESS_TOKEN` | Long-lived Page access token with posting permission       |
 | `INSTAGRAM_BUSINESS_ACCOUNT_ID` | Instagram Business account id linked to the Page        |
@@ -224,7 +226,8 @@ native enums). Production uses Neon Postgres:
 1. Create a Neon project (or use the existing `setu` project) and copy two
    connection strings: the **pooled** one (`-pooler` host) for `DATABASE_URL`
    and the **direct** one for `DIRECT_URL` (used by `prisma db push`).
-2. `npm run db:push:prod` applies the schema; `npm run db:seed` loads demo content.
+2. `npm run db:push:prod` applies the schema; `npm run db:seed` loads topics,
+   accounts, feeds and official calendar bootstrap data.
 3. On Vercel, set both variables in **Settings → Environment Variables**
    (Production). Never commit real connection strings — `.env` is gitignored.
 
@@ -236,15 +239,19 @@ native enums). Production uses Neon Postgres:
 
 This repo (`beebus-builds/setu`) deploys to Vercel from `main`:
 
-1. Import the GitHub repo into Vercel (project `setu`).
+1. Import the GitHub repo into Vercel and name the project **`setu`**. The
+   exact `https://setu.vercel.app` is already owned by another Vercel project,
+   so production uses the short verified domain
+   `https://setu-news.vercel.app` (added to the project; the older
+   `setu-beta-five.vercel.app` still resolves but is no longer canonical).
 2. Environment variables (Production): `DATABASE_URL` (Neon pooled),
-   `DIRECT_URL` (Neon direct), `NEXT_PUBLIC_SITE_URL` (your Vercel URL or
-   custom domain), `SESSION_COOKIE_SECURE=true`.
+   `DIRECT_URL` (Neon direct), `SESSION_COOKIE_SECURE=true`, and
+   `NEXT_PUBLIC_SITE_URL=https://setu-news.vercel.app`.
 3. Build command: `npm run build` (`prisma generate && next build`).
    Schema is pushed from a dev machine with `npm run db:push:prod`, not at
-   build time. Change the demo passwords immediately after first deploy.
+   build time. Change the seeded passwords immediately after first deploy.
 4. After deploying, ping IndexNow so Bing/ChatGPT Search re-crawl instantly:
-   `npm run indexnow -- --site https://<your-domain>`
+   `npm run indexnow -- --site https://setu-news.vercel.app`
 5. In Google Search Console add the domain property, verify with
    `GOOGLE_SITE_VERIFICATION`, and submit `sitemap.xml`.
 
@@ -272,10 +279,10 @@ storage, and run `prisma db push`/migrations as a release step.
 
 ## Production checklist
 
-- [ ] Replace the demo accounts and remove the credentials box from
-      `src/app/[locale]/login/page.tsx`.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to the real origin and `SESSION_COOKIE_SECURE=true`.
-- [ ] Set `CRON_SECRET` and schedule `/api/engine/run` and `/api/social/run`.
+- [ ] Change the seeded account passwords (or replace the accounts) before launch.
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the real origin (or leave it blank on Vercel)
+      and `SESSION_COOKIE_SECURE=true`.
+- [ ] Set `CRON_SECRET`; `vercel.json` already schedules `/api/prices/run` daily.
 - [ ] Connect the Facebook Page and Instagram Business account, then verify one
       real post and one dry run in `/admin/social`.
 - [ ] Review every seeded feed's terms and replace demo sources with your own.
@@ -298,13 +305,14 @@ storage, and run `prisma db push`/migrations as a release step.
 ```
 prisma/
   schema.prisma        Data model (User, Session, Article, CalendarEvent, PricePoint, Source, WireItem, SocialPost)
-  seed.ts              Demo content, feeds, price history and calendar dates
+  seed.ts              Bootstrap topics/accounts/feeds; demo content opt-in
 src/
   app/
     [locale]/          Public site, calendar, prices + /admin
     api/upload/        Editor-only image upload
     api/engine/run     Cron entry point for the wire engine
     api/social/run     Cron entry point for the social queue
+    api/prices/run     Cron entry point for the FX/market price sync
     api/calendar       ICS download
     manifest.ts        PWA manifest
     sitemap.ts         Trilingual sitemap with hreflang alternates

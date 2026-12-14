@@ -6,39 +6,39 @@ Setu means "bridge" (सेतु). The small independent newsroom works between
 
 ## Editions
 
-- [English front page](https://setu-bibash-poudel-s-projects.vercel.app/en): Latest world news in English, with Nepal, Germany and diaspora coverage.
-- [नेपाली गृहपृष्ठ](https://setu-bibash-poudel-s-projects.vercel.app/ne): नेपाली भाषामा विश्व र नेपाल समाचार।
-- [Deutsche Startseite](https://setu-bibash-poudel-s-projects.vercel.app/de): Aktuelle Weltnachrichten auf Deutsch.
+- [English front page](https://setu-news.vercel.app/en): Latest world news in English, with Nepal, Germany and diaspora coverage.
+- [नेपाली गृहपृष्ठ](https://setu-news.vercel.app/ne): नेपाली भाषामा विश्व र नेपाल समाचार।
+- [Deutsche Startseite](https://setu-news.vercel.app/de): Aktuelle Weltnachrichten auf Deutsch.
 
 ## News
 
-- [All news (English)](https://setu-bibash-poudel-s-projects.vercel.app/en/news): Latest published stories in English.
-- [सबै समाचार (नेपाली)](https://setu-bibash-poudel-s-projects.vercel.app/ne/news): नेपालीमा प्रकाशित पछिल्ला समाचारहरू।
-- [Alle Nachrichten (Deutsch)](https://setu-bibash-poudel-s-projects.vercel.app/de/news): Alle aktuellen Beiträge auf Deutsch.
-- [RSS feed (English)](https://setu-bibash-poudel-s-projects.vercel.app/en/feed.xml): RSS 2.0 feed of the latest English stories.
-- [RSS feed (Nepali)](https://setu-bibash-poudel-s-projects.vercel.app/ne/feed.xml): नेपाली समाचार RSS feed.
-- [RSS feed (German)](https://setu-bibash-poudel-s-projects.vercel.app/de/feed.xml): RSS-Feed der neuesten deutschen Beiträge.
+- [All news (English)](https://setu-news.vercel.app/en/news): Latest published stories in English.
+- [सबै समाचार (नेपाली)](https://setu-news.vercel.app/ne/news): नेपालीमा प्रकाशित पछिल्ला समाचारहरू।
+- [Alle Nachrichten (Deutsch)](https://setu-news.vercel.app/de/news): Alle aktuellen Beiträge auf Deutsch.
+- [RSS feed (English)](https://setu-news.vercel.app/en/feed.xml): RSS 2.0 feed of the latest English stories.
+- [RSS feed (Nepali)](https://setu-news.vercel.app/ne/feed.xml): नेपाली समाचार RSS feed.
+- [RSS feed (German)](https://setu-news.vercel.app/de/feed.xml): RSS-Feed der neuesten deutschen Beiträge.
 
 ## Price Watch (global markets)
 
-- [Price Watch](https://setu-bibash-poudel-s-projects.vercel.app/en/prices): Live indicative world prices — gold, silver, Brent/WTI crude, natural gas, copper, Bitcoin, Ethereum, major currency rates (EUR/USD, GBP/USD, USD/JPY, USD/INR, USD/CNY, EUR/NPR, USD/NPR, GBP/NPR) and world stock indices (S&P 500, Nasdaq, Dow Jones, DAX, FTSE 100, Nikkei 225, Hang Seng, NIFTY 50), plus fuel prices in Kathmandu and Berlin. Sources: ECB via Frankfurter, Yahoo Finance.
+- [Price Watch](https://setu-news.vercel.app/en/prices): Live indicative world prices — gold, silver, Brent/WTI crude, natural gas, copper, Bitcoin, Ethereum, major currency rates (EUR/USD, GBP/USD, USD/JPY, USD/INR, USD/CNY, EUR/NPR, USD/NPR, GBP/NPR) and world stock indices (S&P 500, Nasdaq, Dow Jones, DAX, FTSE 100, Nikkei 225, Hang Seng, NIFTY 50), plus fuel prices in Kathmandu and Berlin. Sources: ECB via Frankfurter, Yahoo Finance.
 
 ## Topics
 
-- [World](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/world): Politics, markets and big stories from every continent.
-- [Nepal](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/nepal): Politics, energy and everyday life in Nepal.
-- [Germany](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/germany): How Germany changes — and what it means for Nepali families.
-- [Diaspora](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/diaspora): The Nepali world, from Sydney to Frankfurt.
-- [Business](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/business): Work, money and the ties between two economies.
-- [Culture](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/culture): Festivals, food and the things we carry across borders.
-- [Sport](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/sport): Cricket, football and the teams that make us loud.
+- [World](https://setu-news.vercel.app/en/topics/world): Politics, markets and big stories from every continent.
+- [Nepal](https://setu-news.vercel.app/en/topics/nepal): Politics, energy and everyday life in Nepal.
+- [Germany](https://setu-news.vercel.app/en/topics/germany): How Germany changes — and what it means for Nepali families.
+- [Diaspora](https://setu-news.vercel.app/en/topics/diaspora): The Nepali world, from Sydney to Frankfurt.
+- [Business](https://setu-news.vercel.app/en/topics/business): Work, money and the ties between two economies.
+- [Culture](https://setu-news.vercel.app/en/topics/culture): Festivals, food and the things we carry across borders.
+- [Sport](https://setu-news.vercel.app/en/topics/sport): Cricket, football and the teams that make us loud.
 
 ## About
 
-- [About Setu](https://setu-bibash-poudel-s-projects.vercel.app/en/about): Masthead, editorial standards and how to contact the newsroom.
-- [Search](https://setu-bibash-poudel-s-projects.vercel.app/en/search?q=): Search stories across all three editions. URL template: https://setu-bibash-poudel-s-projects.vercel.app/{locale}/search?q={query} where locale is en, ne or de.
+- [About Setu](https://setu-news.vercel.app/en/about): Masthead, editorial standards and how to contact the newsroom.
+- [Search](https://setu-news.vercel.app/en/search?q=): Search stories across all three editions. URL template: https://setu-news.vercel.app/{locale}/search?q={query} where locale is en, ne or de.
 
 ## Sitemaps
 
-- [Sitemap](https://setu-bibash-poudel-s-projects.vercel.app/sitemap.xml): All pages in all three languages with hreflang alternates.
-- [News sitemap](https://setu-bibash-poudel-s-projects.vercel.app/news-sitemap.xml): Stories published in the last 48 hours, per language edition.
+- [Sitemap](https://setu-news.vercel.app/sitemap.xml): All pages in all three languages with hreflang alternates.
+- [News sitemap](https://setu-news.vercel.app/news-sitemap.xml): Stories published in the last 48 hours, per language edition.

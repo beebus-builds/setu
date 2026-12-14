@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { Archivo, Fraunces, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
 
 /* Self-hosted type system (see globals.css @theme):
@@ -44,7 +45,7 @@ type LayoutProps = {
 
 export const viewport: Viewport = {
   themeColor: "#faf7f2",
-  colorScheme: "light",
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -143,6 +144,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       lang={htmlLang[locale]}
       className={`${display.variable} ${displayDev.variable} ${sans.variable} ${sansDev.variable}`}
     >
+      <Script id="theme-init" strategy="beforeInteractive">
+        {`(function(){try{var t=localStorage.getItem('setu-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`}
+      </Script>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

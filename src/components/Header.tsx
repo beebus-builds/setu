@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { getTopics } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 import { signOutAction } from "@/actions/auth";
 import { BookmarkIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
 import { initials } from "@/lib/format";
@@ -139,6 +140,7 @@ export default async function Header({ locale }: { locale: Locale }) {
                 <BookmarkIcon />
               </Link>
             )}
+            <ThemeToggle locale={locale} />
             {accountMenu}
           </div>
         </div>

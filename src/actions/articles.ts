@@ -27,6 +27,19 @@ function translationFrom(formData: FormData, locale: string) {
   };
 }
 
+/**
+ * Parse the editor's publish datetime. The browser sends a full ISO instant
+ * (with Z); a bare "YYYY-MM-DDTHH:mm" from other clients is treated as UTC so
+ * the result never depends on the server's timezone.
+ */
+function parsePublishDate(value: string): Date | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const hasZone = /Z$|[+-]\d{2}:?\d{2}$/.test(trimmed);
+  const date = new Date(hasZone ? trimmed : `${trimmed}Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export async function saveArticleAction(
   _prev: ArticleFormState,
   formData: FormData,
@@ -81,8 +94,8 @@ export async function saveArticleAction(
 
   let publishedAt: Date | null = existing?.publishedAt ?? null;
   if (input.publishedAt) {
-    const parsedDate = new Date(input.publishedAt);
-    if (!Number.isNaN(parsedDate.getTime())) publishedAt = parsedDate;
+    const parsedDate = parsePublishDate(input.publishedAt);
+    if (parsedDate) publishedAt = parsedDate;
   }
   if (input.status === "PUBLISHED" && !publishedAt) publishedAt = new Date();
 
@@ -155,12 +168,15 @@ export async function saveArticleAction(
     revalidatePath(`/${locale}/admin/social`);
   }
 
-  // Purge caches for every edition that changed.
-  for (const edition of ["en", "ne", "de"]) {
+  // Purge caches everywhere this story can appear, in every edition.
+  for (const edition of ["en", "ne", "de"] as const) {
     revalidatePath(`/${edition}/news/${input.slug}`);
+    revalidatePath(`/${edition}/news`);
+    revalidatePath(`/${edition}`);
+    revalidatePath(`/${edition}/feed.xml`);
   }
-  revalidatePath(`/${locale}/news`);
-  revalidatePath(`/${locale}`);
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/news-sitemap.xml");
   revalidatePath(`/${locale}/admin/articles`);
   revalidatePath(`/${locale}/admin/articles/${articleId}`);
 
@@ -184,9 +200,14 @@ export async function deleteArticleAction(formData: FormData) {
 
   await db.article.delete({ where: { id } });
 
-  for (const edition of ["en", "ne", "de"]) {
+  for (const edition of ["en", "ne", "de"] as const) {
     revalidatePath(`/${edition}/news/${article.slug}`);
+    revalidatePath(`/${edition}/news`);
+    revalidatePath(`/${edition}`);
+    revalidatePath(`/${edition}/feed.xml`);
   }
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/news-sitemap.xml");
   revalidatePath(`/${locale}/admin/articles`);
   redirect(`/${locale}/admin/articles`);
 }

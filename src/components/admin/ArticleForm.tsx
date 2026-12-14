@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { saveArticleAction, type ArticleFormState } from "@/actions/articles";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
 
@@ -115,7 +115,23 @@ export default function ArticleForm({
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const slugTouched = useRef(Boolean(initial?.slug));
   const [coverImage, setCoverImage] = useState(initial?.coverImage ?? "");
+  const [pubValue, setPubValue] = useState(initial?.publishedAt ?? "");
   const [uploading, setUploading] = useState(false);
+
+  // The server sends the stored instant as a UTC wall-clock string; show it
+  // in the editor's own timezone so the picker reads correctly.
+  useEffect(() => {
+    const el = document.getElementById("publishedAt") as HTMLInputElement | null;
+    if (!el?.value) return;
+    const raw = el.value;
+    const hasZone = /Z$|[+-]\d{2}:?\d{2}$/.test(raw);
+    const date = new Date(hasZone ? raw : `${raw}Z`);
+    if (Number.isNaN(date.getTime())) return;
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const local = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    el.value = local;
+    setPubValue(local);
+  }, []);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const upload = async (file: File) => {
@@ -149,7 +165,19 @@ export default function ArticleForm({
     : state?.error;
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      className="space-y-6"
+      onSubmit={(event) => {
+        // Convert the picker's local time to an exact UTC instant so the
+        // server stores the moment the editor actually picked.
+        const el = event.currentTarget.querySelector<HTMLInputElement>('input[name="publishedAt"]');
+        if (el?.value) {
+          const parsed = new Date(el.value);
+          if (!Number.isNaN(parsed.getTime())) el.value = parsed.toISOString();
+        }
+      }}
+    >
       <input type="hidden" name="locale" value={locale} />
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="coverImage" value={coverImage} />
@@ -370,9 +398,15 @@ export default function ArticleForm({
                 name="publishedAt"
                 type="datetime-local"
                 defaultValue={initial?.publishedAt ?? ""}
+                onChange={(event) => setPubValue(event.target.value)}
                 className={`mt-1 ${inputClass}`}
               />
               <p className="mt-1 text-[10px] text-muted">Leave empty to publish now.</p>
+              {pubValue && new Date(pubValue).getTime() > Date.now() && (
+                <p role="status" className="mt-1 text-[11px] font-medium text-accent">
+                  This date is in the future — the article stays hidden until then.
+                </p>
+              )}
             </div>
 
             <div>

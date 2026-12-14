@@ -3,12 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { htmlLang, localeNames, locales, type Locale } from "@/lib/i18n";
 import { renderMarkdown } from "@/lib/markdown";
-import {
-  pickVoice,
-  splitSpeechChunks,
-  stripMarkdownForSpeech,
-  type VoiceLike,
-} from "@/lib/speech";
+import { pickVoice, splitSpeechChunks, stripMarkdownForSpeech } from "@/lib/speech";
 
 export type ArticleEdition = {
   locale: Locale;
@@ -91,7 +86,7 @@ export default function ArticleTools({
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [supported, setSupported] = useState(false);
-  const [voices, setVoices] = useState<VoiceLike[]>([]);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voicesLoaded, setVoicesLoaded] = useState(false);
   const [rate, setRate] = useState(0.88);
   const fontSizes = ["1rem", "1.0625rem", "1.25rem"] as const;
@@ -172,7 +167,7 @@ export default function ArticleTools({
   }, []);
 
   /** Resolve once the browser has published its voice list (or after a wait). */
-  const ensureVoices = useCallback(async (): Promise<VoiceLike[]> => {
+  const ensureVoices = useCallback(async (): Promise<SpeechSynthesisVoice[]> => {
     const synth = window.speechSynthesis;
     const current = synth.getVoices();
     if (current.length > 0) {

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Setu News",
     short_name: "Setu",
     description:
-      "Independent trilingual news from Nepal, Germany and the Nepali world — in English, Nepali and German.",
+      "Independent world news in English, Nepali and German — global politics, markets and prices, with Nepal, Germany and diaspora desks.",
     start_url: "/en",
     scope: "/",
     display: "standalone",

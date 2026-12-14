@@ -48,6 +48,7 @@ export type EngineResult = {
   newItems: number;
   drafted: number;
   published: number;
+  pruned: number;
   digest: string | null;
   errors: string[];
 };
@@ -542,6 +543,42 @@ export async function createDailyDigest(): Promise<string | null> {
   return slug;
 }
 
+/**
+ * Spreads the draft budget across beats so one busy feed cannot fill the whole
+ * desk queue. Candidates arrive sorted by score; each round takes the next
+ * unused item from a category until the per-category cap or the budget is hit.
+ */
+export function pickDiverseCandidates<T extends { category: string }>(
+  candidates: T[],
+  maxDrafts: number,
+  perCategory = 2,
+): T[] {
+  const buckets = new Map<string, T[]>();
+  for (const candidate of candidates) {
+    const list = buckets.get(candidate.category) ?? [];
+    list.push(candidate);
+    buckets.set(candidate.category, list);
+  }
+
+  const picked: T[] = [];
+  const used = new Map<string, number>();
+  while (picked.length < maxDrafts) {
+    let added = false;
+    for (const [category, list] of buckets) {
+      const taken = used.get(category) ?? 0;
+      if (taken >= perCategory) continue;
+      const next = list[taken];
+      if (!next) continue;
+      picked.push(next);
+      used.set(category, taken + 1);
+      added = true;
+      if (picked.length >= maxDrafts) break;
+    }
+    if (!added) break;
+  }
+  return picked;
+}
+
 export async function runWireEngine(
   options: { draft?: boolean; digest?: boolean; maxDrafts?: number; now?: Date } = {},
 ): Promise<EngineResult> {
@@ -553,6 +590,7 @@ export async function runWireEngine(
     newItems: 0,
     drafted: 0,
     published: 0,
+    pruned: 0,
     digest: null,
     errors: [],
   };
@@ -587,18 +625,19 @@ export async function runWireEngine(
   }
 
   if (draft) {
-    const candidates = await db.wireItem.findMany({
+    const pool = await db.wireItem.findMany({
       where: {
         status: "NEW",
         score: { gte: 45 },
+        publishedAt: { gte: new Date(now.getTime() - 72 * 3_600_000) },
         source: { enabled: true, autoDraft: true },
       },
       orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
-      take: maxDrafts,
-      select: { id: true, sourceId: true },
+      take: Math.max(maxDrafts * 10, 40),
+      select: { id: true, sourceId: true, category: true },
     });
 
-    for (const candidate of candidates) {
+    for (const candidate of pickDiverseCandidates(pool, maxDrafts)) {
       const created = await draftArticleFromItem(candidate.id, {
         autoPublish: autoPublishSources.has(candidate.sourceId),
       }).catch(() => null);
@@ -608,6 +647,18 @@ export async function runWireEngine(
       }
     }
   }
+
+  // Excerpts are cheap but unbounded; expired NEW rows can never be drafted
+  // (freshness window above) or used by the daily brief (24h), so drop them.
+  const pruned = await db.wireItem
+    .deleteMany({
+      where: {
+        status: "NEW",
+        publishedAt: { lt: new Date(now.getTime() - 14 * 24 * 3_600_000) },
+      },
+    })
+    .catch(() => null);
+  result.pruned = pruned?.count ?? 0;
 
   if (digest) {
     result.digest = await createDailyDigest().catch(() => null);

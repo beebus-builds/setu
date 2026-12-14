@@ -2,7 +2,7 @@
   "name": "setu-news",
   "version": "1.0.0",
   "private": true,
-  "description": "Setu — a trilingual news platform for Nepal, Germany and the Nepali world.",
+  "description": "Setu — world news in English, Nepali and German, with Nepal, Germany and diaspora desks.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -13,6 +13,8 @@
     "db:studio": "prisma studio",
     "db:push:prod": "prisma db push",
     "indexnow": "node scripts/indexnow.mjs",
+    "prices:sync": "tsx scripts/sync-prices.ts",
+    "icons": "node scripts/generate-icons.mjs",
     "setup": "prisma generate && prisma db push && tsx prisma/seed.ts"
   },
   "prisma": {

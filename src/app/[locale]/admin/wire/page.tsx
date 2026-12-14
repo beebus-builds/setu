@@ -78,8 +78,8 @@ export default async function AdminWirePage({ params, searchParams }: PageProps)
           <p className="font-semibold">Engine finished.</p>
           <p className="mt-1">
             {readParam("new")} new wire items · {readParam("drafted")} drafts created ·{" "}
-            {readParam("failed")} feeds failed · daily brief{" "}
-            {readParam("digest") === "1" ? "drafted" : "not needed"}.
+            {readParam("failed")} feeds failed · {readParam("pruned")} stale items pruned · daily
+            brief {readParam("digest") === "1" ? "drafted" : "not needed"}.
           </p>
         </div>
       )}

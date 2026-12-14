@@ -1,28 +1,33 @@
-﻿# Setu (à¤¸à¥‡à¤¤à¥)
+﻿# Setu (सेतु)
 
-> Setu is an independent trilingual news platform covering Nepal, Germany and the worldwide Nepali diaspora. Every story is edited once and published in English, Nepali and German. Readers choose a language once and the whole site â€” front page, articles, search and comments â€” follows.
+> Setu is an independent trilingual world-news platform: global politics, markets, prices, technology and sport, in English, Nepali and German — with dedicated desks for Nepal, Germany and the worldwide Nepali diaspora. Every story is edited once and published in all three languages. Readers choose a language once and the whole site — front page, articles, search and comments — follows.
 
-Setu means "bridge" (à¤¸à¥‡à¤¤à¥). The small independent newsroom works between Kathmandu (Nepal) and Berlin (Germany) and reports for readers in both countries and for Nepalis living around the world. Reading is free; comments are moderated by people before publication. Newsroom contact: editorial@setu.news.
+Setu means "bridge" (सेतु). The small independent newsroom works between Kathmandu (Nepal) and Berlin (Germany) with sources worldwide, reporting for readers everywhere. Reading is free; comments are moderated by people before publication. Newsroom contact: editorial@setu.news.
 
 ## Editions
 
-- [English front page](https://setu-bibash-poudel-s-projects.vercel.app/en): Latest news in English about Nepal, Germany and the Nepali diaspora.
-- [à¤¨à¥‡à¤ªà¤¾à¤²à¥€ à¤—à¥ƒà¤¹à¤ªà¥ƒà¤·à¥à¤ ](https://setu-bibash-poudel-s-projects.vercel.app/ne): à¤¨à¥‡à¤ªà¤¾à¤²à¥€ à¤­à¤¾à¤·à¤¾à¤®à¤¾ à¤¨à¥‡à¤ªà¤¾à¤², à¤œà¤°à¥à¤®à¤¨à¥€ à¤° à¤ªà¥à¤°à¤µà¤¾à¤¸à¥€ à¤¨à¥‡à¤ªà¤¾à¤²à¥€à¤•à¤¾ à¤¤à¤¾à¤œà¤¾ à¤¸à¤®à¤¾à¤šà¤¾à¤°à¥¤
-- [Deutsche Startseite](https://setu-bibash-poudel-s-projects.vercel.app/de): Aktuelle Nachrichten aus Nepal, Deutschland und der nepalesischen Diaspora auf Deutsch.
+- [English front page](https://setu-bibash-poudel-s-projects.vercel.app/en): Latest world news in English, with Nepal, Germany and diaspora coverage.
+- [नेपाली गृहपृष्ठ](https://setu-bibash-poudel-s-projects.vercel.app/ne): नेपाली भाषामा विश्व र नेपाल समाचार।
+- [Deutsche Startseite](https://setu-bibash-poudel-s-projects.vercel.app/de): Aktuelle Weltnachrichten auf Deutsch.
 
 ## News
 
 - [All news (English)](https://setu-bibash-poudel-s-projects.vercel.app/en/news): Latest published stories in English.
-- [à¤¸à¤¬à¥ˆ à¤¸à¤®à¤¾à¤šà¤¾à¤° (à¤¨à¥‡à¤ªà¤¾à¤²à¥€)](https://setu-bibash-poudel-s-projects.vercel.app/ne/news): à¤¨à¥‡à¤ªà¤¾à¤²à¥€à¤®à¤¾ à¤ªà¥à¤°à¤•à¤¾à¤¶à¤¿à¤¤ à¤ªà¤›à¤¿à¤²à¥à¤²à¤¾ à¤¸à¤®à¤¾à¤šà¤¾à¤°à¤¹à¤°à¥‚à¥¤
-- [Alle Nachrichten (Deutsch)](https://setu-bibash-poudel-s-projects.vercel.app/de/news): Alle aktuellen BeitrÃ¤ge auf Deutsch.
+- [सबै समाचार (नेपाली)](https://setu-bibash-poudel-s-projects.vercel.app/ne/news): नेपालीमा प्रकाशित पछिल्ला समाचारहरू।
+- [Alle Nachrichten (Deutsch)](https://setu-bibash-poudel-s-projects.vercel.app/de/news): Alle aktuellen Beiträge auf Deutsch.
 - [RSS feed (English)](https://setu-bibash-poudel-s-projects.vercel.app/en/feed.xml): RSS 2.0 feed of the latest English stories.
-- [RSS feed (Nepali)](https://setu-bibash-poudel-s-projects.vercel.app/ne/feed.xml): à¤¨à¥‡à¤ªà¤¾à¤²à¥€ à¤¸à¤®à¤¾à¤šà¤¾à¤° RSS feed.
-- [RSS feed (German)](https://setu-bibash-poudel-s-projects.vercel.app/de/feed.xml): RSS-Feed der neuesten deutschen BeitrÃ¤ge.
+- [RSS feed (Nepali)](https://setu-bibash-poudel-s-projects.vercel.app/ne/feed.xml): नेपाली समाचार RSS feed.
+- [RSS feed (German)](https://setu-bibash-poudel-s-projects.vercel.app/de/feed.xml): RSS-Feed der neuesten deutschen Beiträge.
+
+## Price Watch (global markets)
+
+- [Price Watch](https://setu-bibash-poudel-s-projects.vercel.app/en/prices): Live indicative world prices — gold, silver, Brent/WTI crude, natural gas, copper, Bitcoin, Ethereum, major currency rates (EUR/USD, GBP/USD, USD/JPY, USD/INR, USD/CNY, EUR/NPR, USD/NPR, GBP/NPR) and world stock indices (S&P 500, Nasdaq, Dow Jones, DAX, FTSE 100, Nikkei 225, Hang Seng, NIFTY 50), plus fuel prices in Kathmandu and Berlin. Sources: ECB via Frankfurter, Yahoo Finance.
 
 ## Topics
 
+- [World](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/world): Politics, markets and big stories from every continent.
 - [Nepal](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/nepal): Politics, energy and everyday life in Nepal.
-- [Germany](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/germany): How Germany changes â€” and what it means for Nepali families.
+- [Germany](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/germany): How Germany changes — and what it means for Nepali families.
 - [Diaspora](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/diaspora): The Nepali world, from Sydney to Frankfurt.
 - [Business](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/business): Work, money and the ties between two economies.
 - [Culture](https://setu-bibash-poudel-s-projects.vercel.app/en/topics/culture): Festivals, food and the things we carry across borders.

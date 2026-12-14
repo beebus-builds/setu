@@ -3,10 +3,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, locales, htmlLang } from "@/lib/i18n";
-import { formatPriceValue, getPriceSeries, priceFontClass } from "@/lib/prices";
-import { regionLabel, type Region } from "@/lib/holidays";
+import {
+  PRICE_GROUPS,
+  formatPriceValue,
+  getLatestPrice,
+  getPriceSeries,
+  priceGroupOf,
+  priceLabel,
+  type PriceSeries,
+} from "@/lib/prices";
 import { formatDate } from "@/lib/format";
-import { getLatestPrice } from "@/lib/prices";
 import { absoluteUrl } from "@/lib/format";
 import { breadcrumbGraph, jsonLdString } from "@/lib/seo";
 
@@ -19,6 +25,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${dict.prices.title} — ${dict.brand}`,
     description: dict.prices.subtitle,
+    keywords: [
+      ...dict.seo.keywords.split(",").map((word) => word.trim()).filter(Boolean),
+      "gold price today",
+      "oil price",
+      "exchange rates",
+      "Bitcoin price",
+      "सुनको मूल्य",
+    ],
     alternates: {
       canonical: `/${raw}/prices`,
       languages: Object.fromEntries(locales.map((option) => [option, `/${option}/prices`])),
@@ -27,11 +41,41 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function trend(change: number) {
-  if (Math.abs(change) < 0.0001) return { symbol: "→", tone: "text-muted" };
+  if (Math.abs(change) < 0.0001) return { symbol: "→", tone: "text-muted", stroke: "#6d625a" };
   return change > 0
-    ? { symbol: "↑", tone: "text-accent" }
-    : { symbol: "↓", tone: "text-jade" };
+    ? { symbol: "↑", tone: "text-jade", stroke: "#0f6b52" }
+    : { symbol: "↓", tone: "text-accent", stroke: "#b3202a" };
 }
+
+function Sparkline({ item }: { item: PriceSeries }) {
+  const values = item.history.map((point) => point.value);
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const coords = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * 100;
+      const y = 26 - ((value - min) / span) * 22;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  return (
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-9 w-full" aria-hidden="true">
+      <polyline
+        points={coords}
+        fill="none"
+        stroke={trend(item.change).stroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+const BENCHMARKS = ["gold-usd", "brent-usd", "btc-usd", "sp500"];
 
 export default async function PricesPage({ params }: PageProps) {
   const { locale: raw } = await params;
@@ -39,19 +83,20 @@ export default async function PricesPage({ params }: PageProps) {
   const locale = raw;
   const dict = getDictionary(locale);
 
-  const [series, fx] = await Promise.all([
-    getPriceSeries(8),
-    getLatestPrice("eur-npr"),
-  ]);
+  const [series, fx] = await Promise.all([getPriceSeries(30), getLatestPrice("eur-npr")]);
 
-  const grouped = new Map<string, typeof series>();
+  const grouped = new Map<string, PriceSeries[]>();
   for (const item of series) {
-    const list = grouped.get(item.region) ?? [];
+    const group = priceGroupOf(item.metric, item.region);
+    const list = grouped.get(group) ?? [];
     list.push(item);
-    grouped.set(item.region, list);
+    grouped.set(group, list);
   }
+  const visibleGroups = PRICE_GROUPS.filter((group) => (grouped.get(group.id) ?? []).length > 0);
+  const benchmarks = BENCHMARKS.map((metric) => series.find((item) => item.metric === metric)).filter(
+    (item): item is PriceSeries => Boolean(item),
+  );
 
-  const regions: Region[] = ["NP", "DE", "INTL"];
   const breadcrumbs = breadcrumbGraph([
     { name: dict.brand, path: `/${locale}` },
     { name: dict.prices.title, path: `/${locale}/prices` },
@@ -65,16 +110,14 @@ export default async function PricesPage({ params }: PageProps) {
     url: absoluteUrl(`/${locale}/prices`),
     inLanguage: htmlLang[locale],
     creator: { "@type": "Organization", name: dict.brand },
-    variableMeasured: series.map((item) => item.label),
+    variableMeasured: series.map((item) => priceLabel(item.metric, item.label, locale)),
   };
 
-  const fxChange = fx
-    ? series.find((item) => item.metric === "eur-npr")?.changePercent ?? 0
-    : 0;
+  const fxChange = fx ? (series.find((item) => item.metric === "eur-npr")?.changePercent ?? 0) : 0;
   const fxTrend = trend(fxChange);
 
   return (
-    <div className="wrap max-w-5xl py-10 lg:py-12">
+    <div className="wrap max-w-6xl py-10 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
@@ -94,9 +137,23 @@ export default async function PricesPage({ params }: PageProps) {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{dict.prices.subtitle}</p>
       </header>
 
+      {visibleGroups.length > 1 && (
+        <nav aria-label={dict.prices.title} className="mt-6 flex flex-wrap gap-2">
+          {visibleGroups.map((group) => (
+            <a
+              key={group.id}
+              href={`#prices-${group.id}`}
+              className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+            >
+              {dict.prices.groups[group.id]}
+            </a>
+          ))}
+        </nav>
+      )}
+
       {fx && (
-        <section className="mt-7 overflow-hidden rounded-2xl bg-ink p-6 text-paper sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <section className="mt-6 overflow-hidden rounded-2xl bg-ink p-6 text-paper sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/50">
                 {dict.prices.fx}
@@ -108,10 +165,40 @@ export default async function PricesPage({ params }: PageProps) {
                 {dict.prices.updated} {formatDate(fx.recordedAt, locale)}
               </p>
             </div>
-            <p className={`text-[13px] font-semibold ${fxTrend.tone === "text-accent" ? "text-[#f0a6a6]" : "text-[#9adbcf]"}`}>
+            <p className={`text-[13px] font-semibold ${fxChange >= 0 ? "text-[#9adbcf]" : "text-[#f0a6a6]"}`}>
               {fxTrend.symbol} {Math.abs(fxChange).toFixed(2)}% {dict.prices.change}
             </p>
           </div>
+
+          {benchmarks.length > 0 && (
+            <div className="mt-6 border-t border-paper/15 pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/50">
+                {dict.prices.benchmarks}
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {benchmarks.map((item) => {
+                  const itemTrend = trend(item.change);
+                  return (
+                    <div key={item.metric}>
+                      <dt className="text-[11px] text-paper/60">
+                        {priceLabel(item.metric, item.label, locale)}
+                      </dt>
+                      <dd className="mt-0.5 font-serif text-lg font-semibold tabular-nums">
+                        {formatPriceValue(item.latest.value, item.currency, locale)}
+                        <span
+                          className={`ml-2 align-middle text-[11px] font-semibold ${
+                            item.change >= 0 ? "text-[#9adbcf]" : "text-[#f0a6a6]"
+                          }`}
+                        >
+                          {itemTrend.symbol} {Math.abs(item.changePercent).toFixed(2)}%
+                        </span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          )}
         </section>
       )}
 
@@ -119,31 +206,41 @@ export default async function PricesPage({ params }: PageProps) {
         {dict.prices.sample}
       </p>
 
-      <div className="mt-9 space-y-10">
-        {regions.map((region) => {
-          const items = grouped.get(region) ?? [];
-          if (items.length === 0) return null;
+      <div className="mt-9 space-y-12">
+        {visibleGroups.map((group) => {
+          const items = grouped.get(group.id) ?? [];
           return (
-            <section key={region}>
-              <h2 className="border-b border-ink/15 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink">
-                {regionLabel[locale][region]}
+            <section key={group.id} id={`prices-${group.id}`} className="scroll-mt-24">
+              <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-ink/15 pb-2">
+                <span className="font-serif text-xl font-semibold text-ink">
+                  {dict.prices.groups[group.id]}
+                </span>
+                <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+                  {items.length} · {dict.prices.live}
+                </span>
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((item) => {
                   const itemTrend = trend(item.change);
+                  const values = item.history.map((point) => point.value);
+                  const low = values.length ? Math.min(...values) : item.latest.value;
+                  const high = values.length ? Math.max(...values) : item.latest.value;
+                  const recent = [...item.history].slice(-5).reverse();
                   return (
                     <article
                       key={item.metric}
-                      className="rounded-xl border border-line bg-surface p-4"
+                      className="flex flex-col rounded-xl border border-line bg-surface p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-[13px] font-semibold text-ink">{item.label}</h3>
+                          <h3 className="text-[13px] font-semibold text-ink">
+                            {priceLabel(item.metric, item.label, locale)}
+                          </h3>
                           <p className="mt-0.5 text-[10.5px] text-muted">
-                            {dict.prices.per} · {item.unit}
+                            {dict.prices.per} {item.unit}
                           </p>
                         </div>
-                        <span className={`text-lg font-semibold ${priceFontClass(item.region)}`}>
+                        <span className={`text-lg font-semibold ${itemTrend.tone}`} aria-hidden="true">
                           {itemTrend.symbol}
                         </span>
                       </div>
@@ -153,16 +250,30 @@ export default async function PricesPage({ params }: PageProps) {
                       </p>
                       <p className={`mt-0.5 text-[11.5px] font-medium ${itemTrend.tone}`}>
                         {item.change > 0 ? "+" : ""}
-                        {item.change.toFixed(item.currency === "NPR" ? 2 : 4)} ({item.changePercent >= 0 ? "+" : ""}
+                        {formatPriceValue(Math.abs(item.change), item.currency, locale).replace(
+                          ` ${item.currency}`,
+                          "",
+                        )}{" "}
+                        ({item.changePercent >= 0 ? "+" : ""}
                         {item.changePercent.toFixed(2)}%) {dict.prices.change}
                       </p>
+
+                      <div className="mt-3">
+                        <Sparkline item={item} />
+                        <p className="mt-1 flex items-center justify-between text-[10px] tabular-nums text-muted">
+                          <span>
+                            {dict.prices.range}: {formatPriceValue(low, item.currency, locale)}
+                          </span>
+                          <span>{formatPriceValue(high, item.currency, locale)}</span>
+                        </p>
+                      </div>
 
                       <div className="mt-3 border-t border-line pt-2.5">
                         <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">
                           {dict.prices.history}
                         </p>
                         <ul className="mt-1.5 space-y-1">
-                          {item.history.map((point) => (
+                          {recent.map((point) => (
                             <li
                               key={`${item.metric}-${point.recordedAt.toISOString()}`}
                               className="flex items-center justify-between text-[10.5px] tabular-nums"

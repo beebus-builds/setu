@@ -119,6 +119,7 @@ export async function runEngineAction(formData: FormData) {
     new: String(result.newItems),
     drafted: String(result.drafted),
     failed: String(result.failed),
+    pruned: String(result.pruned),
     digest: result.digest ? "1" : "0",
   });
   redirect(`/${locale}/admin/wire?${params.toString()}`);

@@ -56,7 +56,7 @@ async function createPriceDraft(input: {
     "",
     "## Why it matters",
     "",
-    "Fuel and exchange-rate movements feed directly into household budgets, transport costs and the amount a family in Nepal receives from wages earned in Germany. Setu tracks the readings so readers can see the direction of travel, not just a single headline number.",
+    "Price movements in fuel, currencies and global commodities feed directly into household budgets, transport costs and import bills everywhere. Setu tracks the readings so readers can see the direction of travel, not just a single headline number.",
     "",
     "*This draft was generated automatically from the newsroom price log. An editor verifies the figures, adds context and translates it before publication.*",
   ].join("\n");

@@ -3,19 +3,19 @@ import type { Locale } from "@/lib/i18n";
 const en = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "News from Nepal, Germany and the Nepali world",
+  tagline: "World news in English, Nepali and German",
   seo: {
     description:
-      "Setu (सेतु) — independent trilingual news from Kathmandu & Berlin. Breaking Nepal, Germany & diaspora stories in English, Nepali and German.",
+      "Setu (सेतु) — independent world news in English, Nepali and German. Global politics, markets, prices, tech and sport, with deep Nepal, Germany and diaspora coverage.",
     keywords:
-      "Setu news, Nepal news, Nepali news, Germany news, Nepali diaspora, Kathmandu news, Berlin Nepali news, नेपाली समाचार, नेपाल समाचार, Nachrichten Nepal, Nepali in Deutschland",
+      "Setu news, world news, global news, Weltnachrichten, विश्व समाचार, Nepal news, नेपाली समाचार, Germany news, gold price today, oil price, exchange rates, सुनको मूल्य, Wechselkurse, Nachrichten Nepal, Nepali diaspora news",
   },
   faq: {
     title: "Frequently asked questions",
     items: [
       {
         q: "What is Setu?",
-        a: "Setu (सेतु, meaning “bridge”) is an independent trilingual news platform covering Nepal, Germany and the worldwide Nepali diaspora. Every story is edited once and published in English, Nepali and German.",
+        a: "Setu (सेतु, meaning “bridge”) is an independent trilingual news platform covering the world — politics, markets, prices, technology and sport — with dedicated coverage of Nepal, Germany and the worldwide Nepali diaspora. Every story is edited once and published in English, Nepali and German.",
       },
       {
         q: "Which languages is Setu available in?",
@@ -23,7 +23,7 @@ const en = {
       },
       {
         q: "Where is Setu based?",
-        a: "Setu's small, independent newsroom works between Kathmandu in Nepal and Berlin in Germany, reporting for readers in both countries and for Nepalis living around the world.",
+        a: "Setu's small, independent newsroom works between Kathmandu and Berlin with sources and contributors worldwide, reporting for readers everywhere in English, Nepali and German.",
       },
       {
         q: "Is Setu free to read?",
@@ -134,11 +134,11 @@ const en = {
   },
   about: {
     title: "About Setu",
-    lead: "Setu means bridge. We report the news that connects Nepal, Germany and the eight million Nepalis living abroad — in the languages they actually read.",
+    lead: "Setu means bridge. We report the world's news — politics, markets, prices, technology and sport — in the languages people actually read: English, Nepali and German, with dedicated desks for Nepal, Germany and the Nepali diaspora.",
     body1:
       "Every story is published in English, Nepali and German. Readers choose a language once and the whole site follows, from the front page to the comment threads.",
     body2:
-      "Our newsroom is small and independent. We explain rather than shout: what happened, why it matters for families in Kathmandu and Frankfurt alike, and what comes next.",
+      "Our newsroom is small and independent. We explain rather than shout: what happened, why it matters — in Kathmandu, Berlin or anywhere in between — and what comes next.",
     standardsTitle: "Editorial standards",
     standards:
       "We name our sources, correct errors openly and keep opinion clearly labelled. Comments are moderated by people, not by mood. Sponsored content is marked as such.",
@@ -158,7 +158,7 @@ const en = {
     sections: "Sections",
     languages: "Editions",
     about: "The newsroom",
-    note: "Independent, trilingual reporting from Kathmandu and Berlin.",
+    note: "Independent trilingual world reporting — from Kathmandu and Berlin to everywhere.",
     rights: "All rights reserved.",
   },
   calendar: {
@@ -179,15 +179,27 @@ const en = {
   },
   prices: {
     title: "Price Watch",
-    subtitle: "Fuel, remittances and the euro–rupee rate, tracked between Kathmandu and Berlin.",
+    subtitle:
+      "Indicative prices from markets around the world — gold, oil, currencies, crypto and global indices — plus fuel desks in Kathmandu and Berlin.",
     updated: "Updated",
     source: "Source",
-    sample: "Sample figures for this demo. The desk updates these from official sources.",
+    sample:
+      "Global readings sync from ECB/Frankfurter currency data and Yahoo Finance market data; fuel readings are entered by the desk. Figures are indicative and delayed when markets are closed.",
     fx: "Euro → Nepali rupee",
     fuel: "At the pump",
     change: "vs previous reading",
-    per: "per litre",
-    history: "Last 8 readings",
+    per: "per",
+    history: "Recent history",
+    range: "Period range",
+    benchmarks: "Global benchmarks",
+    groups: {
+      world: "World markets",
+      currencies: "Currencies",
+      indices: "World indices",
+      nepal: "Nepal",
+      germany: "Germany",
+    },
+    live: "Live desk",
     empty: "No readings yet.",
     disclaimer: "Indicative figures for readers, not financial advice.",
   },
@@ -225,19 +237,19 @@ export type Dictionary = typeof en;
 const ne: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "नेपाल, जर्मनी र विश्वभरका नेपालीका समाचार",
+  tagline: "विश्व समाचार — अंग्रेजी, नेपाली र जर्मन भाषामा",
   seo: {
     description:
-      "सेतु (Setu) — काठमाडौं र बर्लिनबाट स्वतन्त्र त्रिभाषिक समाचार। नेपाल, जर्मनी र प्रवासका ताजा समाचार अंग्रेजी, नेपाली र जर्मन भाषामा पढ्नुहोस्।",
+      "सेतु (Setu) — अंग्रेजी, नेपाली र जर्मन भाषामा स्वतन्त्र विश्व समाचार। विश्व राजनीति, बजार, मूल्य, प्रविधि र खेल — नेपाल, जर्मनी र प्रवासको गहिरो कभरेजसहित।",
     keywords:
-      "सेतु समाचार, Setu news, नेपाली समाचार, नेपाल समाचार, जर्मनी नेपाली समाचार, प्रवासी नेपाली, Kathmandu news, Berlin Nepali news, Nepal news, Nachrichten Nepal",
+      "सेतु समाचार, विश्व समाचार, Setu news, world news, नेपाली समाचार, नेपाल समाचार, सुनको मूल्य, पेट्रोलको मूल्य, जर्मनी नेपाली समाचार, प्रवासी नेपाली, Weltnachrichten, gold price",
   },
   faq: {
     title: "बारम्बार सोधिने प्रश्नहरू",
     items: [
       {
         q: "सेतु भनेको के हो?",
-        a: "सेतु (Setu) नेपाल, जर्मनी र विश्वभरका नेपाली प्रवासलाई समेट्ने स्वतन्त्र त्रिभाषिक समाचार मञ्च हो। हरेक समाचार एक पटक सम्पादन गरेर अंग्रेजी, नेपाली र जर्मन भाषामा प्रकाशित गरिन्छ।",
+        a: "सेतु (Setu) विश्वलाई समेट्ने स्वतन्त्र त्रिभाषिक समाचार मञ्च हो — राजनीति, बजार, मूल्य, प्रविधि र खेल — नेपाल, जर्मनी र विश्वभरका नेपाली प्रवासको विशेष कभरेजसहित। हरेक समाचार एक पटक सम्पादन गरेर अंग्रेजी, नेपाली र जर्मन भाषामा प्रकाशित गरिन्छ।",
       },
       {
         q: "सेतु कुन-कुन भाषामा उपलब्ध छ?",
@@ -245,7 +257,7 @@ const ne: Dictionary = {
       },
       {
         q: "सेतु कहाँ आधारित छ?",
-        a: "सेतुको सानो, स्वतन्त्र सम्पादन कक्ष नेपालको काठमाडौं र जर्मनीको बर्लिनबीच कार्यरत छ — दुवै देशका पाठक र संसारभरि बस्ने नेपालीका लागि।",
+        a: "सेतुको सानो, स्वतन्त्र सम्पादन कक्ष काठमाडौं र बर्लिनबीच कार्यरत छ, विश्वभरका स्रोत र योगदानकर्ताहरूसहित — सबैतिरका पाठकका लागि अंग्रेजी, नेपाली र जर्मन भाषामा।",
       },
       {
         q: "के सेतु पढ्न निःशुल्क छ?",
@@ -356,11 +368,11 @@ const ne: Dictionary = {
   },
   about: {
     title: "सेतुबारे",
-    lead: "सेतुको अर्थ पुल हो। हामी नेपाल, जर्मनी र विदेशमा बस्ने लाखौं नेपालीलाई जोड्ने समाचार, उनीहरूले पढ्ने भाषामै प्रकाशित गर्छौं।",
+    lead: "सेतुको अर्थ पुल हो। हामी विश्वका समाचार — राजनीति, बजार, मूल्य, प्रविधि र खेल — मानिसले पढ्ने भाषामा प्रकाशित गर्छौं: अंग्रेजी, नेपाली र जर्मन, नेपाल, जर्मनी र नेपाली प्रवासका लागि छुट्टै डेस्कसहित।",
     body1:
       "हरेक समाचार अंग्रेजी, नेपाली र जर्मन भाषामा प्रकाशित हुन्छ। पाठकले एक पटक भाषा रोज्नुभयो भने गृहपृष्ठदेखि टिप्पणीसम्म पूरै साइट त्यही भाषामा चल्छ।",
     body2:
-      "हाम्रो सम्पादन कक्ष सानो तर स्वतन्त्र छ। हामी हल्ला होइन, व्याख्या गर्छौं: के भयो, काठमाडौं र फ्रान्कफर्टका परिवारका लागि किन महत्त्वपूर्ण छ, र अब के हुन्छ।",
+      "हाम्रो सम्पादन कक्ष सानो तर स्वतन्त्र छ। हामी हल्ला होइन, व्याख्या गर्छौं: के भयो, काठमाडौं, बर्लिन वा बीचमा कहीं पनि किन महत्त्वपूर्ण छ, र अब के हुन्छ।",
     standardsTitle: "सम्पादकीय मानक",
     standards:
       "हामी स्रोत खुलाउँछौं, गल्ती खुलेर सुधार्छौं र विचारलाई स्पष्ट रूपमा छुट्याउँछौं। टिप्पणीहरू मानिसद्वारा सम्पादित हुन्छन्। प्रायोजित सामग्री स्पष्ट रूपमा चिन्हित गरिन्छ।",
@@ -380,7 +392,7 @@ const ne: Dictionary = {
     sections: "खण्डहरू",
     languages: "संस्करणहरू",
     about: "सम्पादन कक्ष",
-    note: "काठमाडौं र बर्लिनबाट स्वतन्त्र, त्रिभाषिक पत्रकारिता।",
+    note: "काठमाडौं र बर्लिनदेखि सबैतिर — स्वतन्त्र त्रिभाषिक विश्व पत्रकारिता।",
     rights: "सर्वाधिकार सुरक्षित।",
   },
   calendar: {
@@ -401,15 +413,27 @@ const ne: Dictionary = {
   },
   prices: {
     title: "मूल्य निगरानी",
-    subtitle: "काठमाडौं र बर्लिनबीच इन्धन, रेमिट्यान्स र युरो–रुपैयाँ दर।",
+    subtitle:
+      "विश्वभरका बजारका सूचक मूल्यहरू — सुन, तेल, मुद्रा, क्रिप्टो र विश्व सूचकाङ्क — साथै काठमाडौं र बर्लिनका इन्धन दरहरू।",
     updated: "अद्यावधिक",
     source: "स्रोत",
-    sample: "डेमोका लागि नमुना तथ्यांक। सम्पादन कक्षले आधिकारिक स्रोतबाट अद्यावधिक गर्नेछ।",
+    sample:
+      "विश्व अभिलेख ECB/Frankfurter मुद्रा तथ्याङ्क र Yahoo Finance बजार तथ्याङ्कबाट सिंक हुन्छन्; इन्धन दरहरू सम्पादन कक्षले प्रविष्ट गर्छ। बजार बन्द हुँदा मूल्यहरू अनुमानित र ढिलाइ भएका हुन्छन्।",
     fx: "युरो → नेपाली रुपैयाँ",
     fuel: "पेट्रोल पम्पमा",
     change: "अघिल्लो अभिलेखभन्दा",
-    per: "प्रति लिटर",
-    history: "पछिल्ला ८ अभिलेख",
+    per: "प्रति",
+    history: "हालको इतिहास",
+    range: "अवधि दायरा",
+    benchmarks: "विश्व बेन्चमार्क",
+    groups: {
+      world: "विश्व बजार",
+      currencies: "मुद्राहरू",
+      indices: "विश्व सूचकाङ्क",
+      nepal: "नेपाल",
+      germany: "जर्मनी",
+    },
+    live: "लाइभ डेस्क",
     empty: "अझै कुनै अभिलेख छैन।",
     disclaimer: "सूचनाका लागि अनुमानित दर, वित्तीय सल्लाह होइन।",
   },
@@ -445,19 +469,19 @@ const ne: Dictionary = {
 const de: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "Nachrichten aus Nepal, Deutschland und der nepalesischen Welt",
+  tagline: "Weltnachrichten auf Englisch, Nepali und Deutsch",
   seo: {
     description:
-      "Setu (सेतु) — unabhängige dreisprachige Nachrichten aus Kathmandu & Berlin. Aktuelle Nachrichten aus Nepal, Deutschland & der Diaspora auf Englisch, Nepali & Deutsch.",
+      "Setu (सेतु) — unabhängige Weltnachrichten auf Englisch, Nepali und Deutsch. Globale Politik, Märkte, Preise, Technik und Sport, mit starker Nepal-, Deutschland- und Diaspora-Berichterstattung.",
     keywords:
-      "Setu Nachrichten, Nachrichten Nepal, Nepali Nachrichten, Nepal News Deutsch, Nepalesen in Deutschland, Diaspora Nachrichten, Kathmandu Nachrichten, Berlin Nepali, नेपाली समाचार, Nepal news",
+      "Setu Nachrichten, Weltnachrichten, world news, Nachrichten Nepal, Nepal News, Wechselkurse, Goldpreis, Ölpreis, नेपाली समाचार, विश्व समाचार, Nepalesen in Deutschland",
   },
   faq: {
     title: "Häufig gestellte Fragen",
     items: [
       {
         q: "Was ist Setu?",
-        a: "Setu (सेतु, „Brücke“) ist eine unabhängige, dreisprachige Nachrichtenplattform über Nepal, Deutschland und die nepalesische Diaspora weltweit. Jeder Beitrag wird einmal redigiert und auf Englisch, Nepali und Deutsch veröffentlicht.",
+        a: "Setu (सेतु, „Brücke“) ist eine unabhängige, dreisprachige Nachrichtenplattform über die Welt — Politik, Märkte, Preise, Technik und Sport — mit besonderer Berichterstattung zu Nepal, Deutschland und der nepalesischen Diaspora weltweit. Jeder Beitrag wird einmal redigiert und auf Englisch, Nepali und Deutsch veröffentlicht.",
       },
       {
         q: "In welchen Sprachen erscheint Setu?",
@@ -465,7 +489,7 @@ const de: Dictionary = {
       },
       {
         q: "Wo hat Setu seinen Sitz?",
-        a: "Die kleine, unabhängige Redaktion arbeitet zwischen Kathmandu in Nepal und Berlin in Deutschland — für Leserinnen und Leser in beiden Ländern und für Nepalesinnen und Nepalesen weltweit.",
+        a: "Die kleine, unabhängige Redaktion arbeitet zwischen Kathmandu und Berlin mit Quellen und Beiträgen aus aller Welt — für Leserinnen und Leser überall, auf Englisch, Nepali und Deutsch.",
       },
       {
         q: "Ist Setu kostenlos?",
@@ -576,11 +600,11 @@ const de: Dictionary = {
   },
   about: {
     title: "Über Setu",
-    lead: "Setu heißt Brücke. Wir berichten über das, was Nepal, Deutschland und die Millionen Nepalesinnen und Nepalesen im Ausland verbindet — in den Sprachen, die sie tatsächlich lesen.",
+    lead: "Setu heißt Brücke. Wir berichten über die Welt — Politik, Märkte, Preise, Technik und Sport — in den Sprachen, die Menschen tatsächlich lesen: Englisch, Nepali und Deutsch, mit eigenen Desks für Nepal, Deutschland und die nepalesische Diaspora.",
     body1:
       "Jeder Beitrag erscheint auf Englisch, Nepali und Deutsch. Wer einmal seine Sprache wählt, bekommt die ganze Seite in dieser Sprache — von der Startseite bis zu den Kommentaren.",
     body2:
-      "Unsere Redaktion ist klein und unabhängig. Wir erklären, statt zu schreien: was passiert ist, warum es für Familien in Kathmandu und Frankfurt zählt und wie es weitergeht.",
+      "Unsere Redaktion ist klein und unabhängig. Wir erklären, statt zu schreien: was passiert ist, warum es zählt — in Kathmandu, Berlin oder irgendwo dazwischen — und wie es weitergeht.",
     standardsTitle: "Redaktionelle Standards",
     standards:
       "Wir nennen unsere Quellen, korrigieren Fehler offen und kennzeichnen Meinung klar. Kommentare werden von Menschen moderiert. Gesponserte Inhalte sind als solche gekennzeichnet.",
@@ -600,7 +624,7 @@ const de: Dictionary = {
     sections: "Ressorts",
     languages: "Ausgaben",
     about: "Die Redaktion",
-    note: "Unabhängiger, dreisprachiger Journalismus aus Kathmandu und Berlin.",
+    note: "Unabhängiger, dreisprachiger Weltjournalismus — von Kathmandu und Berlin in die ganze Welt.",
     rights: "Alle Rechte vorbehalten.",
   },
   calendar: {
@@ -621,15 +645,27 @@ const de: Dictionary = {
   },
   prices: {
     title: "Preisradar",
-    subtitle: "Kraftstoff, Rücküberweisungen und der Euro-Rupie-Kurs zwischen Kathmandu und Berlin.",
+    subtitle:
+      "Indikative Preise von Märkten weltweit — Gold, Öl, Währungen, Krypto und globale Indizes — plus Kraftstoffpreise in Kathmandu und Berlin.",
     updated: "Aktualisiert",
     source: "Quelle",
-    sample: "Beispieldaten für diese Demo. Die Redaktion pflegt die Werte aus offiziellen Quellen.",
+    sample:
+      "Globale Werte werden aus EZB/Frankfurter-Währungsdaten und Yahoo-Finance-Marktdaten synchronisiert; Kraftstoffwerte pflegt die Redaktion. Angaben ohne Gewähr, bei geschlossenen Märkten verzögert.",
     fx: "Euro → Nepalesische Rupie",
     fuel: "An der Tankstelle",
     change: "ggü. Vorwert",
-    per: "pro Liter",
-    history: "Letzte 8 Werte",
+    per: "pro",
+    history: "Letzte Werte",
+    range: "Zeitraum-Spanne",
+    benchmarks: "Globale Benchmarks",
+    groups: {
+      world: "Weltmärkte",
+      currencies: "Währungen",
+      indices: "Weltindizes",
+      nepal: "Nepal",
+      germany: "Deutschland",
+    },
+    live: "Live-Desk",
     empty: "Noch keine Werte.",
     disclaimer: "Orientierungswerte, keine Finanzberatung.",
   },

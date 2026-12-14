@@ -20,6 +20,12 @@ export function escapeHtml(value: string) {
 function inline(text: string) {
   let out = text;
 
+  // Images — only http(s), site-relative or inline data images.
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (match, alt: string, src: string) => {
+    const safe = /^(https?:\/\/|\/|data:image\/)/i.test(src);
+    return safe ? `<img src="${src}" alt="${alt}" loading="lazy" />` : alt;
+  });
+
   // Links — only http(s), mailto and site-relative targets.
   out = out.replace(
     /\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g,
@@ -74,6 +80,10 @@ export function renderMarkdown(markdown: string): string {
 
     if (lines.length === 1) {
       const line = lines[0];
+      if (line === "---" || line === "***") {
+        html.push("<hr />");
+        continue;
+      }
       if (/^###\s+/.test(line)) {
         html.push(`<h3>${inline(line.replace(/^###\s+/, ""))}</h3>`);
         continue;

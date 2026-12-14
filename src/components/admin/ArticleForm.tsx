@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { saveArticleAction, type ArticleFormState } from "@/actions/articles";
+import BlockBodyField from "@/components/admin/BlockBodyField";
+import { uploadCoverFile, uploadErrorText } from "@/lib/cover-upload";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
 
 export type ArticleFormInitial = {
@@ -37,62 +39,53 @@ function localSlug(value: string) {
 const inputClass =
   "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-accent";
 
-/** Downscale oversized covers in the browser so uploads stay small and fast. */
-async function prepareCover(file: File): Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxDim = 1920;
-    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-    if (scale >= 1 && file.size <= 2_500_000) {
-      bitmap.close();
-      return file;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) {
-      bitmap.close();
-      return file;
-    }
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.85),
-    );
-    return blob ? new File([blob], "cover.jpg", { type: "image/jpeg" }) : file;
-  } catch {
-    return file;
-  }
-}
-
-function uploadErrorText(locale: Locale, status: number, code?: string): string {
-  if (status === 401 || status === 403 || code === "UNAUTHORIZED" || code === "FORBIDDEN") {
-    return locale === "ne"
-      ? "तस्बिर अपलोड गर्न सम्पादक वा प्रशासक खाता चाहिन्छ। सही खाताले साइन इन गरेर फेरि प्रयास गर्नुहोस्।"
-      : locale === "de"
-        ? "Zum Hochladen ist ein Redakteurs- oder Admin-Konto nötig. Melden Sie sich mit dem richtigen Konto an und versuchen Sie es erneut."
-        : "You need an editor or admin account to upload images. Sign in with the right account and try again.";
-  }
-  if (status === 413) {
-    return locale === "ne"
-      ? "तस्बिर धेरै ठूलो छ। ६ MB भन्दा सानो तस्बिर प्रयोग गर्नुहोस्।"
-      : locale === "de"
-        ? "Das Bild ist zu groß. Verwenden Sie ein Bild unter 6 MB."
-        : "That image is too large. Use an image under 6 MB.";
-  }
-  if (status === 415) {
-    return locale === "ne"
-      ? "JPG, PNG, WebP, AVIF वा GIF तस्बिर प्रयोग गर्नुहोस्।"
-      : locale === "de"
-        ? "Verwenden Sie ein JPG-, PNG-, WebP-, AVIF- oder GIF-Bild."
-        : "Use a JPG, PNG, WebP, AVIF or GIF image.";
-  }
-  return locale === "ne"
-    ? "अपलोड असफल भयो। कृपया फेरि प्रयास गर्नुहोस्।"
-    : locale === "de"
-      ? "Upload fehlgeschlagen. Bitte versuchen Sie es erneut."
-      : "Upload failed. Please try again.";
+function TagInput({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
+  const [draft, setDraft] = useState("");
+  const add = (raw: string) => {
+    const tag = raw.trim().replace(/,+$/, "");
+    if (!tag || value.length >= 8) return;
+    if (!value.includes(tag)) onChange([...value, tag]);
+    setDraft("");
+  };
+  return (
+    <div>
+      <input type="hidden" name="tags" value={value.join(", ")} readOnly />
+      <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+        {value.map((tag) => (
+          <span
+            key={tag}
+            className="inline-flex items-center gap-1 rounded-full bg-paper-deep py-1 pl-3 pr-1.5 text-[11.5px] font-medium text-ink-soft"
+          >
+            {tag}
+            <button
+              type="button"
+              aria-label={`Remove tag ${tag}`}
+              onClick={() => onChange(value.filter((entry) => entry !== tag))}
+              className="flex h-5 w-5 items-center justify-center rounded-full text-muted transition hover:text-accent active:scale-90"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          aria-label="Add tag"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === ",") {
+              event.preventDefault();
+              add(draft);
+            }
+          }}
+          onBlur={() => add(draft)}
+          placeholder={value.length >= 8 ? "" : "Add tag…"}
+          maxLength={60}
+          className="min-w-[7rem] flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted/60"
+        />
+      </div>
+      <p className="mt-1 text-[10px] text-muted">Press Enter to add. Up to 8 tags.</p>
+    </div>
+  );
 }
 
 export default function ArticleForm({
@@ -117,6 +110,15 @@ export default function ArticleForm({
   const [coverImage, setCoverImage] = useState(initial?.coverImage ?? "");
   const [pubValue, setPubValue] = useState(initial?.publishedAt ?? "");
   const [uploading, setUploading] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
+  const [pendingRecovery, setPendingRecovery] = useState<{
+    when: number;
+    fields: Record<string, string>;
+  } | null>(null);
+  const [restoredBodies, setRestoredBodies] = useState<Partial<Record<Locale, string>> | null>(null);
+  const [restoreNonce, setRestoreNonce] = useState(0);
+  const storageKey = `setu-autosave:${initial?.id ?? "new"}`;
 
   // The server sends the stored instant as a UTC wall-clock string; show it
   // in the editor's own timezone so the picker reads correctly.
@@ -132,27 +134,103 @@ export default function ArticleForm({
     el.value = local;
     setPubValue(local);
   }, []);
+  // Autosave a local draft every few seconds so a closed tab never loses work.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { when?: number; fields?: Record<string, string> };
+        if (parsed.fields) setPendingRecovery({ when: parsed.when ?? Date.now(), fields: parsed.fields });
+      }
+    } catch {
+      // storage unavailable — autosave is best-effort
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!saved) return;
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore
+    }
+    setPendingRecovery(null);
+  }, [saved, storageKey]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const form = formRef.current;
+      if (!form) return;
+      try {
+        const data = new FormData(form);
+        const fields: Record<string, string> = {};
+        data.forEach((value, key) => {
+          if (typeof value === "string") fields[key] = value;
+        });
+        window.localStorage.setItem(storageKey, JSON.stringify({ when: Date.now(), fields }));
+      } catch {
+        // ignore quota/unavailable storage
+      }
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [storageKey]);
+
+  const restoreRecovery = () => {
+    if (!pendingRecovery || !formRef.current) return;
+    const fields = pendingRecovery.fields;
+    const bodies: Partial<Record<Locale, string>> = {};
+    for (const [name, value] of Object.entries(fields)) {
+      if (name === "coverImage") {
+        setCoverImage(value);
+        continue;
+      }
+      if (name === "slug") {
+        slugTouched.current = true;
+        setSlug(value);
+        continue;
+      }
+      if (name === "tags") {
+        setTags(value.split(",").map((entry) => entry.trim()).filter(Boolean).slice(0, 8));
+        continue;
+      }
+      if (name === "en.body" || name === "ne.body" || name === "de.body") {
+        bodies[name.slice(0, 2) as Locale] = value;
+        continue;
+      }
+      if (name === "locale" || name === "id") continue;
+      formRef.current.querySelectorAll(`[name="${name}"]`).forEach((el) => {
+        if (el instanceof HTMLInputElement && el.type === "checkbox") el.checked = value === "on";
+        else if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+          el.value = value;
+        }
+      });
+      if (name === "publishedAt") setPubValue(value);
+    }
+    if (Object.keys(bodies).length > 0) {
+      setRestoredBodies(bodies);
+      setRestoreNonce((nonce) => nonce + 1);
+    }
+    setPendingRecovery(null);
+  };
+
+  const discardRecovery = () => {
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore
+    }
+    setPendingRecovery(null);
+  };
+
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const upload = async (file: File) => {
     setUploading(true);
     setUploadError(null);
     try {
-      const prepared = await prepareCover(file);
-      const body = new FormData();
-      body.set("file", prepared);
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body,
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-      const json = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!response.ok || !json.url) {
-        setUploadError(uploadErrorText(locale, response.status, json.error));
-      } else {
-        setCoverImage(json.url);
-      }
+      const result = await uploadCoverFile(file);
+      if ("url" in result) setCoverImage(result.url);
+      else setUploadError(uploadErrorText(locale, result.status, result.error));
     } catch {
       setUploadError(uploadErrorText(locale, 0, undefined));
     } finally {
@@ -166,6 +244,7 @@ export default function ArticleForm({
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       className="space-y-6"
       onSubmit={(event) => {
@@ -220,6 +299,31 @@ export default function ArticleForm({
         <p role="alert" className="rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-accent">
           {errorMessage}
         </p>
+      )}
+
+      {pendingRecovery && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-gilt/40 bg-gilt/10 px-3 py-2 text-xs text-ink"
+        >
+          <span>
+            Recovered unsaved changes from {new Date(pendingRecovery.when).toLocaleString()}.
+          </span>
+          <button
+            type="button"
+            onClick={restoreRecovery}
+            className="inline-flex min-h-8 items-center rounded-full bg-ink px-3.5 text-[11px] font-semibold text-paper transition hover:bg-accent active:scale-[.98]"
+          >
+            Restore draft
+          </button>
+          <button
+            type="button"
+            onClick={discardRecovery}
+            className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-3.5 text-[11px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
+          >
+            Discard
+          </button>
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_19rem]">
@@ -308,25 +412,12 @@ export default function ArticleForm({
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor={`${option}.body`}
-                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"
-                  >
-                    Body
-                  </label>
-                  <textarea
-                    id={`${option}.body`}
-                    name={`${option}.body`}
-                    defaultValue={translation.body}
-                    required={option === "en"}
-                    rows={16}
-                    className={`mt-1.5 ${inputClass} font-mono text-[12.5px] leading-relaxed`}
-                  />
-                  <p className="mt-1 text-[10.5px] text-muted">
-                    Markdown: ## heading · **bold** · *italic* · - list · &gt; quote · [link](https://…)
-                  </p>
-                </div>
+                <BlockBodyField
+                  key={`${option}-${restoreNonce}`}
+                  name={`${option}.body`}
+                  initialMarkdown={restoredBodies?.[option] ?? translation.body}
+                  locale={locale}
+                />
 
                 <details className="rounded-lg border border-line bg-surface px-3 py-2">
                   <summary className="cursor-pointer text-[11.5px] font-medium text-ink-soft">
@@ -424,17 +515,10 @@ export default function ArticleForm({
             </div>
 
             <div>
-              <label htmlFor="tags" className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
                 Tags
-              </label>
-              <input
-                id="tags"
-                name="tags"
-                defaultValue={initial?.tags.join(", ") ?? ""}
-                placeholder="energy, migration, football"
-                className={`mt-1 ${inputClass}`}
-              />
-              <p className="mt-1 text-[10px] text-muted">Comma separated, up to 8.</p>
+              </span>
+              <TagInput value={tags} onChange={setTags} />
             </div>
 
             <label className="flex items-center gap-2 text-[12px] text-ink-soft">

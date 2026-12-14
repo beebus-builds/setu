@@ -164,7 +164,7 @@ export default async function Header({ locale }: { locale: Locale }) {
         <div className="wrap flex h-11 items-center">
           <details className="group relative lg:hidden">
             <summary
-              className="flex cursor-pointer list-none items-center gap-2 rounded-full py-2 pr-3 text-ink-soft hover:text-accent"
+              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full py-2 pl-2 pr-3 text-ink-soft transition hover:text-accent"
               aria-label="Menu"
             >
               <MenuIcon />
@@ -174,13 +174,16 @@ export default async function Header({ locale }: { locale: Locale }) {
                   {dict.brandNative}
                 </span>
               </span>
+              <span aria-hidden="true" className="text-[10px] text-muted transition-transform duration-300 group-open:rotate-180">
+                ▾
+              </span>
             </summary>
             <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-line bg-surface p-2 shadow-xl">
               {nav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-paper-deep"
+                  className="block rounded-lg px-3 py-3 text-[15px] font-medium text-ink-soft transition hover:bg-paper-deep active:bg-paper-deep"
                 >
                   {item.label}
                 </Link>
@@ -235,7 +238,7 @@ export default async function Header({ locale }: { locale: Locale }) {
           <Link
             href={`/${locale}/search`}
             aria-label={dict.nav.search}
-            className="ml-auto rounded-full p-2 text-ink-soft transition hover:bg-paper-deep hover:text-accent lg:hidden"
+            className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition hover:bg-paper-deep hover:text-accent active:bg-paper-deep lg:hidden"
           >
             <SearchIcon />
           </Link>

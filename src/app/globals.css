@@ -43,6 +43,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html[lang="ne"] body {
     line-height: 1.75;
   }
@@ -283,6 +287,14 @@ html[lang="ne"] .article-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .rise {
     animation: none;
   }
@@ -292,6 +304,80 @@ html[lang="ne"] .article-body {
   .nav-link::after {
     transition: none;
   }
+}
+
+/* Scroll-reveal (Reveal component) + tactile card/link micros. Motion only
+ * runs when the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .card-lift {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(23, 18, 14, 0.08);
+  }
+  .card-lift:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+}
+
+.title-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 97%;
+  transition:
+    background-size 0.35s ease,
+    color 0.2s ease;
+}
+.title-link:hover {
+  background-size: 100% 2px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Form error shake (login/register). Neutralised by the reduced-motion
+ * block above, which forces animation durations to ~0. */
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+.shake {
+  animation: shake 0.45s ease both;
 }
 
 /* Print: the article, nothing else. */

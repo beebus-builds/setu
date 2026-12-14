@@ -6,6 +6,7 @@ import { isLocale, locales } from "@/lib/i18n";
 import { getFeaturedArticle, getLatestArticles, getTopics } from "@/lib/articles";
 import ArticleCard from "@/components/ArticleCard";
 import SectionHeading from "@/components/SectionHeading";
+import Reveal from "@/components/Reveal";
 import { absoluteUrl, formatDate } from "@/lib/format";
 import { jsonLdString, websiteId } from "@/lib/seo";
 import { htmlLang } from "@/lib/i18n";
@@ -162,19 +163,19 @@ export default async function HomePage({ params }: PageProps) {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               <Link
                 href={`/${locale}/calendar`}
-                className="rounded-full bg-ink px-4 py-2 text-[12px] font-semibold text-paper transition hover:bg-accent"
+                className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[12px] font-semibold text-paper transition hover:bg-accent active:scale-[.98]"
               >
                 {dict.calendar.title}
               </Link>
               <Link
                 href={`/${locale}/prices`}
-                className="rounded-full border border-line bg-surface px-4 py-2 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
               >
                 {dict.prices.title}
               </Link>
               <Link
                 href={`/${locale}/news`}
-                className="rounded-full border border-line bg-surface px-4 py-2 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
               >
                 {dict.nav.news}
               </Link>
@@ -184,10 +185,12 @@ export default async function HomePage({ params }: PageProps) {
       </section>
 
       <section className="wrap pb-10" aria-label={dict.calendar.title}>
-        <div className="grid gap-3 md:grid-cols-3">
+        <SectionHeading label={dict.prices.live} href={`/${locale}/prices`} linkLabel={dict.ui.viewAll} />
+        <Reveal>
+          <div className="grid gap-3 md:grid-cols-3">
           <Link
             href={`/${locale}/calendar`}
-            className="group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
+            className="card-lift group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
           >
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               {dict.calendar.title} · {dict.calendar.upcoming}
@@ -212,7 +215,7 @@ export default async function HomePage({ params }: PageProps) {
 
           <Link
             href={`/${locale}/calendar`}
-            className="group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
+            className="card-lift group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
           >
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               {dict.weather.title}
@@ -242,7 +245,7 @@ export default async function HomePage({ params }: PageProps) {
 
           <Link
             href={`/${locale}/prices`}
-            className="group rounded-xl bg-ink p-4 text-paper transition hover:bg-accent-dark"
+            className="card-lift group rounded-xl bg-ink p-4 text-paper transition hover:bg-accent-dark"
           >
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-paper/50">
               {dict.prices.title}
@@ -273,7 +276,8 @@ export default async function HomePage({ params }: PageProps) {
               {dict.prices.live} →
             </p>
           </Link>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       <section className="relative overflow-hidden bg-night text-paper">
@@ -304,19 +308,19 @@ export default async function HomePage({ params }: PageProps) {
           <div className="flex flex-wrap gap-2.5">
             <Link
               href={`/${locale}/calendar`}
-              className="rounded-full border border-paper/25 px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink"
+              className="inline-flex min-h-11 items-center rounded-full border border-paper/25 px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink active:scale-[.98]"
             >
               {dict.calendar.title} →
             </Link>
             <Link
               href={`/${locale}/prices`}
-              className="rounded-full border border-paper/25 px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink"
+              className="inline-flex min-h-11 items-center rounded-full border border-paper/25 px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink active:scale-[.98]"
             >
               {dict.prices.title} →
             </Link>
             <Link
               href={`/${locale}/news`}
-              className="rounded-full border border-paper bg-paper px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-white"
+              className="inline-flex min-h-11 items-center rounded-full border border-paper bg-paper px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-white active:scale-[.98]"
             >
               {dict.nav.news} →
             </Link>
@@ -331,9 +335,11 @@ export default async function HomePage({ params }: PageProps) {
             href={`/${locale}/news`}
             linkLabel={dict.ui.allNews}
           />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {picks.map((article) => (
-              <ArticleCard key={article.id} article={article} locale={locale} dict={dict} />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {picks.map((article, index) => (
+              <Reveal key={article.id} delay={index * 70} className="h-full">
+                <ArticleCard article={article} locale={locale} dict={dict} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -343,8 +349,10 @@ export default async function HomePage({ params }: PageProps) {
         <div>
           <SectionHeading label={dict.ui.moreStories} />
           {more.length > 0 ? (
-            more.map((article) => (
-              <ArticleCard key={article.id} article={article} locale={locale} dict={dict} variant="list" />
+            more.map((article, index) => (
+              <Reveal key={article.id} delay={index * 60}>
+                <ArticleCard article={article} locale={locale} dict={dict} variant="list" />
+              </Reveal>
             ))
           ) : (
             <p className="py-6 text-sm text-muted">{dict.ui.noResults}</p>
@@ -352,7 +360,7 @@ export default async function HomePage({ params }: PageProps) {
         </div>
 
         <aside className="space-y-6">
-          <div className="rounded-xl border border-line bg-surface p-5">
+          <div className="card-lift rounded-xl border border-line bg-surface p-5">
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
               {dict.ui.browseTopics}
             </h2>

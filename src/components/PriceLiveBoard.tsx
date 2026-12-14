@@ -190,9 +190,9 @@ export default function PriceLiveBoard({
             {timeLabel ? ` · ${timeLabel}` : ""}
           </span>
         </div>
-        <div className="flex gap-6 overflow-x-auto px-4 py-3">
+        <div className="no-scrollbar flex snap-x gap-6 overflow-x-auto px-4 py-3">
           {series.slice(0, 14).map((item) => (
-            <div key={item.metric} className="min-w-[6.5rem] shrink-0">
+            <div key={item.metric} className="min-w-[6.5rem] shrink-0 snap-start">
               <p className="truncate text-[10px] text-paper/55">{item.label}</p>
               <p className="mt-0.5 whitespace-nowrap font-serif text-[15px] font-semibold tabular-nums">
                 {formatValue(item.value, item.currency, locale)}
@@ -221,7 +221,7 @@ export default function PriceLiveBoard({
                   key={item.metric}
                   type="button"
                   onClick={() => setSelected(item.metric)}
-                  className={`rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition ${
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-[10.5px] font-medium transition active:scale-[.97] ${
                     active?.metric === item.metric
                       ? "border-ink bg-ink text-paper"
                       : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
@@ -279,7 +279,7 @@ export default function PriceLiveBoard({
             <button
               type="button"
               onClick={() => setDirection((value) => (value === "eur-npr" ? "npr-eur" : "eur-npr"))}
-              className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-accent transition hover:border-accent"
+              className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3 py-1 text-[10px] font-medium text-accent transition hover:border-accent active:scale-[.97]"
             >
               ⇄ {labels.swap}
             </button>

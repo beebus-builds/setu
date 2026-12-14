@@ -75,14 +75,14 @@ export default function ArticleCard({
     return (
       <article className="group flex gap-4 border-b border-line py-4 last:border-b-0">
         {typeof rank === "number" && (
-          <span className="mt-0.5 font-serif text-[1.9rem] leading-none font-black text-ink/15">
+          <span className="mt-0.5 font-serif text-[1.9rem] leading-none font-black text-ink/15 transition-colors duration-300 group-hover:text-accent/40">
             {String(rank).padStart(2, "0")}
           </span>
         )}
         <div className="min-w-0">
           <Kicker article={article} locale={locale} tone="quiet" />
           <h3 className="mt-1 font-serif text-[1.05rem] font-semibold leading-snug text-ink">
-            <Link href={href} className="transition hover:text-accent">
+            <Link href={href} className="title-link transition hover:text-accent">
               {article.title}
             </Link>
           </h3>
@@ -98,7 +98,7 @@ export default function ArticleCard({
         <div className="min-w-0">
           <Kicker article={article} locale={locale} />
           <h3 className="mt-1.5 font-serif text-xl font-semibold leading-snug text-ink">
-            <Link href={href} className="transition hover:text-accent">
+            <Link href={href} className="title-link transition hover:text-accent">
               {article.title}
             </Link>
           </h3>
@@ -132,7 +132,7 @@ export default function ArticleCard({
             <Kicker article={article} locale={locale} />
           </div>
           <h2 className="mt-3 text-balance font-serif text-[2.35rem] font-extrabold leading-[1.04] text-ink sm:text-[3.1rem]">
-            <Link href={href} className="transition hover:text-accent">
+            <Link href={href} className="title-link transition hover:text-accent">
               {article.title}
             </Link>
           </h2>
@@ -156,8 +156,8 @@ export default function ArticleCard({
   }
 
   return (
-    <article className="group flex h-full flex-col">
-      <Link href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
+    <article className="card-lift group flex h-full flex-col rounded-xl border border-line bg-surface p-3 shadow-[0_1px_2px_rgba(23,18,14,0.05)]">
+      <Link href={href} className="block overflow-hidden rounded-lg" tabIndex={-1} aria-hidden="true">
         <CoverImage
           article={article}
           locale={locale}
@@ -165,10 +165,10 @@ export default function ArticleCard({
           sizes="(min-width: 1024px) 30vw, 100vw"
         />
       </Link>
-      <div className="flex flex-1 flex-col pt-3.5">
+      <div className="flex flex-1 flex-col px-1 pt-3.5">
         <Kicker article={article} locale={locale} />
         <h3 className="mt-1.5 text-balance font-serif text-[1.3rem] font-bold leading-snug text-ink">
-          <Link href={href} className="transition hover:text-accent">
+          <Link href={href} className="title-link transition hover:text-accent">
             {article.title}
           </Link>
         </h3>

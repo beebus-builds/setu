@@ -18,6 +18,7 @@ import { breadcrumbGraph, jsonLdString } from "@/lib/seo";
 import { ensureLivePrices } from "@/lib/pricefeed";
 import type { PriceView } from "@/lib/price-view";
 import PriceLiveBoard from "@/components/PriceLiveBoard";
+import Reveal from "@/components/Reveal";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -257,17 +258,15 @@ export default async function PricesPage({ params }: PageProps) {
                 </span>
               </h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((item) => {
+                {items.map((item, index) => {
                   const itemTrend = trend(item.change);
                   const values = item.history.map((point) => point.value);
                   const low = values.length ? Math.min(...values) : item.latest.value;
                   const high = values.length ? Math.max(...values) : item.latest.value;
                   const recent = [...item.history].slice(-5).reverse();
                   return (
-                    <article
-                      key={item.metric}
-                      className="flex flex-col rounded-xl border border-line bg-surface p-4"
-                    >
+                    <Reveal key={item.metric} delay={(index % 3) * 70} className="h-full">
+                    <article className="card-lift flex h-full flex-col rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(23,18,14,0.05)]">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-[13px] font-semibold text-ink">
@@ -335,6 +334,7 @@ export default async function PricesPage({ params }: PageProps) {
                         )}
                       </div>
                     </article>
+                    </Reveal>
                   );
                 })}
               </div>

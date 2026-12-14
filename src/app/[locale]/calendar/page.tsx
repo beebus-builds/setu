@@ -28,6 +28,7 @@ import WeatherPanel from "@/components/WeatherPanel";
 import YearGlance from "@/components/YearGlance";
 import BsDateConverter from "@/components/BsDateConverter";
 import WorldClocks from "@/components/WorldClocks";
+import Reveal from "@/components/Reveal";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -168,7 +169,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <Link
           href={regionHref()}
-          className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+          className={`inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition active:scale-[.98] ${
             region
               ? "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
               : "border-ink bg-ink text-paper"
@@ -180,7 +181,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
           <Link
             key={option}
             href={regionHref(option)}
-            className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+            className={`inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition active:scale-[.98] ${
               region === option
                 ? "border-ink bg-ink text-paper"
                 : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
@@ -191,7 +192,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
         ))}
         <a
           href={`/api/calendar${region ? `?region=${region}` : ""}`}
-          className="ml-auto rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+          className="ml-auto inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface px-4 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98] max-sm:ml-0 max-sm:w-full"
         >
           {dict.calendar.download} ↓
         </a>
@@ -204,14 +205,14 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
               <Link
                 href={monthHref(shiftMonth(month, -1))}
                 aria-label="Previous month"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-accent hover:text-accent"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-base text-ink-soft transition hover:border-accent hover:text-accent active:scale-95"
               >
                 ‹
               </Link>
               <Link
                 href={monthHref(shiftMonth(month, 1))}
                 aria-label="Next month"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-accent hover:text-accent"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-base text-ink-soft transition hover:border-accent hover:text-accent active:scale-95"
               >
                 ›
               </Link>
@@ -435,15 +436,17 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
         </aside>
       </div>
 
-      <YearGlance
-        year={grid.year}
-        locale={locale}
-        weekStartsOn={weekStartsOn}
-        byDay={yearByDay}
-        selectedMonth={month}
-        region={region}
-        label={dict.calendar.yearView}
-      />
+      <Reveal>
+        <YearGlance
+          year={grid.year}
+          locale={locale}
+          weekStartsOn={weekStartsOn}
+          byDay={yearByDay}
+          selectedMonth={month}
+          region={region}
+          label={dict.calendar.yearView}
+        />
+      </Reveal>
     </div>
   );
 }

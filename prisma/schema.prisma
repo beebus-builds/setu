@@ -29,6 +29,7 @@ model User {
   moderated  Comment[]   @relation("Moderator")
   bookmarks  Bookmark[]
   calendarEvents CalendarEvent[] @relation("CalendarAuthor")
+  pushSubscriptions PushSubscription[]
 
   @@index([role])
 }
@@ -247,4 +248,40 @@ model SocialPost {
 
   @@index([status, createdAt])
   @@index([articleId])
+}
+
+// ---------------------------------------------------------------------------
+// Web Push (admin approval notifications) + hourly news collection
+// ---------------------------------------------------------------------------
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Stories gathered by the hourly collector runs, compiled into drafts at
+// 21:45 NPT. status: NEW | USED | SKIPPED
+model NewsCandidate {
+  id          String    @id @default(cuid())
+  title       String
+  summary     String?
+  url         String?
+  sourceName  String?
+  region      String    @default("WORLD") // WORLD | NEPAL
+  topicSlug   String?
+  score       Int       @default(0)
+  status      String    @default("NEW")
+  collectedAt DateTime  @default(now())
+  usedAt      DateTime?
+
+  @@index([collectedAt, status])
+  @@index([region, status])
 }

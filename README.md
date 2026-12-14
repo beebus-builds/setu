@@ -177,6 +177,17 @@ credentials are configured; add it manually on a Pro plan if you want frequent
 posting. Vercel Cron sends `Authorization: Bearer $CRON_SECRET` automatically
 when the variable is set.
 
+**Daily newsroom automation + approval push (agent-scheduled, not Vercel
+cron).** Two OpenCode automations run in the newsroom workspace (Asia/Kathmandu):
+an hourly collector that searches for developing world/Nepal stories and stores
+them as `NewsCandidate` rows, and a 21:45 run that compiles the day's top 10
+into DRAFT articles (EN/NE/DE, `origin: AI`) and sends the admin a Web Push
+notification. The notification's **Approve & publish** action calls
+`POST /api/push/approve`, publishing that date's batch; **Review drafts** opens
+the admin desk. To receive it, the admin opens the installed PWA → Admin →
+"Enable notifications on this device". Requires the VAPID env vars below on
+both local and Vercel (generate with `node -e "console.log(require('web-push').generateVAPIDKeys())"`).
+
 ---
 
 | Command             | Purpose                                        |
@@ -208,7 +219,10 @@ Copy `.env.example` to `.env` and adjust:
 | `NEXT_PUBLIC_SITE_URL`  | Public origin used for canonicals, sitemap and share links      |
 | `SESSION_COOKIE_SECURE` | Set `true` behind HTTPS so session cookies are `Secure`         |
 | `UPLOAD_DIR`            | Directory for uploaded covers (default `./public/uploads`)      |
-| `CRON_SECRET`           | Bearer secret for `/api/prices/run` and `/api/social/run`       |
+| `CRON_SECRET`           | Bearer secret for `/api/prices/run`, `/api/social/run`, `/api/push/notify` |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web Push public key (same in local + Vercel)            |
+| `VAPID_PRIVATE_KEY`     | Web Push private key — secret, never commit                  |
+| `VAPID_SUBJECT`         | Web Push contact, e.g. `mailto:editorial@setu.news`         |
 | `FACEBOOK_PAGE_ID`      | Facebook Page id for automatic posting                          |
 | `FACEBOOK_PAGE_ACCESS_TOKEN` | Long-lived Page access token with posting permission       |
 | `INSTAGRAM_BUSINESS_ACCOUNT_ID` | Instagram Business account id linked to the Page        |

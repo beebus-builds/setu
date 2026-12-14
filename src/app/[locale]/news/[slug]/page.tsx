@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { getDictionary } from "@/i18n/dictionaries";
-import { htmlLang, isLocale, localeNames, locales, type Locale } from "@/lib/i18n";
+import { htmlLang, isLocale, localeNames, locales } from "@/lib/i18n";
 import {
   getArticleDetail,
   getTagSlugsForArticle,
@@ -14,8 +14,9 @@ import {
 import { absolutize, breadcrumbGraph, jsonLdString, organizationId } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/auth";
 import { absoluteUrl, formatDate, formatNumber, initials } from "@/lib/format";
+import { renderMarkdown, toPlainText } from "@/lib/markdown";
 import ArticleCard from "@/components/ArticleCard";
-import ArticleTools, { type ArticleEdition } from "@/components/ArticleTools";
+import ArticleTools from "@/components/ArticleTools";
 import BookmarkButton from "@/components/BookmarkButton";
 import CommentSection from "@/components/CommentSection";
 import ShareRow from "@/components/ShareRow";
@@ -97,16 +98,13 @@ export default async function ArticlePage({ params }: PageProps) {
   const tags = await getTagSlugsForArticle(article.id);
   const path = `/${locale}/news/${article.slug}`;
   const shareUrl = absoluteUrl(path);
+  const bodyHtml = renderMarkdown(translation.body);
 
-  const editions: ArticleEdition[] = article.translations
-    .filter((t) => isLocale(t.locale))
-    .map((t) => ({
-      locale: t.locale as Locale,
-      title: t.title,
-      summary: t.summary,
-      body: t.body,
-      human: true,
-    }));
+  const otherTranslation =
+    locale === "en"
+      ? (article.translations.find((t) => t.locale === "ne") ??
+        article.translations.find((t) => t.locale === "de"))
+      : article.translations.find((t) => t.locale === "en");
 
   after(async () => {
     await incrementViews(article.id);
@@ -196,122 +194,120 @@ export default async function ArticlePage({ params }: PageProps) {
           )}
         </nav>
 
-        <div className="mt-4">
-          <ArticleTools
-            editions={editions}
-            sourceLocale={translation.locale}
-            uiLocale={locale}
-            slug={article.slug}
-            sourceUpdatedAt={article.updatedAt.toISOString()}
-            badges={
-              <>
-                {article.demo && (
-                  <span className="rounded-sm border border-line px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
-                    {dict.article.demo}
-                  </span>
-                )}
-                {article.topic && (
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
-                    {locale === "ne"
-                      ? article.topic.nameNe
-                      : locale === "de"
-                        ? article.topic.nameDe
-                        : article.topic.nameEn}
-                  </span>
-                )}
-              </>
-            }
-            byline={
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-paper">
-                  {initials(article.author.name)}
-                </span>
-                <span className="font-medium text-ink-soft">
-                  {dict.article.by} {article.author.name}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {dict.article.published}{" "}
-                  {article.publishedAt ? formatDate(article.publishedAt, locale) : ""}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <ClockIcon className="h-3.5 w-3.5" />
-                  {readingMinutes} {dict.ui.minRead}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {formatNumber(article.views + 1, locale)} {dict.article.views}
-                </span>
-              </div>
-            }
-            shareRow={
-              <div className="mt-6 flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between">
-                <ShareRow
-                  url={shareUrl}
-                  title={translation.title}
-                  label={dict.article.share}
-                  copyLabel={locale === "ne" ? "लिंक कपी" : locale === "de" ? "Link kopieren" : "Copy link"}
-                  copiedLabel={locale === "ne" ? "कपी भयो" : locale === "de" ? "Kopiert" : "Copied"}
-                />
-                <div className="flex items-center gap-2">
-                  <BookmarkButton
-                    articleId={article.id}
-                    initialSaved={saved}
-                    locale={locale}
-                    saveLabel={dict.article.save}
-                    savedLabel={dict.article.saved}
-                    nextPath={path}
-                  />
-                </div>
-              </div>
-            }
-            fallbackNotice={
-              translation.usedFallback ? (
-                <p className="mt-5 rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-[12.5px] leading-relaxed text-accent">
-                  {dict.article.translationNotice}
-                </p>
-              ) : null
-            }
-            cover={
-              article.coverImage ? (
-                <figure className="mt-7">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={article.coverImage}
-                    alt={translation.title}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="w-full rounded-lg object-cover"
-                  />
-                  {article.coverCredit && (
-                    <figcaption className="mt-1.5 text-right text-[10px] uppercase tracking-wider text-muted">
-                      {article.coverCredit}
-                    </figcaption>
-                  )}
-                </figure>
-              ) : null
-            }
-            labels={{
-              listen: dict.article.listen,
-              stop: dict.article.stop,
-              pause: dict.article.pause,
-              resume: dict.article.resume,
-              speed: dict.article.speed,
-              slow: dict.article.slow,
-              natural: dict.article.natural,
-              normal: dict.article.normal,
-              voiceUnavailable: dict.article.voiceUnavailable,
-              autoTranslate: dict.article.autoTranslate,
-              translating: dict.article.translating,
-              machineTranslation: dict.article.machineTranslation,
-              translationFailed: dict.article.translationFailed,
-              viewIn: dict.article.viewIn,
-              bilingual: dict.article.bilingual,
-              bilingualHint: dict.article.bilingualHint,
-            }}
+        <header className="mt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {article.demo && (
+              <span className="rounded-sm border border-line px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+                {dict.article.demo}
+              </span>
+            )}
+            {article.topic && (
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {locale === "ne"
+                  ? article.topic.nameNe
+                  : locale === "de"
+                    ? article.topic.nameDe
+                    : article.topic.nameEn}
+              </span>
+            )}
+          </div>
+
+          <h1 className="mt-3 text-balance font-serif text-[2.3rem] font-extrabold leading-[1.05] text-ink sm:text-[3rem]">
+            {translation.title}
+          </h1>
+          <p className="speakable-summary mt-4 font-serif text-[1.22rem] italic leading-relaxed text-ink-soft">{translation.summary}</p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-paper">
+              {initials(article.author.name)}
+            </span>
+            <span className="font-medium text-ink-soft">
+              {dict.article.by} {article.author.name}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {dict.article.published}{" "}
+              {article.publishedAt ? formatDate(article.publishedAt, locale) : ""}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <ClockIcon className="h-3.5 w-3.5" />
+              {readingMinutes} {dict.ui.minRead}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {formatNumber(article.views + 1, locale)} {dict.article.views}
+            </span>
+          </div>
+        </header>
+
+        <div className="mt-6 flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+          <ShareRow
+            url={shareUrl}
+            title={translation.title}
+            label={dict.article.share}
+            copyLabel={locale === "ne" ? "लिंक कपी" : locale === "de" ? "Link kopieren" : "Copy link"}
+            copiedLabel={locale === "ne" ? "कपी भयो" : locale === "de" ? "Kopiert" : "Copied"}
           />
+          <div className="flex items-center gap-2">
+            <BookmarkButton
+              articleId={article.id}
+              initialSaved={saved}
+              locale={locale}
+              saveLabel={dict.article.save}
+              savedLabel={dict.article.saved}
+              nextPath={path}
+            />
+          </div>
         </div>
+
+        {translation.usedFallback && (
+          <p className="mt-5 rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-[12.5px] leading-relaxed text-accent">
+            {dict.article.translationNotice}
+          </p>
+        )}
+
+        {article.coverImage && (
+          <figure className="mt-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={article.coverImage}
+              alt={translation.title}
+              fetchPriority="high"
+              decoding="async"
+              className="w-full rounded-lg object-cover"
+            />
+            {article.coverCredit && (
+              <figcaption className="mt-1.5 text-right text-[10px] uppercase tracking-wider text-muted">
+                {article.coverCredit}
+              </figcaption>
+            )}
+          </figure>
+        )}
+
+        <ArticleTools
+          primaryHtml={bodyHtml}
+          primaryLang={translation.locale}
+          primaryLabel={localeNames[translation.locale]}
+          other={
+            otherTranslation && otherTranslation.locale !== translation.locale
+              ? {
+                  html: renderMarkdown(otherTranslation.body),
+                  lang: isLocale(otherTranslation.locale) ? otherTranslation.locale : "en",
+                  label: isLocale(otherTranslation.locale)
+                    ? localeNames[otherTranslation.locale]
+                    : "English",
+                }
+              : null
+          }
+          plainText={toPlainText(translation.body, 12_000)}
+          labels={{
+            listen: dict.article.listen,
+            stop: dict.article.stop,
+            bilingual: dict.article.bilingual,
+            bilingualHint: dict.article.bilingualHint,
+          }}
+        />
 
         {tags.length > 0 && (
           <div className="mt-9 flex flex-wrap items-center gap-2 border-t border-line pt-5">

@@ -18,9 +18,9 @@ import { dirname, join } from "node:path";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(dir, "..", "public");
-const key = readdirSync(publicDir).find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace(/\.txt$/, "");
+const key = readdirSync(publicDir).find((f) => /^[0-9a-f]{8,128}\.txt$/i.test(f))?.replace(/\.txt$/, "");
 if (!key) {
-  console.error("No IndexNow key file (32 hex chars) found in public/");
+  console.error("No IndexNow key file (8-128 hex chars) found in public/");
   process.exit(1);
 }
 

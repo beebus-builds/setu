@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import AdminNav from "@/components/admin/AdminNav";
 import { isPushConfigured, vapidPublicKey } from "@/lib/push";
 import PushSubscribeButton from "@/components/PushSubscribeButton";
+import { approveAllAiDraftsAction } from "@/actions/articles";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
 export const metadata: Metadata = {
   title: "Newsroom",
@@ -29,6 +31,10 @@ export default async function AdminLayout({
   if (roleRank[user.role] < roleRank.EDITOR) redirect(`/${locale}`);
 
   const pendingComments = await db.comment.count({ where: { status: "PENDING" } });
+  const aiDraftCount =
+    user.role === "ADMIN"
+      ? await db.article.count({ where: { status: "DRAFT", origin: "AI", demo: false } })
+      : 0;
 
   return (
     <div className="min-h-[80vh] bg-paper-deep/40">
@@ -95,6 +101,24 @@ export default async function AdminLayout({
                   environment variables).
                 </p>
               )}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+              {aiDraftCount > 0 ? (
+                <form action={approveAllAiDraftsAction}>
+                  <input type="hidden" name="locale" value={locale} />
+                  <ConfirmSubmitButton
+                    message={`Publish all ${aiDraftCount} AI draft${aiDraftCount === 1 ? "" : "s"} now?`}
+                    className="rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-accent-dark"
+                  >
+                    Approve &amp; publish all AI drafts ({aiDraftCount})
+                  </ConfirmSubmitButton>
+                </form>
+              ) : (
+                <span className="text-[12px] text-muted">No AI drafts waiting for approval.</span>
+              )}
+              <span className="text-[11.5px] text-muted">
+                Publishes every AI-prepared draft in the desk, in all editions.
+              </span>
             </div>
           </section>
         </div>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireEditor } from "@/lib/auth";
+import { requireAdmin, requireEditor } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
 import { articleInputSchema, firstError, tagSlug } from "@/lib/validation";
@@ -210,4 +210,43 @@ export async function deleteArticleAction(formData: FormData) {
   revalidatePath("/news-sitemap.xml");
   revalidatePath(`/${locale}/admin/articles`);
   redirect(`/${locale}/admin/articles`);
+}
+
+/**
+ * Admin-only batch approval: publish every AI-prepared draft waiting in the
+ * desk (the daily 21:45 batch). Mirrors the single-article publish flow —
+ * social queueing and cache revalidation per story.
+ */
+export async function approveAllAiDraftsAction(formData: FormData) {
+  await requireAdmin();
+  const rawLocale = formData.get("locale");
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+
+  const drafts = await db.article.findMany({
+    where: { status: "DRAFT", origin: "AI", demo: false },
+    select: { id: true, slug: true, publishedAt: true },
+    orderBy: { createdAt: "asc" },
+  });
+
+  const now = new Date();
+  for (const draft of drafts) {
+    await db.article.update({
+      where: { id: draft.id },
+      data: {
+        status: "PUBLISHED",
+        ...(draft.publishedAt ? {} : { publishedAt: now }),
+      },
+    });
+    await enqueueSocialPosts(draft.id).catch(() => undefined);
+    for (const edition of ["en", "ne", "de"] as const) {
+      revalidatePath(`/${edition}/news/${draft.slug}`);
+      revalidatePath(`/${edition}/news`);
+      revalidatePath(`/${edition}`);
+      revalidatePath(`/${edition}/feed.xml`);
+    }
+  }
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/news-sitemap.xml");
+  revalidatePath(`/${locale}/admin/articles`);
+  redirect(`/${locale}/admin?approved=${drafts.length}`);
 }

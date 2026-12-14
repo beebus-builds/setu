@@ -5,10 +5,15 @@ import { isLocale } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 
-type PageProps = { params: Promise<{ locale: string }> };
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ approved?: string }>;
+};
 
-export default async function AdminOverviewPage({ params }: PageProps) {
+export default async function AdminOverviewPage({ params, searchParams }: PageProps) {
   const { locale: raw } = await params;
+  const { approved } = await searchParams;
+  const approvedCount = approved ? Number(approved) : NaN;
   if (!isLocale(raw)) notFound();
   const locale = raw;
   const user = await getCurrentUser();
@@ -50,6 +55,14 @@ export default async function AdminOverviewPage({ params }: PageProps) {
 
   return (
     <div className="space-y-8">
+      {Number.isInteger(approvedCount) && approvedCount >= 0 && (
+        <p
+          className="rounded-xl border border-jade/40 bg-jade/10 px-4 py-3 text-[13px] font-medium text-jade"
+          role="status"
+        >
+          ✓ {approvedCount} AI draft{approvedCount === 1 ? "" : "s"} published.
+        </p>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl font-semibold text-ink">

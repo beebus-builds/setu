@@ -1,0 +1,130 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import "@/app/globals.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { getDictionary } from "@/i18n/dictionaries";
+import { getCurrentUser } from "@/lib/auth";
+import { htmlLang, isLocale, locales, type Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/format";
+import { SITE_NAME, jsonLdString, siteGraph } from "@/lib/seo";
+
+type LayoutProps = {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+export const viewport: Viewport = {
+  themeColor: "#faf7f2",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "en";
+  const dict = getDictionary(locale);
+
+  const languages = Object.fromEntries(locales.map((option) => [option, `/${option}`]));
+
+  const ogImage = `/${locale}/opengraph-image`;
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION || undefined;
+  const bingVerification = process.env.BING_SITE_VERIFICATION || undefined;
+
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: {
+      default: `${dict.brand} — ${dict.tagline}`,
+      template: `%s · ${dict.brand}`,
+    },
+    description: dict.seo.description,
+    keywords: dict.seo.keywords.split(",").map((word) => word.trim()).filter(Boolean),
+    applicationName: dict.brand,
+    authors: [{ name: `${dict.brand} Newsroom`, url: `/${locale}/about` }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    category: "News",
+    classification: "News",
+    referrer: "origin-when-cross-origin",
+    formatDetection: { email: false, telephone: false, address: false },
+    manifest: "/manifest.webmanifest",
+    verification: {
+      google: googleVerification,
+      other: bingVerification ? { "msvalidate.01": bingVerification } : undefined,
+    },
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { ...languages, "x-default": "/en" },
+      types: { "application/rss+xml": `/${locale}/feed.xml` },
+    },
+    openGraph: {
+      type: "website",
+      siteName: dict.brand,
+      locale: htmlLang[locale],
+      alternateLocale: locales.filter((option) => option !== locale).map((option) => htmlLang[option]),
+      title: `${dict.brand} — ${dict.tagline}`,
+      description: dict.seo.description,
+      url: `/${locale}`,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${dict.brand} — ${dict.tagline}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${dict.brand} — ${dict.tagline}`,
+      description: dict.seo.description,
+      images: [ogImage],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      shortcut: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LayoutProps) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw;
+  const dict = getDictionary(locale);
+
+  // Touch the session so personalised chrome stays consistent across pages.
+  await getCurrentUser();
+
+  return (
+    <html lang={htmlLang[locale]}>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+        >
+          {locale === "de" ? "Zum Inhalt springen" : locale === "ne" ? "मुख्य सामग्रीमा जानुहोस्" : "Skip to content"}
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(siteGraph(locale)) }}
+        />
+        <Header locale={locale} />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer locale={locale} />
+        <span className="sr-only">{dict.tagline}</span>
+      </body>
+    </html>
+  );
+}

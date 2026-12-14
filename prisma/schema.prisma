@@ -1,0 +1,250 @@
+// Setu — newsroom data model.
+// Strings are used for role/status/locale so the schema runs on both SQLite
+// (development) and PostgreSQL (production) without changes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("READER") // READER | EDITOR | ADMIN
+  locale       String    @default("en")
+  bio          String?
+  avatarUrl    String?
+  createdAt    DateTime  @default(now())
+
+  sessions   Session[]
+  articles   Article[]   @relation("Author")
+  comments   Comment[]
+  moderated  Comment[]   @relation("Moderator")
+  bookmarks  Bookmark[]
+  calendarEvents CalendarEvent[] @relation("CalendarAuthor")
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Topic {
+  id      String @id @default(cuid())
+  slug    String @unique
+  nameEn  String
+  nameNe  String
+  nameDe  String
+  blurbEn String?
+  blurbNe String?
+  blurbDe String?
+  order   Int    @default(0)
+
+  articles Article[]
+}
+
+model Article {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  topicId      String?
+  topic        Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  authorId     String
+  author       User      @relation("Author", fields: [authorId], references: [id], onDelete: Restrict)
+  status       String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  featured     Boolean   @default(false)
+  origin       String    @default("EDITORIAL") // EDITORIAL | WIRE | AI
+  coverImage   String?
+  coverCredit  String?
+  demo         Boolean   @default(false) // seed/demo content, labelled in the UI
+  views        Int       @default(0)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  translations ArticleTranslation[]
+  tags         ArticleTag[]
+  comments     Comment[]
+  bookmarks    Bookmark[]
+  socialPosts  SocialPost[]
+  wireItem     WireItem?
+
+  @@index([status, publishedAt])
+  @@index([topicId])
+  @@index([authorId])
+}
+
+model ArticleTranslation {
+  id             String  @id @default(cuid())
+  articleId      String
+  article        Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  locale         String // en | ne | de
+  title          String
+  summary        String
+  body           String
+  seoTitle       String?
+  seoDescription String?
+
+  @@unique([articleId, locale])
+  @@index([locale])
+}
+
+model Tag {
+  id       String       @id @default(cuid())
+  slug     String       @unique
+  name     String
+  articles ArticleTag[]
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+model Comment {
+  id      String  @id @default(cuid())
+  articleId String
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId String?
+  parent  Comment?  @relation("Thread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("Thread")
+  body    String
+  status  String  @default("PENDING") // PENDING | APPROVED | REJECTED
+  moderatedById String?
+  moderatedBy   User?   @relation("Moderator", fields: [moderatedById], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([articleId, status])
+  @@index([userId])
+}
+
+model Bookmark {
+  userId    String
+  articleId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, articleId])
+}
+
+// ---------------------------------------------------------------------------
+// Calendar, markets, wire and social publishing
+// ---------------------------------------------------------------------------
+
+model CalendarEvent {
+  id       String   @id @default(cuid())
+  date     DateTime
+  endDate  DateTime?
+  region   String // NP | DE | INTL
+  kind     String   @default("COMMUNITY") // HOLIDAY | FESTIVAL | OBSERVANCE | COMMUNITY
+  titleEn  String
+  titleNe  String
+  titleDe  String
+  noteEn   String?
+  noteNe   String?
+  noteDe   String?
+  source   String?
+  status   String   @default("APPROVED") // APPROVED | PENDING | REJECTED
+  createdById String?
+  createdBy   User?  @relation("CalendarAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([date, status])
+  @@index([region, date])
+}
+
+model PricePoint {
+  id         String   @id @default(cuid())
+  metric     String
+  label      String
+  unit       String
+  value      Float
+  currency   String
+  region     String
+  source     String?
+  recordedAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([metric, recordedAt])
+  @@index([metric, recordedAt])
+}
+
+model Source {
+  id            String   @id @default(cuid())
+  name          String
+  url           String   @unique
+  siteUrl       String?
+  category      String   @default("world") // world | technology | science | sport | accident | conflict | economy
+  language      String   @default("en")
+  enabled       Boolean  @default(true)
+  autoDraft     Boolean  @default(true)
+  autoPublish   Boolean  @default(false)
+  lastFetchedAt DateTime?
+  lastError     String?
+  createdAt     DateTime @default(now())
+
+  items WireItem[]
+
+  @@index([enabled])
+}
+
+model WireItem {
+  id          String   @id @default(cuid())
+  sourceId    String
+  source      Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  externalId  String
+  title       String
+  link        String
+  summary     String?
+  category    String
+  language    String   @default("en")
+  score       Int      @default(0)
+  publishedAt DateTime
+  status      String   @default("NEW") // NEW | DRAFTED | IGNORED
+  articleId   String?  @unique
+  article     Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@unique([sourceId, externalId])
+  @@index([status, publishedAt])
+  @@index([category])
+}
+
+model SocialPost {
+  id        String   @id @default(cuid())
+  articleId String?
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  platform  String // facebook | instagram
+  status    String   @default("PENDING") // PENDING | POSTED | FAILED | SKIPPED
+  remoteId  String?
+  error     String?
+  message   String?
+  createdAt DateTime @default(now())
+  postedAt  DateTime?
+
+  @@index([status, createdAt])
+  @@index([articleId])
+}

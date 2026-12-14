@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Festival lights and marigolds">
+  <rect width="1600" height="1000" fill="#231512"/>
+  <rect y="700" width="1600" height="300" fill="#1a0f0d"/>
+  <g opacity="0.9">
+    <circle cx="260" cy="300" r="90" fill="#e0952c"/>
+    <circle cx="470" cy="180" r="52" fill="#f0b451"/>
+    <circle cx="700" cy="300" r="70" fill="#c45a1e"/>
+    <circle cx="940" cy="190" r="44" fill="#f0b451"/>
+    <circle cx="1200" cy="310" r="96" fill="#e0952c"/>
+    <circle cx="1420" cy="200" r="58" fill="#c45a1e"/>
+  </g>
+  <g fill="#f6d488" opacity="0.85">
+    <circle cx="260" cy="300" r="22"/>
+    <circle cx="700" cy="300" r="18"/>
+    <circle cx="1200" cy="310" r="24"/>
+    <circle cx="470" cy="180" r="12"/>
+    <circle cx="940" cy="190" r="10"/>
+    <circle cx="1420" cy="200" r="14"/>
+  </g>
+  <path d="M0 700 C 200 630, 400 640, 560 720 C 720 800, 900 800, 1060 710 C 1220 620, 1420 640, 1600 720 L1600 1000 L0 1000 Z" fill="#2e1712"/>
+  <g fill="#b3202a" opacity="0.85">
+    <rect x="300" y="740" width="16" height="120" rx="8"/>
+    <rect x="780" y="770" width="16" height="110" rx="8"/>
+    <rect x="1240" y="750" width="16" height="120" rx="8"/>
+  </g>
+  <g fill="#f0b451" opacity="0.8">
+    <circle cx="308" cy="735" r="12"/>
+    <circle cx="788" cy="765" r="12"/>
+    <circle cx="1248" cy="745" r="12"/>
+  </g>
+</svg>

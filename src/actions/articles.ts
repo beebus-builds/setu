@@ -1,0 +1,184 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireEditor } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
+import { articleInputSchema, firstError, tagSlug } from "@/lib/validation";
+
+export type ArticleFormState = { error?: string } | null;
+
+function str(formData: FormData, key: string) {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function translationFrom(formData: FormData, locale: string) {
+  const title = str(formData, `${locale}.title`);
+  if (!title) return undefined;
+  return {
+    title,
+    summary: str(formData, `${locale}.summary`),
+    body: str(formData, `${locale}.body`),
+    seoTitle: str(formData, `${locale}.seoTitle`),
+    seoDescription: str(formData, `${locale}.seoDescription`),
+  };
+}
+
+export async function saveArticleAction(
+  _prev: ArticleFormState,
+  formData: FormData,
+): Promise<ArticleFormState> {
+  const user = await requireEditor();
+
+  const rawLocale = formData.get("locale");
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+
+  const tagNames = str(formData, "tags")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const payload = {
+    id: str(formData, "id") || undefined,
+    slug: str(formData, "slug"),
+    topicId: str(formData, "topicId") || null,
+    coverImage: str(formData, "coverImage"),
+    coverCredit: str(formData, "coverCredit"),
+    featured: formData.get("featured") === "on",
+    status: str(formData, "status") || "DRAFT",
+    publishedAt: str(formData, "publishedAt"),
+    tagSlugs: tagNames.map(tagSlug),
+    translations: {
+      en: translationFrom(formData, "en"),
+      ne: translationFrom(formData, "ne"),
+      de: translationFrom(formData, "de"),
+    },
+  };
+
+  const parsed = articleInputSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { error: firstError(parsed.error) };
+  }
+  const input = parsed.data;
+
+  let existing = null;
+  if (input.id) {
+    existing = await db.article.findUnique({ where: { id: input.id } });
+    if (!existing) return { error: "Article not found" };
+  }
+
+  const slugOwner = await db.article.findUnique({
+    where: { slug: input.slug },
+    select: { id: true },
+  });
+  if (slugOwner && slugOwner.id !== input.id) {
+    return { error: `SLUG_TAKEN:${input.slug}` };
+  }
+
+  let publishedAt: Date | null = existing?.publishedAt ?? null;
+  if (input.publishedAt) {
+    const parsedDate = new Date(input.publishedAt);
+    if (!Number.isNaN(parsedDate.getTime())) publishedAt = parsedDate;
+  }
+  if (input.status === "PUBLISHED" && !publishedAt) publishedAt = new Date();
+
+  const tags = tagNames.map((name, index) => ({
+    name,
+    slug: payload.tagSlugs[index],
+  }));
+
+  const translationData = Object.entries(input.translations)
+    .filter(([, value]) => Boolean(value))
+    .map(([edition, value]) => ({
+      locale: edition,
+      title: value!.title,
+      summary: value!.summary,
+      body: value!.body,
+      seoTitle: value!.seoTitle || null,
+      seoDescription: value!.seoDescription || null,
+    }));
+
+  const tagData = tags.map((tag) => ({
+    tag: {
+      connectOrCreate: {
+        where: { slug: tag.slug },
+        create: { slug: tag.slug, name: tag.name },
+      },
+    },
+  }));
+
+  const baseData = {
+    slug: input.slug,
+    topicId: input.topicId || null,
+    coverImage: input.coverImage || null,
+    coverCredit: input.coverCredit || null,
+    featured: input.featured,
+    status: input.status,
+    publishedAt,
+    demo: false,
+  };
+
+  let articleId: string;
+
+  if (existing) {
+    const updated = await db.article.update({
+      where: { id: existing.id },
+      data: {
+        ...baseData,
+        translations: { deleteMany: {}, create: translationData },
+        tags: { deleteMany: {}, create: tagData },
+      },
+      include: { translations: { select: { locale: true } } },
+    });
+    articleId = updated.id;
+  } else {
+    const created = await db.article.create({
+      data: {
+        ...baseData,
+        authorId: user.id,
+        translations: { create: translationData },
+        tags: { create: tagData },
+      },
+      include: { translations: { select: { locale: true } } },
+    });
+    articleId = created.id;
+  }
+
+  // Purge caches for every edition that changed.
+  for (const edition of ["en", "ne", "de"]) {
+    revalidatePath(`/${edition}/news/${input.slug}`);
+  }
+  revalidatePath(`/${locale}/news`);
+  revalidatePath(`/${locale}`);
+  revalidatePath(`/${locale}/admin/articles`);
+  revalidatePath(`/${locale}/admin/articles/${articleId}`);
+
+  redirect(`/${locale}/admin/articles/${articleId}?saved=1`);
+}
+
+export async function deleteArticleAction(formData: FormData) {
+  const user = await requireEditor();
+  const id = String(formData.get("id") ?? "");
+  const rawLocale = formData.get("locale");
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+
+  const article = await db.article.findUnique({
+    where: { id },
+    select: { authorId: true, slug: true },
+  });
+  if (!article) redirect(`/${locale}/admin/articles`);
+  if (user.role !== "ADMIN" && article.authorId !== user.id) {
+    throw new Error("FORBIDDEN");
+  }
+
+  await db.article.delete({ where: { id } });
+
+  for (const edition of ["en", "ne", "de"]) {
+    revalidatePath(`/${edition}/news/${article.slug}`);
+  }
+  revalidatePath(`/${locale}/admin/articles`);
+  redirect(`/${locale}/admin/articles`);
+}

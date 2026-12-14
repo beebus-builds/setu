@@ -13,9 +13,11 @@ type InstallPromptEvent = Event & {
  * stale assets.
  */
 export default function PwaRegister({
+  brand,
   installLabel,
   dismissLabel,
 }: {
+  brand: string;
   installLabel: string;
   dismissLabel: string;
 }) {
@@ -79,7 +81,7 @@ export default function PwaRegister({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-lg" />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-ink">{installLabel}</p>
+          <p className="text-[13px] font-semibold text-ink">{brand}</p>
         </div>
         <button
           type="button"

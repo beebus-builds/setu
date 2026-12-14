@@ -58,7 +58,9 @@ export const articleInputSchema = z.object({
   id: z.string().optional(),
   slug: slugSchema,
   topicId: z.string().optional().nullable(),
-  coverImage: z.string().trim().max(500).optional().or(z.literal("")),
+  // Accepts a served path/URL, or an inline data URI when the host has no
+  // writable upload directory (resized covers stay well under this cap).
+  coverImage: z.string().trim().max(3_000_000).optional().or(z.literal("")),
   coverCredit: z.string().trim().max(200).optional().or(z.literal("")),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),

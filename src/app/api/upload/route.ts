@@ -8,28 +8,39 @@ export const runtime = "nodejs";
 
 const MAX_BYTES = 6 * 1024 * 1024; // 6 MB
 
-type Signature = { ext: string; matches: (buffer: Buffer) => boolean };
+type Signature = { ext: string; mime: string; matches: (buffer: Buffer) => boolean };
 
 const signatures: Signature[] = [
-  { ext: "jpg", matches: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { ext: "jpg", mime: "image/jpeg", matches: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   {
     ext: "png",
+    mime: "image/png",
     matches: (b) =>
       b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   },
   {
+    ext: "gif",
+    mime: "image/gif",
+    matches: (b) => b.subarray(0, 6).toString() === "GIF87a" || b.subarray(0, 6).toString() === "GIF89a",
+  },
+  {
     ext: "webp",
+    mime: "image/webp",
     matches: (b) => b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP",
   },
   {
     ext: "avif",
+    mime: "image/avif",
     matches: (b) => b.subarray(4, 12).toString().includes("ftypavif"),
   },
 ];
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || roleRank[user.role] < roleRank.EDITOR) {
+  if (!user) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+  if (roleRank[user.role] < roleRank.EDITOR) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
 
@@ -54,11 +65,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "UNSUPPORTED_TYPE" }, { status: 415 });
   }
 
-  const directory = path.resolve(process.env.UPLOAD_DIR || "./public/uploads");
-  await mkdir(directory, { recursive: true });
-
   const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${signature.ext}`;
-  await writeFile(path.join(directory, filename), buffer);
 
-  return NextResponse.json({ url: `/uploads/${filename}`, bytes: buffer.length });
+  // Self-hosted/Docker: persist under public/uploads and serve as a file.
+  try {
+    const directory = path.resolve(process.env.UPLOAD_DIR || "./public/uploads");
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, filename), buffer);
+    return NextResponse.json({ url: `/uploads/${filename}`, bytes: buffer.length });
+  } catch (error) {
+    // Serverless hosts (e.g. Vercel) have a read-only/ephemeral filesystem.
+    // Fall back to an inline data URI stored on the article itself so cover
+    // upload works there too without external storage credentials.
+    console.error("Upload disk write failed, using data URI fallback:", error);
+    return NextResponse.json({
+      url: `data:${signature.mime};base64,${buffer.toString("base64")}`,
+      bytes: buffer.length,
+    });
+  }
 }

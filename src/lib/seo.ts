@@ -9,7 +9,7 @@ export const websiteId = `${siteUrl()}/#website`;
 
 export function absolutize(url: string | null | undefined) {
   if (!url) return undefined;
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
   return absoluteUrl(url.startsWith("/") ? url : `/${url}`);
 }
 

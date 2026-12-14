@@ -1,22 +1,31 @@
 @import "tailwindcss";
 
+/*
+ * Setu design system — modern broadsheet.
+ * Type: Fraunces ExtraBold/Black display serif (Latin) + Noto Serif
+ *       Devanagari for नेपाली; Archivo heavy grotesque for UI/kickers,
+ *       with Noto Sans Devanagari fallback. Loaded via next/font in
+ *       [locale]/layout.tsx as CSS variables.
+ * Ink/paper neutrals with one editorial red; jade reserved for positive/market-up.
+ */
 @theme {
-  --color-paper: #faf7f2;
-  --color-paper-deep: #f2ece3;
+  --color-paper: #faf7f1;
+  --color-paper-deep: #f1ebdf;
   --color-surface: #ffffff;
-  --color-ink: #17120f;
-  --color-ink-soft: #3d332d;
+  --color-ink: #17120e;
+  --color-ink-soft: #3e342c;
   --color-muted: #6d625a;
-  --color-line: #e5dcd1;
+  --color-line: #e6ddcf;
   --color-accent: #b3202a;
   --color-accent-dark: #8b1620;
   --color-jade: #0f6b52;
-  --color-night: #17120f;
+  --color-night: #17120e;
+  --color-gilt: #b07d2b;
 
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
-    Georgia, "Noto Serif Devanagari", "Mukta", serif;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari",
-    "Mukta", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-display), var(--font-display-dev), "Iowan Old Style",
+    "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: var(--font-ui), var(--font-sans-dev), "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer base {
@@ -29,8 +38,9 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "kern", "liga";
+    font-feature-settings: "kern", "liga", "calt";
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   html[lang="ne"] body {
@@ -52,13 +62,35 @@
   h3,
   h4 {
     font-family: var(--font-serif);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-weight: 800;
+  }
+
+  h2 {
+    font-weight: 700;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfc3b0;
+    border-radius: 8px;
+    border: 2px solid var(--color-paper);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
 @utility wrap {
   width: 100%;
-  max-width: 78rem;
+  max-width: 80rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
 }
@@ -67,6 +99,32 @@
   .wrap {
     padding-inline: 2rem;
   }
+}
+
+/* Masthead double rule — the classic newspaper thick/thin finish. */
+@utility rule-double-b {
+  border-bottom: 4px double var(--color-ink);
+}
+
+/* Nav link: editorial underline that draws in from the left. */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 /* Long-form article typography */
@@ -86,6 +144,19 @@ html[lang="ne"] .article-body {
   margin-top: 1.15em;
 }
 
+/* Drop cap for Latin editions (Devanagari conjuncts must not be split). */
+.article-body[lang="en"] > p:first-of-type::first-letter,
+.article-body[lang="de"] > p:first-of-type::first-letter {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 3.4em;
+  line-height: 0.85;
+  float: left;
+  padding-right: 0.12em;
+  padding-top: 0.05em;
+  color: var(--color-accent);
+}
+
 .article-body h2 {
   font-family: var(--font-serif);
   font-size: 1.5rem;
@@ -93,6 +164,7 @@ html[lang="ne"] .article-body {
   color: var(--color-ink);
   margin-top: 2rem;
   margin-bottom: 0.35rem;
+  text-wrap: balance;
 }
 
 .article-body h3 {
@@ -136,9 +208,7 @@ html[lang="ne"] .article-body {
 .article-body ul,
 .article-body ol {
   padding-left: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  padding-inline-start: 1.4rem;
 }
 
 .article-body ul {
@@ -149,6 +219,10 @@ html[lang="ne"] .article-body {
   list-style: decimal;
 }
 
+.article-body img {
+  border-radius: 0.75rem;
+}
+
 .article-body code {
   background: var(--color-paper-deep);
   border-radius: 0.25rem;
@@ -156,25 +230,19 @@ html[lang="ne"] .article-body {
   font-size: 0.9em;
 }
 
-/* Thin rule used above section labels */
-.rule {
-  height: 1px;
-  background: var(--color-line);
-}
-
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translateY(0);
   }
 }
 
 .rise {
-  animation: rise 0.4s ease-out both;
+  animation: rise 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,5 +251,26 @@ html[lang="ne"] .article-body {
   }
   html {
     scroll-behavior: auto;
+  }
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+/* Print: the article, nothing else. */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .article-body {
+    color: #000;
+    font-size: 11pt;
   }
 }

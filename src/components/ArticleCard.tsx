@@ -47,7 +47,7 @@ function Kicker({
   if (!article.topic) return null;
   return (
     <span
-      className={`text-[10.5px] font-semibold uppercase tracking-[0.18em] ${
+      className={`font-sans text-[10.5px] font-extrabold uppercase tracking-[0.2em] ${
         tone === "accent" ? "text-accent" : "text-muted"
       }`}
     >
@@ -75,7 +75,7 @@ export default function ArticleCard({
     return (
       <article className="group flex gap-4 border-b border-line py-4 last:border-b-0">
         {typeof rank === "number" && (
-          <span className="mt-0.5 font-serif text-xl leading-none text-accent/40">
+          <span className="mt-0.5 font-serif text-[1.9rem] leading-none font-black text-ink/15">
             {String(rank).padStart(2, "0")}
           </span>
         )}
@@ -126,17 +126,17 @@ export default function ArticleCard({
         </Link>
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <span className="rounded-sm bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
+            <span className="rounded-sm bg-accent px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase tracking-[0.18em] text-white">
               {dict.ui.topStory}
             </span>
             <Kicker article={article} locale={locale} />
           </div>
-          <h2 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.12] text-ink sm:text-[2.6rem]">
+          <h2 className="mt-3 text-balance font-serif text-[2.35rem] font-extrabold leading-[1.04] text-ink sm:text-[3.1rem]">
             <Link href={href} className="transition hover:text-accent">
               {article.title}
             </Link>
           </h2>
-          <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{article.summary}</p>
+          <p className="mt-4 line-clamp-3 font-serif text-[1.12rem] italic leading-relaxed text-ink-soft">{article.summary}</p>
           <div className="mt-4 flex items-center gap-3 text-[11.5px] text-muted">
             <span className="font-medium text-ink-soft">
               {dict.article.by} {article.author.name}
@@ -167,7 +167,7 @@ export default function ArticleCard({
       </Link>
       <div className="flex flex-1 flex-col pt-3.5">
         <Kicker article={article} locale={locale} />
-        <h3 className="mt-1.5 font-serif text-[1.3rem] font-semibold leading-snug text-ink">
+        <h3 className="mt-1.5 text-balance font-serif text-[1.3rem] font-bold leading-snug text-ink">
           <Link href={href} className="transition hover:text-accent">
             {article.title}
           </Link>

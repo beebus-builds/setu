@@ -1,5 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Archivo, Fraunces, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+
+/* Self-hosted type system (see globals.css @theme):
+ * Fraunces (bold contemporary serif) for headlines/wordmark, Archivo
+ * (heavy grotesque) for UI/kickers/nav, with bold Devanagari companions
+ * so नेपाली keeps the same editorial punch. */
+const display = Fraunces({
+  subsets: ["latin", "latin-ext"],
+  axes: ["opsz"],
+  variable: "--font-display",
+  display: "swap",
+});
+const displayDev = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display-dev",
+  display: "swap",
+});
+const sans = Archivo({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-ui",
+  display: "swap",
+});
+const sansDev = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans-dev",
+  display: "swap",
+});
 import "@/app/globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -112,7 +142,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   await getCurrentUser();
 
   return (
-    <html lang={htmlLang[locale]}>
+    <html
+      lang={htmlLang[locale]}
+      className={`${display.variable} ${displayDev.variable} ${sans.variable} ${sansDev.variable}`}
+    >
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
@@ -129,7 +162,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
           {children}
         </main>
         <Footer locale={locale} />
-        <PwaRegister installLabel={dict.pwa.install} dismissLabel={dict.pwa.dismiss} />
+        <PwaRegister brand={dict.brand} installLabel={dict.pwa.install} dismissLabel={dict.pwa.dismiss} />
         <span className="sr-only">{dict.tagline}</span>
       </body>
     </html>

@@ -212,10 +212,10 @@ export default async function ArticlePage({ params }: PageProps) {
             )}
           </div>
 
-          <h1 className="mt-3 font-serif text-[2.15rem] font-semibold leading-[1.1] text-ink sm:text-[2.9rem]">
+          <h1 className="mt-3 text-balance font-serif text-[2.3rem] font-extrabold leading-[1.05] text-ink sm:text-[3rem]">
             {translation.title}
           </h1>
-          <p className="speakable-summary mt-4 text-[1.05rem] leading-relaxed text-muted">{translation.summary}</p>
+          <p className="speakable-summary mt-4 font-serif text-[1.22rem] italic leading-relaxed text-ink-soft">{translation.summary}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-paper">

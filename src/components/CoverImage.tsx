@@ -31,7 +31,7 @@ export default function CoverImage({
   ratio?: string;
 }) {
   return (
-    <figure className={`relative overflow-hidden ${ratio} ${className}`}>
+    <figure className={`relative overflow-hidden rounded-xl ring-1 ring-ink/10 ${ratio} ${className}`}>
       {article.coverImage ? (
         <img
           src={article.coverImage}

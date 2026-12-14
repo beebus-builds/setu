@@ -10,6 +10,9 @@ import EmptyState from "@/components/EmptyState";
 import { absoluteUrl } from "@/lib/format";
 import { faqGraph, jsonLdString, websiteId } from "@/lib/seo";
 import { htmlLang } from "@/lib/i18n";
+import MarketTicker from "@/components/MarketTicker";
+
+export const revalidate = 3600;
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -75,6 +78,7 @@ export default async function HomePage({ params }: PageProps) {
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(collectionGraph) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqGraph(dict.faq.items)) }} />
+      <MarketTicker locale={locale} />
       <section className="wrap py-8 lg:py-12">
         {featured ? (
           <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
@@ -122,17 +126,28 @@ export default async function HomePage({ params }: PageProps) {
         )}
       </section>
 
-      <section className="border-y border-line bg-paper-deep/60">
-        <div className="wrap flex flex-col gap-5 py-7 lg:flex-row lg:items-center lg:justify-between">
+      <section className="relative overflow-hidden bg-night text-paper">
+        <svg
+          viewBox="0 0 720 120"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-1/2 w-[520px] -translate-y-1/2 text-paper/[0.06]"
+        >
+          <path d="M40 110 C 220 20, 500 20, 680 110" stroke="currentColor" strokeWidth="2" />
+          <path d="M180 86 V110 M360 64 V110 M540 86 V110" stroke="currentColor" strokeWidth="2" />
+          <circle cx="360" cy="38" r="7" fill="currentColor" stroke="none" />
+          <path d="M0 110 H720" stroke="currentColor" strokeWidth="2" />
+        </svg>
+        <div className="wrap relative flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
-            <h2 className="font-serif text-xl font-semibold text-ink sm:text-2xl">
+            <h2 className="font-serif text-3xl font-extrabold leading-tight sm:text-4xl">
               {locale === "ne"
                 ? "एउटै समाचार, तीन भाषामा।"
                 : locale === "de"
                   ? "Eine Geschichte, drei Ausgaben."
                   : "One story, three editions."}
             </h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted">
+            <p className="mt-2 text-sm leading-relaxed text-paper/60">
               {locale === "ne"
                 ? "आफ्नो भाषा रोज्नुहोस् — गृहपृष्ठदेखि टिप्पणीसम्म सबै त्यही भाषामा।"
                 : locale === "de"
@@ -140,19 +155,19 @@ export default async function HomePage({ params }: PageProps) {
                   : "Choose your language — from the front page to the comment threads."}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {locales.map((option) => (
               <Link
                 key={option}
                 href={`/${option}`}
                 hrefLang={option}
-                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition ${
+                className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 font-serif text-base font-bold transition ${
                   option === locale
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+                    ? "border-paper bg-paper text-ink"
+                    : "border-paper/25 text-paper hover:border-paper hover:bg-paper hover:text-ink"
                 }`}
               >
-                <span className="text-[10px] uppercase tracking-widest opacity-70">
+                <span className="font-sans text-[10px] font-extrabold uppercase tracking-widest opacity-70">
                   {localeShort[option]}
                 </span>
                 {localeNames[option]}

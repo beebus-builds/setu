@@ -4,8 +4,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { isLocale } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { isPushConfigured, vapidPublicKey } from "@/lib/push";
-import PushSubscribeButton from "@/components/PushSubscribeButton";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -68,37 +66,6 @@ export default async function AdminOverviewPage({ params }: PageProps) {
           + New article
         </Link>
       </div>
-
-      <section className="rounded-xl border border-line bg-surface p-4">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
-          Approval notifications (this device)
-        </h3>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
-          Enable push on the phone with Setu installed as a PWA. When the daily
-          21:45 run prepares that day’s draft articles, you’ll get a notification
-          with Approve &amp; publish and Review actions.
-        </p>
-        <div className="mt-3">
-          {isPushConfigured() && vapidPublicKey() ? (
-            <PushSubscribeButton
-              publicKey={vapidPublicKey() as string}
-              labels={{
-                enable: "Enable notifications on this device",
-                enabled: "Notifications on — this device will receive approval prompts.",
-                denied: "Notifications are blocked for this site; allow them in browser settings.",
-                failed: "Could not enable notifications — try again on the installed PWA.",
-                unsupported:
-                  "Push notifications aren’t supported in this browser. On iPhone, add Setu to the Home Screen first (iOS 16.4+).",
-              }}
-            />
-          ) : (
-            <p className="text-[12px] leading-relaxed text-muted">
-              Push is not configured on the server yet (missing VAPID keys in
-              environment variables).
-            </p>
-          )}
-        </div>
-      </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {cards.map((card) => {

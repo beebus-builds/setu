@@ -83,7 +83,17 @@ export default function PushSubscribeButton({
     }
   };
 
-  if (state === "unknown") return null;
+  if (state === "unknown") {
+    return (
+      <button
+        type="button"
+        disabled
+        className="rounded-full bg-ink px-4 py-2 text-[12.5px] font-semibold text-paper opacity-60"
+      >
+        {labels.enable}
+      </button>
+    );
+  }
   if (state === "unsupported") {
     return <p className="text-[12px] leading-relaxed text-muted">{labels.unsupported}</p>;
   }

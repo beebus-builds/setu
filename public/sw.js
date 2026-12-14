@@ -1,5 +1,5 @@
 /* Setu service worker — offline reading for a news site used on the move. */
-const VERSION = "setu-v2";
+const VERSION = "setu-v3";
 const SHELL = [
   "/offline.html",
   "/favicon.svg",

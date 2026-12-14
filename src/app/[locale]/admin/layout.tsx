@@ -5,6 +5,8 @@ import { getCurrentUser, roleRank } from "@/lib/auth";
 import { isLocale } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import AdminNav from "@/components/admin/AdminNav";
+import { isPushConfigured, vapidPublicKey } from "@/lib/push";
+import PushSubscribeButton from "@/components/PushSubscribeButton";
 
 export const metadata: Metadata = {
   title: "Newsroom",
@@ -62,6 +64,41 @@ export default async function AdminLayout({
           </div>
         </div>
       </div>
+
+      {user.role === "ADMIN" && (
+        <div className="wrap pt-6">
+          <section className="rounded-xl border border-line bg-surface p-4">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+              Approval notifications (this device)
+            </h2>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+              Enable push on the phone with Setu installed as a PWA. When the daily
+              21:45 run prepares that day’s drafts, you’ll get a notification with
+              Approve &amp; publish and Review actions.
+            </p>
+            <div className="mt-3">
+              {isPushConfigured() && vapidPublicKey() ? (
+                <PushSubscribeButton
+                  publicKey={vapidPublicKey() as string}
+                  labels={{
+                    enable: "Enable notifications on this device",
+                    enabled: "Notifications on — this device will receive approval prompts.",
+                    denied: "Notifications are blocked for this site; allow them in browser settings.",
+                    failed: "Could not enable notifications — try again on the installed PWA.",
+                    unsupported:
+                      "Push notifications aren’t supported in this browser. On iPhone, add Setu to the Home Screen first (iOS 16.4+).",
+                  }}
+                />
+              ) : (
+                <p className="text-[12px] leading-relaxed text-muted">
+                  Push is not configured on the server yet (missing VAPID keys in
+                  environment variables).
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
 
       <div className="wrap py-8">{children}</div>
     </div>

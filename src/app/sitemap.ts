@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
 
-  const staticPaths = ["", "/news", "/topics", "/about"];
+  const staticPaths = ["", "/news", "/calendar", "/prices", "/topics", "/about"];
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {

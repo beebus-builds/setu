@@ -6,6 +6,7 @@ import { requireEditor } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
 import { articleInputSchema, firstError, tagSlug } from "@/lib/validation";
+import { enqueueSocialPosts } from "@/lib/social";
 
 export type ArticleFormState = { error?: string } | null;
 
@@ -145,6 +146,13 @@ export async function saveArticleAction(
       include: { translations: { select: { locale: true } } },
     });
     articleId = created.id;
+  }
+
+  // Queue the Facebook/Instagram posts as soon as a story goes live. Without
+  // Meta credentials the queue records SKIPPED with a clear reason.
+  if (input.status === "PUBLISHED") {
+    await enqueueSocialPosts(articleId).catch(() => undefined);
+    revalidatePath(`/${locale}/admin/social`);
   }
 
   // Purge caches for every edition that changed.

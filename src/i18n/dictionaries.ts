@@ -173,6 +173,9 @@ const en = {
       "National holidays follow the official Nepali list. Lunar festival dates are confirmed by the newsroom against the Panchang each year — check before booking travel.",
     source: "Source",
     bs: "Bikram Sambat",
+    community: "Community dates",
+    monthView: "Month",
+    legend: "Regions",
   },
   prices: {
     title: "Price Watch",
@@ -190,6 +193,30 @@ const en = {
   },
   pwa: {
     install: "Install Setu",
+    dismiss: "Not now",
+  },
+  timeBridge: {
+    title: "The time bridge",
+    kathmandu: "Kathmandu",
+    berlin: "Berlin",
+    good: "Good time to call home",
+    late: "Late night in Kathmandu — send a message",
+    note: "Nepal runs on UTC+5:45; Germany follows CET/CEST. Times update live.",
+  },
+  weather: {
+    title: "Weather",
+    unavailable: "Weather is unavailable right now.",
+  },
+  community: {
+    title: "Add a community date",
+    lead: "A meet-up, class, festival or family date — propose it and the desk will review it.",
+    date: "Date",
+    region: "Where",
+    kind: "Type",
+    eventTitle: "Event title",
+    note: "Short note",
+    submit: "Send for review",
+    signIn: "Sign in to submit an event.",
   },
 };
 
@@ -368,6 +395,9 @@ const ne: Dictionary = {
       "राष्ट्रिय बिदाहरू आधिकारिक सूचीअनुसार छन्। चान्द्र चाडपर्वका मिति सम्पादन कक्षले वर्षेनि पञ्चांगअनुसार पुष्टि गर्छ — यात्रा तय गर्नुअघि जाँच्नुहोस्।",
     source: "स्रोत",
     bs: "विक्रम सम्वत्",
+    community: "सामुदायिक मिति",
+    monthView: "महिना",
+    legend: "क्षेत्र",
   },
   prices: {
     title: "मूल्य निगरानी",
@@ -385,6 +415,30 @@ const ne: Dictionary = {
   },
   pwa: {
     install: "सेतु इन्स्टल गर्नुहोस्",
+    dismiss: "अहिले होइन",
+  },
+  timeBridge: {
+    title: "समय सेतु",
+    kathmandu: "काठमाडौं",
+    berlin: "बर्लिन",
+    good: "घर फोन गर्न राम्रो समय",
+    late: "काठमाडौंमा रात पर्यो — सन्देश पठाउनुहोस्",
+    note: "नेपाल UTC+५:४५ मा छ; जर्मनी CET/CEST मा। समय स्वतः अद्यावधिक हुन्छ।",
+  },
+  weather: {
+    title: "मौसम",
+    unavailable: "मौसम जानकारी अहिले उपलब्ध छैन।",
+  },
+  community: {
+    title: "सामुदायिक मिति थप्नुहोस्",
+    lead: "भेटघाट, कक्षा, चाडपर्व वा पारिवारिक मिति — सुझाव पठाउनुहोस्, सम्पादन कक्षले समीक्षा गर्नेछ।",
+    date: "मिति",
+    region: "कहाँ",
+    kind: "प्रकार",
+    eventTitle: "कार्यक्रमको नाम",
+    note: "छोटो टिप्पणी",
+    submit: "समीक्षाका लागि पठाउनुहोस्",
+    signIn: "कार्यक्रम पठाउन साइन इन गर्नुहोस्।",
   },
 };
 
@@ -561,6 +615,9 @@ const de: Dictionary = {
       "Nationale Feiertage folgen der offiziellen nepalesischen Liste. Mondabhängige Festtermine werden von der Redaktion jährlich mit dem Panchang abgeglichen — vor Reisebuchungen prüfen.",
     source: "Quelle",
     bs: "Bikram Sambat",
+    community: "Community-Termine",
+    monthView: "Monat",
+    legend: "Regionen",
   },
   prices: {
     title: "Preisradar",
@@ -578,6 +635,30 @@ const de: Dictionary = {
   },
   pwa: {
     install: "Setu installieren",
+    dismiss: "Nicht jetzt",
+  },
+  timeBridge: {
+    title: "Die Zeitbrücke",
+    kathmandu: "Kathmandu",
+    berlin: "Berlin",
+    good: "Gute Zeit, nach Hause zu telefonieren",
+    late: "Nachts in Kathmandu — lieber schreiben",
+    note: "Nepal liegt auf UTC+5:45, Deutschland auf CET/CEST. Die Zeiten laufen live mit.",
+  },
+  weather: {
+    title: "Wetter",
+    unavailable: "Wetterdaten sind gerade nicht verfügbar.",
+  },
+  community: {
+    title: "Community-Termin vorschlagen",
+    lead: "Treffen, Kurs, Fest oder Familientermin — schlagen Sie ihn vor, die Redaktion prüft ihn.",
+    date: "Datum",
+    region: "Ort",
+    kind: "Art",
+    eventTitle: "Titel der Veranstaltung",
+    note: "Kurzer Hinweis",
+    submit: "Zur Prüfung senden",
+    signIn: "Melden Sie sich an, um einen Termin vorzuschlagen.",
   },
 };
 

@@ -14,8 +14,9 @@ import {
 import { absolutize, breadcrumbGraph, jsonLdString, organizationId } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/auth";
 import { absoluteUrl, formatDate, formatNumber, initials } from "@/lib/format";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderMarkdown, toPlainText } from "@/lib/markdown";
 import ArticleCard from "@/components/ArticleCard";
+import ArticleTools from "@/components/ArticleTools";
 import BookmarkButton from "@/components/BookmarkButton";
 import CommentSection from "@/components/CommentSection";
 import ShareRow from "@/components/ShareRow";
@@ -98,6 +99,12 @@ export default async function ArticlePage({ params }: PageProps) {
   const path = `/${locale}/news/${article.slug}`;
   const shareUrl = absoluteUrl(path);
   const bodyHtml = renderMarkdown(translation.body);
+
+  const otherTranslation =
+    locale === "en"
+      ? (article.translations.find((t) => t.locale === "ne") ??
+        article.translations.find((t) => t.locale === "de"))
+      : article.translations.find((t) => t.locale === "en");
 
   after(async () => {
     await incrementViews(article.id);
@@ -278,10 +285,28 @@ export default async function ArticlePage({ params }: PageProps) {
           </figure>
         )}
 
-        <div
-          className="article-body mt-7"
-          lang={translation.locale}
-          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+        <ArticleTools
+          primaryHtml={bodyHtml}
+          primaryLang={translation.locale}
+          primaryLabel={localeNames[translation.locale]}
+          other={
+            otherTranslation && otherTranslation.locale !== translation.locale
+              ? {
+                  html: renderMarkdown(otherTranslation.body),
+                  lang: isLocale(otherTranslation.locale) ? otherTranslation.locale : "en",
+                  label: isLocale(otherTranslation.locale)
+                    ? localeNames[otherTranslation.locale]
+                    : "English",
+                }
+              : null
+          }
+          plainText={toPlainText(translation.body, 12_000)}
+          labels={{
+            listen: dict.article.listen,
+            stop: dict.article.stop,
+            bilingual: dict.article.bilingual,
+            bilingualHint: dict.article.bilingualHint,
+          }}
         />
 
         {tags.length > 0 && (

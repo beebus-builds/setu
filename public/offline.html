@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17120f" />
+    <title>Setu — offline</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #faf7f2;
+        --ink: #17120f;
+        --muted: #6d625a;
+        --line: #e5dcd1;
+        --accent: #b3202a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+      }
+      main { max-width: 30rem; }
+      .brand {
+        font-family: Georgia, "Noto Serif Devanagari", serif;
+        font-size: 2.2rem;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .brand span { color: var(--accent); }
+      p { line-height: 1.7; color: var(--muted); }
+      h1 { font-family: Georgia, serif; font-size: 1.6rem; margin: 1.6rem 0 0.5rem; }
+      ul { padding-left: 1.1rem; color: var(--muted); line-height: 1.8; }
+      a.button {
+        display: inline-block;
+        margin-top: 1.4rem;
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+        border-radius: 999px;
+        padding: 0.7rem 1.2rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .rule { height: 1px; background: var(--line); margin: 1.6rem 0; border: 0; }
+      [lang="ne"] { line-height: 1.9; }
+      footer { margin-top: 1.8rem; font-size: 0.75rem; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">Setu <span>सेतु</span></p>
+      <h1>You are offline</h1>
+      <p>
+        Stories you have already opened stay available in the app. New pages will
+        load as soon as you are back online.
+      </p>
+      <hr class="rule" />
+      <p lang="ne">
+        तपाईं अफलाइन हुनुहुन्छ। पहिले खोल्नुभएका समाचार उपलब्ध रहन्छन्; इन्टरनेट
+        फर्किएपछि नयाँ पृष्ठहरू खुल्नेछन्।
+      </p>
+      <p lang="de">
+        Sie sind offline. Bereits geöffnete Beiträge bleiben verfügbar. Neue Seiten
+        laden, sobald die Verbindung wieder da ist.
+      </p>
+      <ul>
+        <li>Read a saved story from the menu</li>
+        <li>Check the calendar and price pages when connected</li>
+      </ul>
+      <a class="button" href="/en">Try again</a>
+      <footer>Setu · Kathmandu · Berlin</footer>
+    </main>
+  </body>
+</html>

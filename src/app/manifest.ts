@@ -16,11 +16,20 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: "ltr",
     categories: ["news"],
     icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
     shortcuts: [
-      { name: "Latest news", url: "/en/news", icons: [{ src: "/favicon.svg", type: "image/svg+xml" }] },
-      { name: "Topics", url: "/en/topics", icons: [{ src: "/favicon.svg", type: "image/svg+xml" }] },
+      { name: "Latest news", url: "/en/news", icons: [{ src: "/icons/icon-192.png", type: "image/png" }] },
+      { name: "Calendar", url: "/en/calendar", icons: [{ src: "/icons/icon-192.png", type: "image/png" }] },
+      { name: "Price Watch", url: "/en/prices", icons: [{ src: "/icons/icon-192.png", type: "image/png" }] },
     ],
   };
 }

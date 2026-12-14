@@ -35,6 +35,11 @@ function tagSlug(name: string) {
 
 async function main() {
   console.log("Clearing existing data…");
+  await db.socialPost.deleteMany();
+  await db.wireItem.deleteMany();
+  await db.pricePoint.deleteMany();
+  await db.calendarEvent.deleteMany();
+  await db.source.deleteMany();
   await db.comment.deleteMany();
   await db.bookmark.deleteMany();
   await db.articleTag.deleteMany();
@@ -657,6 +662,217 @@ Das Spiel wird kostenlos gestreamt; der Verband bittet Schulen, es im Unterricht
   });
   await db.bookmark.create({
     data: { userId: reader.id, articleId: tiharArticle },
+  });
+
+  console.log("Creating price history…");
+  const priceSeed: {
+    metric: string;
+    label: string;
+    unit: string;
+    currency: string;
+    region: string;
+    source: string;
+    values: number[];
+  }[] = [
+    {
+      metric: "petrol-kathmandu",
+      label: "Petrol, Kathmandu",
+      unit: "litre",
+      currency: "NPR",
+      region: "NP",
+      source: "Nepal Oil Corporation",
+      values: [171.0, 171.5, 172.0, 172.0, 173.5, 174.0, 174.0, 175.5],
+    },
+    {
+      metric: "diesel-kathmandu",
+      label: "Diesel, Kathmandu",
+      unit: "litre",
+      currency: "NPR",
+      region: "NP",
+      source: "Nepal Oil Corporation",
+      values: [163.0, 163.5, 164.0, 164.5, 165.0, 165.0, 166.5, 168.0],
+    },
+    {
+      metric: "eur-npr",
+      label: "Euro → Nepali rupee",
+      unit: "1 EUR",
+      currency: "NPR",
+      region: "INTL",
+      source: "European Central Bank reference rate",
+      values: [152.1, 152.6, 153.0, 152.8, 154.1, 154.9, 155.4, 156.8],
+    },
+    {
+      metric: "remittance-fee",
+      label: "Average remittance fee",
+      unit: "per transfer",
+      currency: "PCT",
+      region: "INTL",
+      source: "World Bank Remittance Prices Worldwide (sample)",
+      values: [2.9, 2.8, 2.8, 2.7, 2.7, 2.65, 2.6, 2.55],
+    },
+    {
+      metric: "berlin-diesel",
+      label: "Diesel, Berlin",
+      unit: "litre",
+      currency: "EUR",
+      region: "DE",
+      source: "ADAC daily fuel monitor (sample)",
+      values: [1.79, 1.8, 1.81, 1.8, 1.83, 1.85, 1.86, 1.87],
+    },
+    {
+      metric: "berlin-petrol",
+      label: "Petrol (E10), Berlin",
+      unit: "litre",
+      currency: "EUR",
+      region: "DE",
+      source: "ADAC daily fuel monitor (sample)",
+      values: [1.83, 1.84, 1.85, 1.84, 1.86, 1.88, 1.89, 1.91],
+    },
+  ];
+
+  for (const series of priceSeed) {
+    await db.pricePoint.createMany({
+      data: series.values.map((value, index) => ({
+        metric: series.metric,
+        label: series.label,
+        unit: series.unit,
+        currency: series.currency,
+        region: series.region,
+        value,
+        source: series.source,
+        recordedAt: daysAgo(series.values.length - 1 - index, 8),
+      })),
+    });
+  }
+
+  console.log("Creating wire sources…");
+  await db.source.createMany({
+    data: [
+      {
+        name: "BBC World",
+        url: "https://feeds.bbci.co.uk/news/world/rss.xml",
+        siteUrl: "https://www.bbc.com/news/world",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "The Guardian World",
+        url: "https://www.theguardian.com/world/rss",
+        siteUrl: "https://www.theguardian.com/world",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Al Jazeera",
+        url: "https://www.aljazeera.com/xml/rss/all.xml",
+        siteUrl: "https://www.aljazeera.com",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "DW Top Stories",
+        url: "https://rss.dw.com/rdf/rss-en-top",
+        siteUrl: "https://www.dw.com",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Kathmandu Post",
+        url: "https://kathmandupost.com/rss",
+        siteUrl: "https://kathmandupost.com",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Onlinekhabar English",
+        url: "https://english.onlinekhabar.com/feed",
+        siteUrl: "https://english.onlinekhabar.com",
+        category: "world",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Setopati (Nepali)",
+        url: "https://setopati.com/rss",
+        siteUrl: "https://setopati.com",
+        category: "world",
+        language: "ne",
+        autoDraft: false,
+        autoPublish: false,
+      },
+      {
+        name: "TechCrunch",
+        url: "https://techcrunch.com/feed/",
+        siteUrl: "https://techcrunch.com",
+        category: "technology",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Ars Technica",
+        url: "https://feeds.arstechnica.com/arstechnica/index",
+        siteUrl: "https://arstechnica.com",
+        category: "technology",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+      {
+        name: "Nature",
+        url: "https://www.nature.com/nature.rss",
+        siteUrl: "https://www.nature.com",
+        category: "science",
+        language: "en",
+        autoDraft: true,
+        autoPublish: false,
+      },
+    ],
+  });
+
+  console.log("Creating calendar submissions…");
+  await db.calendarEvent.createMany({
+    data: [
+      {
+        date: daysAgo(-9, 0),
+        region: "DE",
+        kind: "COMMUNITY",
+        titleEn: "Nepali Saturday School open day, Frankfurt",
+        titleNe: "फ्रान्कफर्टमा शनिबारे नेपाली स्कुल खुला दिन",
+        titleDe: "Tag der offenen Tür der nepalesischen Samstagsschule, Frankfurt",
+        noteEn: "Bockenheim community centre · 10:00–13:00 · families welcome",
+        noteNe: "बोकेनहाइम सामुदायिक केन्द्र · १०:००–१३:०० · परिवार स्वागत",
+        noteDe: "Gemeinschaftszentrum Bockenheim · 10:00–13:00 Uhr · Familien willkommen",
+        source: "Newsroom",
+        status: "APPROVED",
+        createdById: editor.id,
+      },
+      {
+        date: daysAgo(-16, 0),
+        region: "NP",
+        kind: "COMMUNITY",
+        titleEn: "Kathmandu valley cleanup morning",
+        titleNe: "काठमाडौं उपत्यका सरसफाइ बिहान",
+        titleDe: "Aufräummorgen im Kathmandutal",
+        noteEn: "Community submission awaiting desk review.",
+        noteNe: "सम्पादन कक्षको समीक्षा बाँकी सामुदायिक सुझाव।",
+        noteDe: "Community-Vorschlag, wartet auf Prüfung der Redaktion.",
+        source: "Community submission",
+        status: "PENDING",
+        createdById: reader.id,
+      },
+    ],
   });
 
   console.log("\nSeed complete.");

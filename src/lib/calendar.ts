@@ -1,7 +1,9 @@
+import NepaliDate from "nepali-date-converter";
 import { db } from "@/lib/db";
 import type { Locale } from "@/lib/i18n";
 import {
   isRegion,
+  monthName,
   seedEvents,
   type EventKind,
   type Region,
@@ -174,6 +176,15 @@ export async function getCalendarAdminData() {
 export function monthLabel(month: string, locale: Locale) {
   const [year, monthNumber] = month.split("-").map(Number);
   return `${monthName(monthNumber - 1, locale)} ${year}`;
+}
+
+/** Today in Bikram Sambat, e.g. "Monday 28, Mangsir 2083" (or Devanagari). */
+export function bikramSambat(date: Date, locale: Locale) {
+  const bs = new NepaliDate(date);
+  return {
+    long: bs.format("ddd DD, MMMM YYYY", locale === "ne" ? "np" : "en"),
+    numeric: bs.format("YYYY-MM-DD"),
+  };
 }
 
 function icsEscape(value: string) {

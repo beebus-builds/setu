@@ -1,0 +1,411 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { getDictionary } from "@/i18n/dictionaries";
+import { htmlLang, isLocale, locales } from "@/lib/i18n";
+import {
+  bikramSambat,
+  dateKey,
+  getCalendarEvents,
+  getUpcomingEvents,
+  groupByDay,
+  isValidMonthKey,
+  monthGrid,
+  monthKey,
+  monthLabel,
+  shiftMonth,
+} from "@/lib/calendar";
+import { isRegion, kindLabel, regionLabel, type Region } from "@/lib/holidays";
+import { getWeather, weatherLabel } from "@/lib/weather";
+import { formatDate } from "@/lib/format";
+import { getCurrentUser } from "@/lib/auth";
+import { breadcrumbGraph, jsonLdString } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/format";
+import SectionHeading from "@/components/SectionHeading";
+import TimeBridge from "@/components/TimeBridge";
+import CommunityEventForm from "@/components/CommunityEventForm";
+
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ month?: string; region?: string }>;
+};
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const dict = getDictionary(raw);
+  return {
+    title: `${dict.calendar.title} — ${dict.brand}`,
+    description: dict.calendar.subtitle,
+    alternates: {
+      canonical: `/${raw}/calendar`,
+      languages: Object.fromEntries(locales.map((option) => [option, `/${option}/calendar`])),
+    },
+  };
+}
+
+const regionOrder: Region[] = ["NP", "DE", "INTL"];
+
+const kindDot: Record<string, string> = {
+  HOLIDAY: "bg-accent",
+  FESTIVAL: "bg-jade",
+  OBSERVANCE: "bg-ink-soft",
+  COMMUNITY: "bg-muted",
+};
+
+function weekdayNames(locale: Parameters<typeof monthLabel>[1], weekStartsOn: 0 | 1) {
+  const formatter = new Intl.DateTimeFormat(htmlLang[locale], {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+  return Array.from({ length: 7 }, (_, index) =>
+    formatter.format(new Date(Date.UTC(2024, 0, 7 + ((index + weekStartsOn) % 7)))),
+  );
+}
+
+export default async function CalendarPage({ params, searchParams }: PageProps) {
+  const [{ locale: raw }, query] = await Promise.all([params, searchParams]);
+  if (!isLocale(raw)) notFound();
+  const locale = raw;
+  const dict = getDictionary(locale);
+
+  const region = isRegion(query.region) ? query.region : undefined;
+  const month = isValidMonthKey(query.month) ? query.month : monthKey(new Date());
+  const weekStartsOn: 0 | 1 = locale === "ne" ? 0 : 1;
+  const grid = monthGrid(month, weekStartsOn);
+
+  const firstDay = grid.days[0].date;
+  const lastDay = grid.days[grid.days.length - 1].date;
+
+  const [events, upcoming, weather, user] = await Promise.all([
+    getCalendarEvents(firstDay, lastDay, locale, { region }),
+    getUpcomingEvents(locale, { region, limit: 8, days: 150 }),
+    getWeather(),
+    getCurrentUser(),
+  ]);
+
+  const byDay = groupByDay(events);
+  const today = dateKey(new Date());
+  const bs = bikramSambat(new Date(), locale);
+  const weekdays = weekdayNames(locale, weekStartsOn);
+
+  const monthHref = (value: string) =>
+    `/${locale}/calendar?month=${value}${region ? `&region=${region}` : ""}`;
+  const regionHref = (value?: Region) =>
+    `/${locale}/calendar?month=${month}${value ? `&region=${value}` : ""}`;
+
+  const breadcrumbs = breadcrumbGraph([
+    { name: dict.brand, path: `/${locale}` },
+    { name: dict.calendar.title, path: `/${locale}/calendar` },
+  ]);
+
+  const eventGraph = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: dict.calendar.title,
+    numberOfItems: upcoming.length,
+    itemListElement: upcoming.map((event, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Event",
+        name: event.title,
+        startDate: event.dateKey,
+        endDate: event.endDateKey ?? event.dateKey,
+        eventStatus: "https://schema.org/EventScheduled",
+        location: {
+          "@type": "Place",
+          name: regionLabel.en[event.region],
+        },
+        url: absoluteUrl(monthHref(month)),
+      },
+    })),
+  };
+
+  return (
+    <div className="wrap max-w-6xl py-10 lg:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(eventGraph) }}
+      />
+
+      <header>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+          {dict.brand} · {dict.calendar.title}
+        </p>
+        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink sm:text-5xl">
+          {dict.calendar.title}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          {dict.calendar.subtitle}
+        </p>
+      </header>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <Link
+          href={regionHref()}
+          className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+            region
+              ? "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+              : "border-ink bg-ink text-paper"
+          }`}
+        >
+          {dict.calendar.all}
+        </Link>
+        {regionOrder.map((option) => (
+          <Link
+            key={option}
+            href={regionHref(option)}
+            className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+              region === option
+                ? "border-ink bg-ink text-paper"
+                : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+            }`}
+          >
+            {regionLabel[locale][option]}
+          </Link>
+        ))}
+        <a
+          href={`/api/calendar${region ? `?region=${region}` : ""}`}
+          className="ml-auto rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+        >
+          {dict.calendar.download} ↓
+        </a>
+      </div>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_19rem]">
+        <section aria-label={dict.calendar.monthView}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+            <div className="flex items-center gap-2">
+              <Link
+                href={monthHref(shiftMonth(month, -1))}
+                aria-label="Previous month"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-accent hover:text-accent"
+              >
+                ‹
+              </Link>
+              <Link
+                href={monthHref(shiftMonth(month, 1))}
+                aria-label="Next month"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-accent hover:text-accent"
+              >
+                ›
+              </Link>
+              <h2 className="ml-1 font-serif text-xl font-semibold text-ink">
+                {monthLabel(month, locale)}
+              </h2>
+            </div>
+            <Link
+              href={monthHref(monthKey(new Date()))}
+              className="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-accent transition hover:bg-accent/5"
+            >
+              {dict.calendar.today}
+            </Link>
+          </div>
+
+          <div className="mt-3 grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-line text-center">
+            {weekdays.map((day) => (
+              <div
+                key={day}
+                className="bg-paper-deep/60 px-1 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted"
+              >
+                {day}
+              </div>
+            ))}
+
+            {grid.days.map((day) => {
+              const dayEvents = byDay.get(day.key) ?? [];
+              const isToday = day.key === today;
+              return (
+                <div
+                  key={day.key}
+                  className={`min-h-[4.6rem] bg-surface p-1.5 text-left align-top sm:min-h-[6.2rem] ${
+                    day.inMonth ? "" : "bg-paper-deep/40 text-muted/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] tabular-nums ${
+                        isToday
+                          ? "bg-accent font-semibold text-white"
+                          : day.inMonth
+                            ? "text-ink"
+                            : "text-muted/60"
+                      }`}
+                    >
+                      {day.date.getUTCDate()}
+                    </span>
+                    {dayEvents.length > 1 && (
+                      <span className="text-[9px] text-muted">{dayEvents.length}</span>
+                    )}
+                  </div>
+                  <div className="mt-1 space-y-0.5">
+                    {dayEvents.slice(0, 2).map((event) => (
+                      <p
+                        key={event.id}
+                        className="flex items-start gap-1 text-[9.5px] leading-snug text-ink-soft sm:text-[10.5px]"
+                        title={`${event.title} · ${regionLabel[locale][event.region]} · ${kindLabel[locale][event.kind]}`}
+                      >
+                        <span
+                          className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${kindDot[event.kind] ?? "bg-muted"}`}
+                          aria-hidden="true"
+                        />
+                        <span className="line-clamp-2">{event.title}</span>
+                      </p>
+                    ))}
+                    {dayEvents.length > 2 && (
+                      <p className="pl-2.5 text-[9px] text-muted">
+                        +{dayEvents.length - 2}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-muted">
+            <span className="font-semibold uppercase tracking-[0.12em]">{dict.calendar.legend}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {kindLabel[locale].HOLIDAY}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-jade" /> {kindLabel[locale].FESTIVAL}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-ink-soft" /> {kindLabel[locale].OBSERVANCE}
+            </span>
+          </div>
+
+          <p className="mt-4 rounded-lg border border-line bg-paper-deep/50 px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+            {dict.calendar.lunarNote}
+          </p>
+
+          <div className="mt-8">
+            <SectionHeading label={`${dict.calendar.upcoming} · ${dict.calendar.bs}`} />
+            {upcoming.length > 0 ? (
+              <ul className="divide-y divide-line">
+                {upcoming.map((event) => (
+                  <li key={event.id} className="flex items-start gap-3 py-3">
+                    <div className="w-14 shrink-0 text-center">
+                      <p className="font-serif text-lg font-semibold leading-none text-ink">
+                        {Number(event.dateKey.slice(8, 10))}
+                      </p>
+                      <p className="mt-0.5 text-[9.5px] uppercase tracking-[0.1em] text-muted">
+                        {new Intl.DateTimeFormat(htmlLang[locale], {
+                          month: "short",
+                          timeZone: "UTC",
+                        }).format(new Date(`${event.dateKey}T00:00:00.000Z`))}
+                      </p>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-medium text-ink">{event.title}</p>
+                      <p className="mt-0.5 text-[10.5px] text-muted">
+                        {regionLabel[locale][event.region]} · {kindLabel[locale][event.kind]}
+                        {event.managed ? ` · ${dict.calendar.community}` : ""}
+                      </p>
+                      {event.note && (
+                        <p className="mt-1 text-[11px] leading-relaxed text-muted">{event.note}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-xs text-muted">
+                {dict.calendar.noEvents}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <aside className="space-y-4">
+          <div className="rounded-xl border border-line bg-surface p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+              {dict.calendar.today}
+            </p>
+            <p className="mt-1.5 font-serif text-lg font-semibold text-ink">
+              {formatDate(new Date(), locale)}
+            </p>
+            <p className="mt-0.5 text-[12px] text-muted">
+              {dict.calendar.bs}: <span lang={locale === "ne" ? "ne" : undefined}>{bs.long}</span>
+            </p>
+            <p className="mt-0.5 text-[10.5px] tabular-nums text-muted">{bs.numeric}</p>
+          </div>
+
+          <TimeBridge locale={locale} labels={dict.timeBridge} />
+
+          <div className="rounded-xl border border-line bg-surface p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+              {dict.weather.title}
+            </p>
+            {weather ? (
+              <ul className="mt-2 space-y-2">
+                {weather.map((city) => (
+                  <li key={city.city} className="flex items-center justify-between text-[12px]">
+                    <span className="text-ink-soft">{city.city}</span>
+                    <span className="tabular-nums text-ink">
+                      {city.temperature}° <span className="text-muted">/ {city.min}°–{city.max}°</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[11.5px] text-muted">{dict.weather.unavailable}</p>
+            )}
+            {weather && (
+              <p className="mt-2 text-[10px] text-muted">
+                {weather.map((city) => `${city.city}: ${weatherLabel(city.code)}`).join(" · ")}
+              </p>
+            )}
+          </div>
+
+          {user ? (
+            <CommunityEventForm
+              labels={{
+                title: dict.community.title,
+                lead: dict.community.lead,
+                date: dict.community.date,
+                region: dict.community.region,
+                kind: dict.community.kind,
+                eventTitle: dict.community.eventTitle,
+                note: dict.community.note,
+                submit: dict.community.submit,
+                pending: dict.community.submit,
+              }}
+            />
+          ) : (
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+                {dict.community.title}
+              </p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                {dict.community.lead}
+              </p>
+              <Link
+                href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/calendar`)}`}
+                className="mt-3 inline-flex rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-semibold text-paper transition hover:bg-ink-soft"
+              >
+                {dict.community.signIn}
+              </Link>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-line bg-paper-deep/50 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+              {dict.calendar.community}
+            </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+              {dict.calendar.source}: {locale === "ne" ? "नेपाल सरकार, काठमाडौं" : "Nepal Government"} ·{" "}
+              {locale === "de" ? "Bundesländer" : "German states"} · UN
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -29,6 +29,8 @@ export default async function Footer({ locale }: { locale: Locale }) {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
               { href: `/${locale}/news`, label: dict.nav.news },
+              { href: `/${locale}/calendar`, label: dict.nav.calendar },
+              { href: `/${locale}/prices`, label: dict.nav.prices },
               { href: `/${locale}/topics`, label: dict.nav.topics },
               { href: `/${locale}/search`, label: dict.nav.search },
               { href: `/${locale}/about`, label: dict.nav.about },

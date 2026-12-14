@@ -14,19 +14,16 @@ const display = Fraunces({
 });
 const displayDev = Noto_Serif_Devanagari({
   subsets: ["devanagari"],
-  weight: ["600", "700", "800"],
   variable: "--font-display-dev",
   display: "swap",
 });
 const sans = Archivo({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-ui",
   display: "swap",
 });
 const sansDev = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-sans-dev",
   display: "swap",
 });

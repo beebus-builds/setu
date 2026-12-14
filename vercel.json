@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/engine/run",
-      "schedule": "0 * * * *"
+      "schedule": "0 9 * * *"
     },
     {
       "path": "/api/prices/run",

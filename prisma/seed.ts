@@ -103,6 +103,16 @@ async function main() {
   console.log("Creating topics…");
   const topicSeed = [
     {
+      slug: "world",
+      nameEn: "World",
+      nameNe: "विश्व",
+      nameDe: "Welt",
+      blurbEn: "Politics, markets and big stories from every continent.",
+      blurbNe: "हर महादेशका राजनीति, बजार र ठूला समाचारहरू।",
+      blurbDe: "Politik, Märkte und große Geschichten von allen Kontinenten.",
+      order: 0,
+    },
+    {
       slug: "nepal",
       nameEn: "Nepal",
       nameNe: "नेपाल",

@@ -34,7 +34,7 @@ export function siteGraph(locale: Locale) {
         name: SITE_NAME,
         alternateName: ["Setu News", SITE_NATIVE_NAME],
         url: `${origin}/${locale}`,
-        slogan: "World news in English, Nepali and German",
+        slogan: "News, calendar, weather and prices",
         email: CONTACT_EMAIL,
         logo: {
           "@type": "ImageObject",

@@ -291,18 +291,14 @@ export default async function HomePage({ params }: PageProps) {
         <div className="wrap relative flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <h2 className="font-serif text-3xl font-extrabold leading-tight sm:text-4xl">
-              {locale === "ne"
-                ? "काठमाडौं र बर्लिनबाट रिपोर्टिङ।"
-                : locale === "de"
-                  ? "Berichte aus Kathmandu und Berlin."
-                  : "Reporting from Kathmandu and Berlin."}
+              {locale === "ne" ? "लाइभ डेस्क।" : locale === "de" ? "Live-Desks." : "Live desks."}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-paper/60">
               {locale === "ne"
-                ? "लाइभ पात्रो, मौसम र विश्व मूल्यहरू — साथै तिनका पछाडिका कथाहरू।"
+                ? "पात्रो, मौसम र मूल्यहरू — स्वतः अद्यावधिक।"
                 : locale === "de"
-                  ? "Live-Kalender, Wetter und Weltpreise — plus die Geschichten dahinter."
-                  : "Live calendar, weather and world prices — plus the stories behind them."}
+                  ? "Kalender, Wetter und Preise — automatisch aktualisiert."
+                  : "Calendar, weather and prices — updated automatically."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">

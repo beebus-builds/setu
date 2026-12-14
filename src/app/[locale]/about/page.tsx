@@ -127,7 +127,6 @@ export default async function AboutPage({ params }: PageProps) {
               {dict.brandNative} · {dict.brand}
             </p>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-paper/75">{dict.footer.note}</p>
-            <p className="mt-2 text-[11px] text-paper/40">Kathmandu · Berlin</p>
           </div>
         </aside>
       </div>

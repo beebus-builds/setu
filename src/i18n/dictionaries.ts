@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 const en = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "World news in English, Nepali and German",
+  tagline: "News, calendar, weather and prices",
   seo: {
     description:
       "Setu (सेतु) — independent world news in English, Nepali and German. Global politics, markets, prices, tech and sport, with deep Nepal, Germany and diaspora coverage.",
@@ -147,7 +147,7 @@ const en = {
   },
   topics: {
     title: "Topics",
-    subtitle: "Follow the beats that link Nepal, Germany and the world.",
+    subtitle: "Follow the beats that link Nepal and Germany.",
   },
   roles: {
     READER: "Reader",
@@ -158,12 +158,12 @@ const en = {
     sections: "Sections",
     languages: "Editions",
     about: "The newsroom",
-    note: "Independent trilingual world reporting — from Kathmandu and Berlin to everywhere.",
+    note: "Independent journalism, supported by readers.",
     rights: "All rights reserved.",
   },
   calendar: {
     title: "Calendar",
-    subtitle: "Public holidays, festivals and commemorations across Nepal, Germany and the world.",
+    subtitle: "Public holidays, festivals and commemorations across Nepal and Germany.",
     today: "Today",
     upcoming: "Coming up",
     noEvents: "No dates in this view.",
@@ -256,7 +256,7 @@ export type Dictionary = typeof en;
 const ne: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "विश्व समाचार — अंग्रेजी, नेपाली र जर्मन भाषामा",
+  tagline: "समाचार, पात्रो, मौसम र मूल्यहरू",
   seo: {
     description:
       "सेतु (Setu) — अंग्रेजी, नेपाली र जर्मन भाषामा स्वतन्त्र विश्व समाचार। विश्व राजनीति, बजार, मूल्य, प्रविधि र खेल — नेपाल, जर्मनी र प्रवासको गहिरो कभरेजसहित।",
@@ -400,7 +400,7 @@ const ne: Dictionary = {
   },
   topics: {
     title: "विषयहरू",
-    subtitle: "नेपाल, जर्मनी र विश्वलाई जोड्ने विषयहरू पछ्याउनुहोस्।",
+    subtitle: "नेपाल र जर्मनीलाई जोड्ने विषयहरू पछ्याउनुहोस्।",
   },
   roles: {
     READER: "पाठक",
@@ -411,12 +411,12 @@ const ne: Dictionary = {
     sections: "खण्डहरू",
     languages: "संस्करणहरू",
     about: "सम्पादन कक्ष",
-    note: "काठमाडौं र बर्लिनदेखि सबैतिर — स्वतन्त्र त्रिभाषिक विश्व पत्रकारिता।",
+    note: "स्वतन्त्र पत्रकारिता, पाठकद्वारा समर्थित।",
     rights: "सर्वाधिकार सुरक्षित।",
   },
   calendar: {
     title: "पात्रो",
-    subtitle: "नेपाल, जर्मनी र विश्वका सार्वजनिक बिदा, चाडपर्व र स्मरण दिवसहरू।",
+    subtitle: "नेपाल र जर्मनीका सार्वजनिक बिदा, चाडपर्व र स्मरण दिवसहरू।",
     today: "आज",
     upcoming: "आउँदै",
     noEvents: "यो दृश्यमा कुनै मिति छैन।",
@@ -507,7 +507,7 @@ const ne: Dictionary = {
 const de: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "Weltnachrichten auf Englisch, Nepali und Deutsch",
+  tagline: "Nachrichten, Kalender, Wetter und Preise",
   seo: {
     description:
       "Setu (सेतु) — unabhängige Weltnachrichten auf Englisch, Nepali und Deutsch. Globale Politik, Märkte, Preise, Technik und Sport, mit starker Nepal-, Deutschland- und Diaspora-Berichterstattung.",
@@ -651,7 +651,7 @@ const de: Dictionary = {
   },
   topics: {
     title: "Themen",
-    subtitle: "Folgen Sie den Ressorts, die Nepal, Deutschland und die Welt verbinden.",
+    subtitle: "Folgen Sie den Ressorts, die Nepal und Deutschland verbinden.",
   },
   roles: {
     READER: "Leser:in",
@@ -662,12 +662,12 @@ const de: Dictionary = {
     sections: "Ressorts",
     languages: "Ausgaben",
     about: "Die Redaktion",
-    note: "Unabhängiger, dreisprachiger Weltjournalismus — von Kathmandu und Berlin in die ganze Welt.",
+    note: "Unabhängiger Journalismus, von Leserinnen und Lesern getragen.",
     rights: "Alle Rechte vorbehalten.",
   },
   calendar: {
     title: "Kalender",
-    subtitle: "Feiertage, Feste und Gedenktage in Nepal, Deutschland und der Welt.",
+    subtitle: "Feiertage, Feste und Gedenktage in Nepal und Deutschland.",
     today: "Heute",
     upcoming: "Demnächst",
     noEvents: "Keine Termine in dieser Ansicht.",

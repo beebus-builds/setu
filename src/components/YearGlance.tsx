@@ -37,7 +37,7 @@ export default function YearGlance({
           {label} · {year}
         </h2>
         <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted">
-          {locale === "ne" ? "नेपाल · जर्मनी · विश्व" : locale === "de" ? "Nepal · Deutschland · Welt" : "Nepal · Germany · World"}
+          {locale === "ne" ? "नेपाल · जर्मनी · अन्तर्राष्ट्रिय" : locale === "de" ? "Nepal · Deutschland · International" : "Nepal · Germany · International"}
         </p>
       </div>
 

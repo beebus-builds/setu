@@ -93,8 +93,6 @@ export default async function Footer({ locale }: { locale: Locale }) {
             ))}
           </ul>
           <p className="mt-6 text-xs leading-relaxed text-paper/45">
-            {locale === "ne" ? "नेपाल · जर्मनी · विश्व" : "Nepal · Germany · The World"}
-            <br />
             <a href="mailto:editorial@setu.news" className="font-semibold text-paper/70 transition hover:text-white">
               editorial@setu.news
             </a>

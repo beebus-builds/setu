@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const runtime = "edge";
 
-export const alt = "Setu — News from Nepal, Germany and the Nepali world";
+export const alt = "Setu — News, calendar, weather and prices";
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -56,13 +56,17 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ fontSize: 58, fontWeight: 700, lineHeight: 1.15, maxWidth: 980 }}>
             {locale === "ne"
-              ? "काठमाडौं र बर्लिनबाट विश्व समाचार"
+              ? "समाचार, पात्रो, मौसम र मूल्यहरू"
               : locale === "de"
-                ? "Weltnachrichten aus Kathmandu und Berlin"
-                : "World news from Kathmandu and Berlin"}
+                ? "Nachrichten, Kalender, Wetter und Preise"
+                : "News, calendar, weather and prices"}
           </div>
           <div style={{ fontSize: 26, color: "#d8cbb8" }}>
-            Kathmandu — Berlin — the Nepali world
+            {locale === "ne"
+              ? "लाइभ पात्रो · मौसम · मूल्यहरू"
+              : locale === "de"
+                ? "Live-Kalender · Wetter · Preise"
+                : "Live calendar · Weather · Prices"}
           </div>
         </div>
 

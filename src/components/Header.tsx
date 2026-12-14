@@ -92,7 +92,6 @@ export default async function Header({ locale }: { locale: Locale }) {
         <div className="wrap flex h-9 items-center justify-between gap-3 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
           <span className="truncate">{formatDate(new Date(), locale)}</span>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline">Kathmandu · Berlin</span>
             <LanguageSwitcher locale={locale} />
           </div>
         </div>

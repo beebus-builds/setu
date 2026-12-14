@@ -32,9 +32,9 @@ export function isRegion(value: unknown): value is Region {
 }
 
 export const regionLabel: Record<Locale, Record<Region, string>> = {
-  en: { NP: "Nepal", DE: "Germany", INTL: "World" },
-  ne: { NP: "नेपाल", DE: "जर्मनी", INTL: "विश्व" },
-  de: { NP: "Nepal", DE: "Deutschland", INTL: "Welt" },
+  en: { NP: "Nepal", DE: "Germany", INTL: "International" },
+  ne: { NP: "नेपाल", DE: "जर्मनी", INTL: "अन्तर्राष्ट्रिय" },
+  de: { NP: "Nepal", DE: "Deutschland", INTL: "International" },
 };
 
 export const kindLabel: Record<Locale, Record<EventKind, string>> = {

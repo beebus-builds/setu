@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { siteUrl } from "@/lib/format";
 
@@ -12,7 +11,6 @@ export const alt = "Setu — News from Nepal, Germany and the Nepali world";
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
-  const dict = getDictionary(locale);
   const host = new URL(siteUrl()).host;
 
   return new ImageResponse(
@@ -57,7 +55,11 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ fontSize: 58, fontWeight: 700, lineHeight: 1.15, maxWidth: 980 }}>
-            {dict.tagline}
+            {locale === "ne"
+              ? "काठमाडौं र बर्लिनबाट विश्व समाचार"
+              : locale === "de"
+                ? "Weltnachrichten aus Kathmandu und Berlin"
+                : "World news from Kathmandu and Berlin"}
           </div>
           <div style={{ fontSize: 26, color: "#d8cbb8" }}>
             Kathmandu — Berlin — the Nepali world
@@ -75,7 +77,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           }}
         >
           <span>{host}</span>
-          <span>Independent · Trilingual · Reader-supported</span>
+          <span>Independent · Reader-supported</span>
         </div>
       </div>
     ),

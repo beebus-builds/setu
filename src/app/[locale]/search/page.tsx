@@ -57,7 +57,7 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
               ))}
             </>
           ) : (
-            <EmptyState title={dict.ui.noResults} hint={dict.tagline} locale={locale} />
+            <EmptyState title={dict.ui.noResults} locale={locale} />
           )
         ) : (
           <p className="rounded-xl border border-dashed border-line bg-surface/60 px-5 py-10 text-center text-sm text-muted">

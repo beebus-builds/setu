@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { getTopics } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import NavLinks from "@/components/NavLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOutAction } from "@/actions/auth";
 import { BookmarkIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
@@ -91,43 +92,56 @@ export default async function Header({ locale }: { locale: Locale }) {
         <div className="wrap flex h-9 items-center justify-between gap-3 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
           <span className="truncate">{formatDate(new Date(), locale)}</span>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline">
-              {locale === "ne" ? "काठमाडौं · बर्लिन · विश्व" : locale === "de" ? "Kathmandu · Berlin · Welt" : "Kathmandu · Berlin · World"}
-            </span>
+            <span className="hidden sm:inline">Kathmandu · Berlin</span>
             <LanguageSwitcher locale={locale} />
           </div>
         </div>
       </div>
 
-      {/* Nameplate */}
+      {/* Nameplate — logo top-left, tasks top-right (no language promotion here;
+          the edition reference lives in the footer). */}
       <header>
-        <div className="wrap grid grid-cols-[auto_1fr_auto] items-center gap-4 py-4 lg:grid-cols-[1fr_auto_1fr] lg:py-6">
-          <div className="hidden max-w-[15rem] lg:block">
-            <p className="font-sans text-[10px] font-bold uppercase leading-relaxed tracking-[0.22em] text-muted">
-              {dict.tagline}
-            </p>
-            <span className="mt-2 block h-[3px] w-10 bg-accent" aria-hidden="true" />
-          </div>
-
-          <Link href={`/${locale}`} className="group justify-self-start lg:justify-self-center" aria-label={dict.brand}>
+        <div className="wrap flex items-center justify-between gap-4 py-4 lg:py-5">
+          <Link href={`/${locale}`} className="group shrink-0" aria-label={dict.brand}>
             <span className="flex items-baseline gap-2">
-              <span className="font-serif text-[2rem] font-black leading-none tracking-tight text-ink lg:text-[3.4rem]">
+              <span className="font-serif text-[2rem] font-black leading-none tracking-tight text-ink lg:text-[2.8rem]">
                 {dict.brand}
               </span>
-              <span className="font-serif text-lg font-bold leading-none text-accent lg:text-2xl" lang="ne">
+              <span className="font-serif text-lg font-bold leading-none text-accent lg:text-xl" lang="ne">
                 {dict.brandNative}
               </span>
-            </span>
-            <span className="mt-1.5 block text-center font-sans text-[8.5px] font-bold uppercase tracking-[0.38em] text-muted lg:text-[9.5px]">
-              English · नेपाली · Deutsch
             </span>
           </Link>
 
           <div className="flex items-center justify-end gap-2">
+            <form
+              action={`/${locale}/search`}
+              method="get"
+              role="search"
+              className="mr-1 hidden items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pl-3.5 pr-1.5 transition focus-within:border-accent lg:flex"
+            >
+              <label htmlFor="header-search" className="sr-only">
+                {dict.nav.search}
+              </label>
+              <input
+                id="header-search"
+                name="q"
+                type="search"
+                placeholder={dict.nav.search}
+                className="w-32 bg-transparent text-[12px] font-medium text-ink outline-none transition-all placeholder:text-muted focus:w-44"
+              />
+              <button
+                type="submit"
+                aria-label={dict.nav.search}
+                className="rounded-full bg-ink p-1.5 text-paper transition hover:bg-accent"
+              >
+                <SearchIcon />
+              </button>
+            </form>
             <Link
               href={`/${locale}/search`}
               aria-label={dict.nav.search}
-              className="hidden rounded-full p-2 text-ink-soft transition hover:bg-paper-deep hover:text-accent sm:inline-flex"
+              className="hidden rounded-full p-2 text-ink-soft transition hover:bg-paper-deep hover:text-accent sm:inline-flex lg:hidden"
             >
               <SearchIcon />
             </Link>
@@ -217,17 +231,7 @@ export default async function Header({ locale }: { locale: Locale }) {
             </div>
           </details>
 
-          <nav className="mx-auto hidden items-center gap-7 lg:flex" aria-label="Main">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="nav-link font-sans text-[12px] font-extrabold uppercase tracking-[0.16em] text-ink-soft transition hover:text-accent"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <NavLinks locale={locale} items={nav} />
 
           <Link
             href={`/${locale}/search`}

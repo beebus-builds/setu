@@ -182,7 +182,7 @@ export default function PriceLiveBoard({
       <section className="overflow-hidden rounded-2xl bg-ink text-paper" aria-label={labels.live}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2.5 text-[9.5px] uppercase tracking-[0.16em] text-paper/50">
           <span className="flex items-center gap-1.5 font-semibold text-paper/80">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#9adbcf]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9adbcf] motion-safe:animate-pulse" aria-hidden="true" />
             {labels.live}
           </span>
           <span>

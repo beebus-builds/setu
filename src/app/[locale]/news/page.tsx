@@ -98,7 +98,12 @@ export default async function NewsPage({ params, searchParams }: PageProps) {
           {topic ? topic.name : dict.ui.latest}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          {topic?.blurb ?? dict.tagline}
+          {topic?.blurb ??
+            (locale === "ne"
+              ? "ताजा समाचार र सम्पादकका छनोटहरू।"
+              : locale === "de"
+                ? "Aktuelle Nachrichten und Redaktionsauswahl."
+                : "Latest news and editor's picks.")}
         </p>
       </header>
 

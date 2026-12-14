@@ -32,8 +32,16 @@ export default function ArticleTools({
   const [speaking, setSpeaking] = useState(false);
   const [supported, setSupported] = useState(false);
   const [bilingual, setBilingual] = useState(false);
+  const [fontStep, setFontStep] = useState(1);
+  const fontSizes = ["1rem", "1.0625rem", "1.25rem"] as const;
 
   useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("setu-article-font"));
+      if (Number.isInteger(saved) && saved >= 0 && saved <= 2) setFontStep(saved);
+    } catch {
+      // storage unavailable (private mode) — keep the default size
+    }
     setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -66,6 +74,18 @@ export default function ArticleTools({
     window.speechSynthesis.speak(utterance);
   };
 
+  const applyFontStep = (step: number) => {
+    setFontStep(step);
+    try {
+      window.localStorage.setItem("setu-article-font", String(step));
+    } catch {
+      // ignore unavailable storage
+    }
+  };
+
+  const fontLabel =
+    primaryLang === "ne" ? "अक्षर आकार" : primaryLang === "de" ? "Schriftgröße" : "Text size";
+
   const buttonClass =
     "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-medium text-ink-soft transition hover:border-accent hover:text-accent";
 
@@ -90,6 +110,22 @@ export default function ArticleTools({
             {labels.bilingual}
           </button>
         )}
+
+        <div className="ml-auto flex items-center gap-1" role="group" aria-label={fontLabel}>
+          <span className="sr-only">{fontLabel}</span>
+          {(["A−", "A", "A+"] as const).map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => applyFontStep(index)}
+              aria-pressed={fontStep === index}
+              title={fontLabel}
+              className={`${buttonClass} px-2.5 ${fontStep === index ? "border-accent text-accent" : ""}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {bilingual && other && (
@@ -99,6 +135,7 @@ export default function ArticleTools({
       {!bilingual && (
         <div
           className="article-body mt-7"
+          style={{ fontSize: fontSizes[fontStep] }}
           lang={primaryLang}
           dangerouslySetInnerHTML={{ __html: primaryHtml }}
         />
@@ -112,6 +149,7 @@ export default function ArticleTools({
             </p>
             <div
               className="article-body"
+              style={{ fontSize: fontSizes[fontStep] }}
               lang={primaryLang}
               dangerouslySetInnerHTML={{ __html: primaryHtml }}
             />
@@ -122,6 +160,7 @@ export default function ArticleTools({
             </p>
             <div
               className="article-body"
+              style={{ fontSize: fontSizes[fontStep] }}
               lang={other.lang}
               dangerouslySetInnerHTML={{ __html: other.html }}
             />

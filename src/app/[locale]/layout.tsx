@@ -32,6 +32,7 @@ import "@/app/globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PwaRegister from "@/components/PwaRegister";
+import BackToTop from "@/components/BackToTop";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
 import { htmlLang, isLocale, locales, type Locale } from "@/lib/i18n";
@@ -164,6 +165,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         </main>
         <Footer locale={locale} />
         <PwaRegister brand={dict.brand} installLabel={dict.pwa.install} dismissLabel={dict.pwa.dismiss} />
+        <BackToTop locale={locale} />
         <span className="sr-only">{dict.tagline}</span>
       </body>
     </html>

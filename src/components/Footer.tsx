@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getTopics } from "@/lib/articles";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/format";
 
 function BridgeArc({ className = "" }: { className?: string }) {
   return (
@@ -115,9 +116,7 @@ export default async function Footer({ locale }: { locale: Locale }) {
           <p>
             © {year} {dict.brand}. {dict.footer.rights}
           </p>
-          <p className="font-bold uppercase tracking-[0.18em]">
-            {locale === "ne" ? "हर भाषामा विश्व" : locale === "de" ? "Die Welt in drei Sprachen" : "The world in three languages"}
-          </p>
+          <p className="font-bold uppercase tracking-[0.18em]">{new URL(siteUrl()).host}</p>
         </div>
       </div>
     </footer>

@@ -9,6 +9,12 @@ export type WeatherCity = {
 export const CITIES: WeatherCity[] = [
   { name: "Kathmandu", latitude: 27.7172, longitude: 85.324 },
   { name: "Berlin", latitude: 52.52, longitude: 13.405 },
+  { name: "Pokhara", latitude: 28.2096, longitude: 83.9856 },
+  { name: "Frankfurt", latitude: 50.1109, longitude: 8.6821 },
+  { name: "London", latitude: 51.5074, longitude: -0.1278 },
+  { name: "Dubai", latitude: 25.2048, longitude: 55.2708 },
+  { name: "Sydney", latitude: -33.8688, longitude: 151.2093 },
+  { name: "New York", latitude: 40.7128, longitude: -74.006 },
 ];
 
 export type WeatherDay = {

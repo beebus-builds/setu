@@ -99,6 +99,15 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   const today = dateKey(new Date());
   const bs = bikramSambat(new Date(), locale);
   const weekdays = weekdayNames(locale, weekStartsOn);
+  const countdownLabel = (key: string) => {
+    const days = Math.max(
+      0,
+      Math.round((new Date(`${key}T00:00:00.000Z`).getTime() - new Date(`${today}T00:00:00.000Z`).getTime()) / 86_400_000),
+    );
+    if (days === 0) return locale === "ne" ? "आज" : locale === "de" ? "Heute" : "Today";
+    if (days === 1) return locale === "ne" ? "भोलि" : locale === "de" ? "Morgen" : "Tomorrow";
+    return locale === "ne" ? `${days} दिनमा` : locale === "de" ? `in ${days} Tagen` : `in ${days} days`;
+  };
 
   const monthHref = (value: string) =>
     `/${locale}/calendar?month=${value}${region ? `&region=${region}` : ""}`;
@@ -296,6 +305,27 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
             {dict.calendar.lunarNote}
           </p>
 
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="font-semibold uppercase tracking-[0.12em] text-muted">
+              {locale === "ne" ? "सब्स्क्राइब (.ics)" : locale === "de" ? "Abo (.ics)" : "Subscribe (.ics)"} · {grid.year}
+            </span>
+            <a
+              href={`/api/calendar?year=${grid.year}`}
+              className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+            >
+              {dict.calendar.all}
+            </a>
+            {regionOrder.map((option) => (
+              <a
+                key={option}
+                href={`/api/calendar?region=${option}&year=${grid.year}`}
+                className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+              >
+                {regionLabel[locale][option]}
+              </a>
+            ))}
+          </div>
+
           <div className="mt-8">
             <SectionHeading label={`${dict.calendar.upcoming} · ${dict.calendar.bs}`} />
             {upcoming.length > 0 ? (
@@ -317,7 +347,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
                       <p className="text-[13px] font-medium text-ink">{event.title}</p>
                       <p className="mt-0.5 text-[10.5px] text-muted">
                         {regionLabel[locale][event.region]} · {kindLabel[locale][event.kind]}
-                        {event.managed ? ` · ${dict.calendar.community}` : ""}
+                        {event.managed ? ` · ${dict.calendar.community}` : ""} · {countdownLabel(event.dateKey)}
                       </p>
                       {event.note && (
                         <p className="mt-1 text-[11px] leading-relaxed text-muted">{event.note}</p>

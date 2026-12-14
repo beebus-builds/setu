@@ -13,6 +13,17 @@ type Labels = {
   updated: string;
 };
 
+const cityNames: Record<string, Record<Locale, string>> = {
+  Kathmandu: { en: "Kathmandu", ne: "काठमाडौं", de: "Kathmandu" },
+  Berlin: { en: "Berlin", ne: "बर्लिन", de: "Berlin" },
+  Pokhara: { en: "Pokhara", ne: "पोखरा", de: "Pokhara" },
+  Frankfurt: { en: "Frankfurt", ne: "फ्रान्कफर्ट", de: "Frankfurt" },
+  London: { en: "London", ne: "लन्डन", de: "London" },
+  Dubai: { en: "Dubai", ne: "दुबई", de: "Dubai" },
+  Sydney: { en: "Sydney", ne: "सिड्नी", de: "Sydney" },
+  "New York": { en: "New York", ne: "न्यु योर्क", de: "New York" },
+};
+
 export default function WeatherPanel({
   initial,
   locale,
@@ -24,6 +35,7 @@ export default function WeatherPanel({
 }) {
   const [weather, setWeather] = useState<Weather[] | null>(initial);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [selected, setSelected] = useState(initial?.[0]?.city ?? "Kathmandu");
 
   useEffect(() => {
     setUpdatedAt(new Date());
@@ -64,6 +76,9 @@ export default function WeatherPanel({
       timeZone: "UTC",
     }).format(new Date(`${date}T00:00:00.000Z`));
 
+  const cityName = (city: string) => cityNames[city]?.[locale] ?? city;
+  const activeCity = weather?.find((city) => city.city === selected) ?? weather?.[0];
+
   return (
     <section className="rounded-xl border border-line bg-surface p-4" aria-label={labels.title}>
       <div className="flex items-baseline justify-between gap-2">
@@ -71,28 +86,50 @@ export default function WeatherPanel({
           {labels.title}
         </p>
         <p className="flex items-center gap-1 text-[9px] text-muted">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-jade" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-jade motion-safe:animate-pulse" aria-hidden="true" />
           {timeLabel ? `${labels.updated} ${timeLabel}` : labels.updated}
         </p>
       </div>
 
-      {weather ? (
-        <div className="mt-3 space-y-4">
-          {weather.map((city) => (
-            <div key={city.city}>
+      {weather && weather.length > 0 ? (
+        <>
+          <div className="mt-3 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={labels.title}>
+            {weather.map((city) => {
+              const active = activeCity?.city === city.city;
+              return (
+                <button
+                  key={city.city}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelected(city.city)}
+                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition ${
+                    active
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+                  }`}
+                >
+                  {cityName(city.city)}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeCity && (
+            <div className="mt-2">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[12.5px] font-semibold text-ink">{city.city}</p>
+                  <p className="text-[12.5px] font-semibold text-ink">{cityName(activeCity.city)}</p>
                   <p className="text-[10.5px] text-muted">
-                    {weatherLabel(city.code, locale)} · {labels.humidity} {city.humidity}% ·{" "}
-                    {labels.wind} {city.wind} km/h
+                    {weatherLabel(activeCity.code, locale)} · {labels.humidity} {activeCity.humidity}% ·{" "}
+                    {labels.wind} {activeCity.wind} km/h
                   </p>
                 </div>
                 <p className="flex items-center gap-2 font-serif text-3xl font-semibold tabular-nums text-ink">
                   <span className="text-2xl" aria-hidden="true">
-                    {weatherIcon[weatherKind(city.code)]}
+                    {weatherIcon[weatherKind(activeCity.code)]}
                   </span>
-                  {city.temperature}°
+                  {activeCity.temperature}°
                 </p>
               </div>
 
@@ -100,7 +137,7 @@ export default function WeatherPanel({
                 {labels.forecast}
               </p>
               <ul className="mt-1 grid grid-cols-7 gap-0.5 text-center">
-                {city.days.map((day) => (
+                {activeCity.days.map((day) => (
                   <li
                     key={day.date}
                     className="rounded-md bg-paper-deep/40 px-0.5 py-1"
@@ -116,8 +153,8 @@ export default function WeatherPanel({
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
+          )}
+        </>
       ) : (
         <p className="mt-2 text-[11.5px] text-muted">{labels.unavailable}</p>
       )}

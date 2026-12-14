@@ -2,13 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
-import { isLocale, localeNames, locales, localeShort } from "@/lib/i18n";
+import { isLocale, locales } from "@/lib/i18n";
 import { getFeaturedArticle, getLatestArticles, getTopics } from "@/lib/articles";
 import ArticleCard from "@/components/ArticleCard";
 import SectionHeading from "@/components/SectionHeading";
-import EmptyState from "@/components/EmptyState";
 import { absoluteUrl, formatDate } from "@/lib/format";
-import { faqGraph, jsonLdString, websiteId } from "@/lib/seo";
+import { jsonLdString, websiteId } from "@/lib/seo";
 import { htmlLang } from "@/lib/i18n";
 import { bikramSambat, getUpcomingEvents } from "@/lib/calendar";
 import { getWeather, weatherIcon, weatherKind, weatherLabel } from "@/lib/weather";
@@ -53,6 +52,36 @@ export default async function HomePage({ params }: PageProps) {
 
   const nextEvent = upcoming[0];
   const bsToday = bikramSambat(new Date(), locale);
+  const daysUntilNext = nextEvent
+    ? Math.max(
+        0,
+        Math.round(
+          (new Date(`${nextEvent.dateKey}T00:00:00.000Z`).getTime() -
+            Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())) /
+            86_400_000,
+        ),
+      )
+    : null;
+  const countdownLabel =
+    daysUntilNext === null
+      ? null
+      : daysUntilNext === 0
+        ? locale === "ne"
+          ? "आज"
+          : locale === "de"
+            ? "Heute"
+            : "Today"
+        : daysUntilNext === 1
+          ? locale === "ne"
+            ? "भोलि"
+            : locale === "de"
+              ? "Morgen"
+              : "Tomorrow"
+          : locale === "ne"
+            ? `${daysUntilNext} दिनमा`
+            : locale === "de"
+              ? `in ${daysUntilNext} Tagen`
+              : `in ${daysUntilNext} days`;
 
   const rest = latest.filter((article) => article.id !== featured?.id);
   const aside = rest.slice(0, 4);
@@ -87,7 +116,6 @@ export default async function HomePage({ params }: PageProps) {
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(collectionGraph) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqGraph(dict.faq.items)) }} />
       <MarketTicker locale={locale} />
       <section className="wrap py-8 lg:py-12">
         {featured ? (
@@ -110,29 +138,48 @@ export default async function HomePage({ params }: PageProps) {
                   />
                 ))}
               </div>
-              <div className="mt-6 rounded-xl border border-line bg-surface p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
-                  {dict.brandNative} · {dict.brand}
-                </p>
-                <p className="mt-1.5 font-serif text-[15px] leading-snug text-ink">
-                  {dict.footer.note}
-                </p>
-                <Link
-                  href={`/${locale}/about`}
-                  className="mt-2 inline-block text-[11.5px] font-medium text-accent hover:text-accent-dark"
-                >
-                  {dict.nav.about} →
-                </Link>
-              </div>
             </aside>
           </div>
         ) : (
-          <EmptyState
-            title={dict.ui.noResults}
-            hint={dict.tagline}
-            locale={locale}
-            action={{ href: `/${locale}/admin`, label: "Open newsroom" }}
-          />
+          <div className="rounded-xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+              {dict.brand} · {dict.ui.latest}
+            </p>
+            <h2 className="mx-auto mt-3 max-w-xl font-serif text-3xl font-semibold leading-tight text-ink">
+              {locale === "ne"
+                ? "लाइभ डेस्क खुला छन् — नयाँ रिपोर्टिङ छिट्टै आउँदै छ।"
+                : locale === "de"
+                  ? "Die Live-Desks sind offen — neue Berichte folgen in Kürze."
+                  : "The live desks are open — new reporting is on its way."}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+              {locale === "ne"
+                ? "पात्रो, मौसम र मूल्यहरू अहिले नै हेर्नुहोस्।"
+                : locale === "de"
+                  ? "Kalender, Wetter und Preise sind jetzt verfügbar."
+                  : "Calendar, weather and prices are available now."}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <Link
+                href={`/${locale}/calendar`}
+                className="rounded-full bg-ink px-4 py-2 text-[12px] font-semibold text-paper transition hover:bg-accent"
+              >
+                {dict.calendar.title}
+              </Link>
+              <Link
+                href={`/${locale}/prices`}
+                className="rounded-full border border-line bg-surface px-4 py-2 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
+              >
+                {dict.prices.title}
+              </Link>
+              <Link
+                href={`/${locale}/news`}
+                className="rounded-full border border-line bg-surface px-4 py-2 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
+              >
+                {dict.nav.news}
+              </Link>
+            </div>
+          </div>
         )}
       </section>
 
@@ -152,6 +199,7 @@ export default async function HomePage({ params }: PageProps) {
                 </p>
                 <p className="mt-1 text-[11px] tabular-nums text-muted">
                   {formatDate(new Date(`${nextEvent.dateKey}T12:00:00.000Z`), locale)}
+                  {countdownLabel ? ` · ${countdownLabel}` : ""}
                 </p>
               </>
             ) : (
@@ -171,7 +219,7 @@ export default async function HomePage({ params }: PageProps) {
             </p>
             {weather ? (
               <div className="mt-2 space-y-2">
-                {weather.map((city) => (
+                {weather.slice(0, 2).map((city) => (
                   <p key={city.city} className="flex items-center justify-between gap-2 text-[12px]">
                     <span className="text-ink-soft">{city.city}</span>
                     <span className="tabular-nums text-ink">
@@ -244,37 +292,38 @@ export default async function HomePage({ params }: PageProps) {
           <div className="max-w-xl">
             <h2 className="font-serif text-3xl font-extrabold leading-tight sm:text-4xl">
               {locale === "ne"
-                ? "एउटै समाचार, तीन भाषामा।"
+                ? "काठमाडौं र बर्लिनबाट रिपोर्टिङ।"
                 : locale === "de"
-                  ? "Eine Geschichte, drei Ausgaben."
-                  : "One story, three editions."}
+                  ? "Berichte aus Kathmandu und Berlin."
+                  : "Reporting from Kathmandu and Berlin."}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-paper/60">
               {locale === "ne"
-                ? "आफ्नो भाषा रोज्नुहोस् — गृहपृष्ठदेखि टिप्पणीसम्म सबै त्यही भाषामा।"
+                ? "लाइभ पात्रो, मौसम र विश्व मूल्यहरू — साथै तिनका पछाडिका कथाहरू।"
                 : locale === "de"
-                  ? "Wählen Sie Ihre Sprache — von der Startseite bis zu den Kommentaren."
-                  : "Choose your language — from the front page to the comment threads."}
+                  ? "Live-Kalender, Wetter und Weltpreise — plus die Geschichten dahinter."
+                  : "Live calendar, weather and world prices — plus the stories behind them."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            {locales.map((option) => (
-              <Link
-                key={option}
-                href={`/${option}`}
-                hrefLang={option}
-                className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 font-serif text-base font-bold transition ${
-                  option === locale
-                    ? "border-paper bg-paper text-ink"
-                    : "border-paper/25 text-paper hover:border-paper hover:bg-paper hover:text-ink"
-                }`}
-              >
-                <span className="font-sans text-[10px] font-extrabold uppercase tracking-widest opacity-70">
-                  {localeShort[option]}
-                </span>
-                {localeNames[option]}
-              </Link>
-            ))}
+            <Link
+              href={`/${locale}/calendar`}
+              className="rounded-full border border-paper/25 px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink"
+            >
+              {dict.calendar.title} →
+            </Link>
+            <Link
+              href={`/${locale}/prices`}
+              className="rounded-full border border-paper/25 px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink"
+            >
+              {dict.prices.title} →
+            </Link>
+            <Link
+              href={`/${locale}/news`}
+              className="rounded-full border border-paper bg-paper px-4 py-2.5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-white"
+            >
+              {dict.nav.news} →
+            </Link>
           </div>
         </div>
       </section>
@@ -341,19 +390,6 @@ export default async function HomePage({ params }: PageProps) {
         </aside>
       </section>
 
-      <section id="faq" className="wrap max-w-3xl py-10 lg:py-12" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
-          {dict.faq.title}
-        </h2>
-        <dl className="mt-6 divide-y divide-line border-y border-line">
-          {dict.faq.items.map((item) => (
-            <div key={item.q} className="py-5">
-              <dt className="font-serif text-[1.05rem] font-semibold text-ink">{item.q}</dt>
-              <dd className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{item.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
     </div>
   );
 }

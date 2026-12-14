@@ -11,7 +11,7 @@ export async function toggleBookmarkAction(
   if (!user) return { error: "AUTH" };
 
   const article = await db.article.findFirst({
-    where: { id: articleId, status: "PUBLISHED" },
+    where: { id: articleId, status: "PUBLISHED", demo: false },
     select: { id: true },
   });
   if (!article) return { error: "NOT_FOUND" };

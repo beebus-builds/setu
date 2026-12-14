@@ -72,16 +72,27 @@ export async function enqueueSocialPosts(articleId: string) {
 
   for (const platform of platforms) {
     const existing = await db.socialPost.findFirst({
-      where: { articleId, platform, status: { in: ["PENDING", "POSTED"] } },
-      select: { id: true },
+      where: { articleId, platform },
+      select: { id: true, status: true },
     });
-    if (existing) continue;
 
-    created.push(
-      await db.socialPost.create({
-        data: { articleId, platform, status: "PENDING", message },
-      }),
-    );
+    // Never create a second row for the same story and platform. A skipped or
+    // failed attempt is re-armed in place (with the latest copy), while pending
+    // and already-posted rows are left alone so edits cannot double-post.
+    if (!existing) {
+      created.push(
+        await db.socialPost.create({
+          data: { articleId, platform, status: "PENDING", message },
+        }),
+      );
+    } else if (existing.status === "SKIPPED" || existing.status === "FAILED") {
+      created.push(
+        await db.socialPost.update({
+          where: { id: existing.id },
+          data: { status: "PENDING", message, error: null, remoteId: null, postedAt: null },
+        }),
+      );
+    }
   }
 
   return created;
@@ -238,7 +249,7 @@ export async function getSocialQueue() {
       },
     }),
     db.article.findMany({
-      where: { status: "PUBLISHED", publishedAt: { lte: new Date() } },
+      where: { status: "PUBLISHED", demo: false, publishedAt: { lte: new Date() } },
       orderBy: { publishedAt: "desc" },
       take: 5,
       select: {

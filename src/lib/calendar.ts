@@ -191,9 +191,10 @@ function icsEscape(value: string) {
   return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 }
 
-export async function buildCalendarIcs(region?: Region) {
-  const start = new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1));
-  const end = new Date(Date.UTC(new Date().getUTCFullYear() + 2, 0, 1));
+export async function buildCalendarIcs(region?: Region, year = new Date().getUTCFullYear()) {
+  const safeYear = Number.isFinite(year) ? Math.min(2100, Math.max(2000, Math.trunc(year))) : new Date().getUTCFullYear();
+  const start = new Date(Date.UTC(safeYear - 1, 0, 1));
+  const end = new Date(Date.UTC(safeYear + 5, 11, 31));
   const events = await getCalendarEvents(start, end, "en", { region });
 
   const lines = [

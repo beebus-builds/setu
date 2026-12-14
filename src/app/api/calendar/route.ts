@@ -6,9 +6,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const rawRegion = new URL(request.url).searchParams.get("region");
+  const url = new URL(request.url);
+  const rawRegion = url.searchParams.get("region");
   const region = isRegion(rawRegion) ? rawRegion : undefined;
-  const ics = await buildCalendarIcs(region);
+  const rawYear = Number(url.searchParams.get("year"));
+  const year = Number.isFinite(rawYear) && rawYear >= 2000 && rawYear <= 2100 ? rawYear : undefined;
+  const ics = await buildCalendarIcs(region, year);
 
   return new NextResponse(ics, {
     headers: {

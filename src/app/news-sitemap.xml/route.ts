@@ -13,7 +13,7 @@ const escape = xmlEscape;
 export async function GET() {
   const since = new Date(Date.now() - 48 * 60 * 60 * 1000);
   const articles = await db.article.findMany({
-    where: { status: "PUBLISHED", publishedAt: { gte: since, lte: new Date() } },
+    where: { status: "PUBLISHED", demo: false, publishedAt: { gte: since, lte: new Date() } },
     select: {
       slug: true,
       publishedAt: true,

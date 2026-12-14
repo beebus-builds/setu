@@ -90,14 +90,19 @@ export function priceGroupOf(metric: string, region: string): PriceGroupId {
 }
 
 /**
- * Latest reading plus a small history for each metric. Everything is fetched in
- * one query so the price page stays fast even with years of readings.
+ * Latest reading plus a small history for each metric. A window query keeps the
+ * page fast and complete no matter how many years of history accumulate: each
+ * metric contributes at most `historyPoints` rows.
  */
 export async function getPriceSeries(historyPoints = 8): Promise<PriceSeries[]> {
-  const rows = await db.pricePoint.findMany({
-    orderBy: [{ metric: "asc" }, { recordedAt: "desc" }],
-    take: 2500,
-  });
+  const rows = await db.$queryRaw<PricePoint[]>`
+    SELECT * FROM (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY "metric" ORDER BY "recordedAt" DESC) AS rn
+      FROM "PricePoint"
+    ) AS ranked
+    WHERE rn <= ${historyPoints}
+    ORDER BY "metric" ASC, "recordedAt" DESC
+  `;
 
   const grouped = new Map<string, PricePoint[]>();
   for (const row of rows) {

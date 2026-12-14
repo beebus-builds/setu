@@ -37,19 +37,6 @@ export default async function LoginPage({ params, searchParams }: PageProps) {
         <AuthForm mode="login" locale={locale} next={next} dict={dict} />
       </div>
 
-      <div className="mt-5 rounded-xl border border-dashed border-line p-4 text-[11.5px] leading-relaxed text-muted">
-        <p className="font-semibold text-ink-soft">Newsroom demo access</p>
-        <p className="mt-1">
-          Editor: <code className="text-ink">editor@setu.news</code> · password{" "}
-          <code className="text-ink">REDACTED</code>
-        </p>
-        <p className="mt-1">
-          Admin: <code className="text-ink">admin@setu.news</code> · password{" "}
-          <code className="text-ink">REDACTED</code>
-        </p>
-        <p className="mt-1">Remove these accounts (or change the passwords) before going live.</p>
-      </div>
-
       <p className="mt-6 text-xs text-muted">
         <Link href={`/${locale}`} className="hover:text-accent">
           ← {dict.brand}

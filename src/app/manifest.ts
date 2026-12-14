@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Setu News",
+    name: "Setu",
     short_name: "Setu",
     description:
       "Independent world news in English, Nepali and German — global politics, markets and prices, with Nepal, Germany and diaspora desks.",

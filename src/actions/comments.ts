@@ -23,7 +23,7 @@ export async function submitCommentAction(
   if (!parsed.success) return { error: "INVALID" };
 
   const article = await db.article.findFirst({
-    where: { id: parsed.data.articleId, status: "PUBLISHED" },
+    where: { id: parsed.data.articleId, status: "PUBLISHED", demo: false },
     select: { id: true, slug: true },
   });
   if (!article) return { error: "NOT_FOUND" };

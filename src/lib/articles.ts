@@ -115,8 +115,10 @@ export function toCard(article: ArticleWithRelations, locale: Locale): ArticleCa
   };
 }
 
+/** Demo/sample rows exist for the newsroom but are never part of the public site. */
 const publishedWhere = (locale: Locale, extra: Prisma.ArticleWhereInput = {}): Prisma.ArticleWhereInput => ({
   status: "PUBLISHED",
+  demo: false,
   publishedAt: { lte: new Date() },
   translations: { some: { locale: { in: [locale, defaultLocale] } } },
   ...extra,
@@ -157,7 +159,7 @@ export async function getTopics(locale: Locale): Promise<TopicView[]> {
   const topics = await db.topic.findMany({
     orderBy: [{ order: "asc" }, { nameEn: "asc" }],
     include: {
-      _count: { select: { articles: { where: { status: "PUBLISHED" } } } },
+      _count: { select: { articles: { where: { status: "PUBLISHED", demo: false } } } },
     },
   });
 
@@ -173,7 +175,7 @@ export async function getTopics(locale: Locale): Promise<TopicView[]> {
 export async function getTopicBySlug(slug: string, locale: Locale): Promise<TopicView | null> {
   const topic = await db.topic.findUnique({
     where: { slug },
-    include: { _count: { select: { articles: { where: { status: "PUBLISHED" } } } } },
+    include: { _count: { select: { articles: { where: { status: "PUBLISHED", demo: false } } } } },
   });
   if (!topic) return null;
   return {
@@ -254,7 +256,7 @@ export async function searchArticles(query: string, locale: Locale, take = 20) {
 
 export async function getArticleDetail(slug: string, locale: Locale) {
   const article = await db.article.findFirst({
-    where: { slug, status: "PUBLISHED", publishedAt: { lte: new Date() } },
+    where: { slug, status: "PUBLISHED", demo: false, publishedAt: { lte: new Date() } },
     include: {
       ...articleInclude,
       comments: {

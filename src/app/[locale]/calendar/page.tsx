@@ -16,7 +16,7 @@ import {
   shiftMonth,
 } from "@/lib/calendar";
 import { isRegion, kindLabel, regionLabel, type Region } from "@/lib/holidays";
-import { getWeather, weatherLabel } from "@/lib/weather";
+import { getWeather } from "@/lib/weather";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/auth";
 import { breadcrumbGraph, jsonLdString } from "@/lib/seo";
@@ -24,6 +24,10 @@ import { absoluteUrl } from "@/lib/format";
 import SectionHeading from "@/components/SectionHeading";
 import TimeBridge from "@/components/TimeBridge";
 import CommunityEventForm from "@/components/CommunityEventForm";
+import WeatherPanel from "@/components/WeatherPanel";
+import YearGlance from "@/components/YearGlance";
+import BsDateConverter from "@/components/BsDateConverter";
+import WorldClocks from "@/components/WorldClocks";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -77,14 +81,21 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   const firstDay = grid.days[0].date;
   const lastDay = grid.days[grid.days.length - 1].date;
 
-  const [events, upcoming, weather, user] = await Promise.all([
+  const [events, upcoming, weather, user, yearEvents] = await Promise.all([
     getCalendarEvents(firstDay, lastDay, locale, { region }),
     getUpcomingEvents(locale, { region, limit: 8, days: 150 }),
     getWeather(),
     getCurrentUser(),
+    getCalendarEvents(
+      new Date(Date.UTC(grid.year, 0, 1)),
+      new Date(Date.UTC(grid.year, 11, 31)),
+      locale,
+      { region },
+    ),
   ]);
 
   const byDay = groupByDay(events);
+  const yearByDay = groupByDay(yearEvents);
   const today = dateKey(new Date());
   const bs = bikramSambat(new Date(), locale);
   const weekdays = weekdayNames(locale, weekStartsOn);
@@ -337,32 +348,19 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
             <p className="mt-0.5 text-[10.5px] tabular-nums text-muted">{bs.numeric}</p>
           </div>
 
+          <BsDateConverter
+            locale={locale}
+            labels={dict.calendar.bsConverter}
+            todayAd={today}
+            todayBs={bs.numeric}
+            initialResult={bs.long}
+          />
+
           <TimeBridge locale={locale} labels={dict.timeBridge} />
 
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-              {dict.weather.title}
-            </p>
-            {weather ? (
-              <ul className="mt-2 space-y-2">
-                {weather.map((city) => (
-                  <li key={city.city} className="flex items-center justify-between text-[12px]">
-                    <span className="text-ink-soft">{city.city}</span>
-                    <span className="tabular-nums text-ink">
-                      {city.temperature}° <span className="text-muted">/ {city.min}°–{city.max}°</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-[11.5px] text-muted">{dict.weather.unavailable}</p>
-            )}
-            {weather && (
-              <p className="mt-2 text-[10px] text-muted">
-                {weather.map((city) => `${city.city}: ${weatherLabel(city.code)}`).join(" · ")}
-              </p>
-            )}
-          </div>
+          <WorldClocks locale={locale} title={dict.calendar.worldClocks} />
+
+          <WeatherPanel initial={weather} locale={locale} labels={dict.weather} />
 
           {user ? (
             <CommunityEventForm
@@ -406,6 +404,16 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
           </div>
         </aside>
       </div>
+
+      <YearGlance
+        year={grid.year}
+        locale={locale}
+        weekStartsOn={weekStartsOn}
+        byDay={yearByDay}
+        selectedMonth={month}
+        region={region}
+        label={dict.calendar.yearView}
+      />
     </div>
   );
 }

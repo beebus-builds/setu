@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireEditor } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { firstError, sourceInputSchema } from "@/lib/validation";
-import { draftArticleFromItem, runWireEngine } from "@/lib/wire";
+import { draftArticleFromItem } from "@/lib/wire";
 
 export type SourceFormState = { error?: string; ok?: boolean } | null;
 
@@ -103,24 +103,9 @@ export async function restoreWireItemAction(formData: FormData) {
   revalidatePath("/[locale]/admin/wire", "page");
 }
 
-/** Manual trigger for the same job a cron would call. */
+/** The wire engine is decommissioned; manual newsroom publishing replaces it. */
 export async function runEngineAction(formData: FormData) {
   await requireEditor();
   const locale = String(formData.get("locale") ?? "en");
-  const result = await runWireEngine({ draft: true, digest: true });
-
-  revalidatePath("/[locale]/admin/wire", "page");
-  revalidatePath("/[locale]/admin/articles", "page");
-  revalidatePath("/[locale]", "page");
-  revalidatePath("/sitemap.xml");
-
-  const params = new URLSearchParams({
-    ran: "1",
-    new: String(result.newItems),
-    drafted: String(result.drafted),
-    failed: String(result.failed),
-    pruned: String(result.pruned),
-    digest: result.digest ? "1" : "0",
-  });
-  redirect(`/${locale}/admin/wire?${params.toString()}`);
+  redirect(`/${locale}/admin/wire?retired=1`);
 }

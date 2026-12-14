@@ -1,12 +1,11 @@
 /**
  * Calendar data.
  *
- * - German nationwide public holidays are computed (Easter depends on the moon).
- * - International observances are fixed dates.
- * - Nepali dates follow the published 2027 national list (Office Holidays,
- *   retrieved 2026-12-14) and the remaining 2026 dates. Lunar festival dates are
- *   confirmed by the newsroom against the Nepal Panchang each year; the desk can
- *   add or correct events in the newsroom calendar.
+ * - German nationwide public holidays are computed for any year.
+ * - International observances and Nepal's fixed national days are generated for
+ *   any year, so the calendar never runs out.
+ * - Nepali lunar festivals follow the published 2026–2027 national list; the desk
+ *   confirms later years against the Panchang and can add them in the newsroom.
  */
 import type { Locale } from "@/lib/i18n";
 
@@ -107,22 +106,40 @@ const nepalRows: Row[] = [
   ["2027-12-30", "FESTIVAL", "Tamu Lhosar", "तमु ल्होसार", "Tamu Lhosar", "Gurung New Year"],
 ];
 
-const internationalRows: Row[] = [
-  ["2026-12-18", "OBSERVANCE", "International Migrants Day", "अन्तर्राष्ट्रिय आप्रवासी दिवस", "Internationaler Tag der Migranten"],
-  ["2026-12-25", "OBSERVANCE", "Christmas Day", "क्रिसमस", "Weihnachten"],
-  ["2027-01-01", "OBSERVANCE", "New Year’s Day", "नयाँ वर्ष", "Neujahr"],
-  ["2027-03-08", "OBSERVANCE", "International Women’s Day", "अन्तर्राष्ट्रिय नारी दिवस", "Internationaler Frauentag"],
-  ["2027-03-22", "OBSERVANCE", "World Water Day", "विश्व जल दिवस", "Weltwassertag"],
-  ["2027-04-22", "OBSERVANCE", "Earth Day", "पृथ्वी दिवस", "Tag der Erde"],
-  ["2027-05-03", "OBSERVANCE", "World Press Freedom Day", "विश्व प्रेस स्वतन्त्रता दिवस", "Tag der Pressefreiheit"],
-  ["2027-06-05", "OBSERVANCE", "World Environment Day", "विश्व वातावरण दिवस", "Weltumwelttag"],
-  ["2027-06-20", "OBSERVANCE", "World Refugee Day", "विश्व शरणार्थी दिवस", "Weltflüchtlingstag"],
-  ["2027-09-08", "OBSERVANCE", "International Literacy Day", "अन्तर्राष्ट्रिय साक्षरता दिवस", "Weltalphabetisierungstag"],
-  ["2027-09-21", "OBSERVANCE", "International Day of Peace", "अन्तर्राष्ट्रिय शान्ति दिवस", "Weltfriedenstag"],
-  ["2027-10-10", "OBSERVANCE", "World Mental Health Day", "विश्व मानसिक स्वास्थ्य दिवस", "Welttag der seelischen Gesundheit"],
-  ["2027-10-24", "OBSERVANCE", "United Nations Day", "संयुक्त राष्ट्र दिवस", "Tag der Vereinten Nationen"],
-  ["2027-12-10", "OBSERVANCE", "Human Rights Day", "मानव अधिकार दिवस", "Tag der Menschenrechte"],
-  ["2027-12-18", "OBSERVANCE", "International Migrants Day", "अन्तर्राष्ट्रिय आप्रवासी दिवस", "Internationaler Tag der Migranten"],
+/** Fixed international observances that recur every year. */
+const internationalFixed: Array<[month: number, day: number, titleEn: string, titleNe: string, titleDe: string]> = [
+  [1, 1, "New Year’s Day", "नयाँ वर्ष", "Neujahr"],
+  [3, 8, "International Women’s Day", "अन्तर्राष्ट्रिय नारी दिवस", "Internationaler Frauentag"],
+  [3, 21, "World Poetry Day", "विश्व कविता दिवस", "Welttag der Poesie"],
+  [3, 22, "World Water Day", "विश्व जल दिवस", "Weltwassertag"],
+  [4, 7, "World Health Day", "विश्व स्वास्थ्य दिवस", "Weltgesundheitstag"],
+  [4, 22, "Earth Day", "पृथ्वी दिवस", "Tag der Erde"],
+  [5, 1, "International Labour Day", "अन्तर्राष्ट्रिय मजदुर दिवस", "Tag der Arbeit"],
+  [5, 3, "World Press Freedom Day", "विश्व प्रेस स्वतन्त्रता दिवस", "Tag der Pressefreiheit"],
+  [6, 5, "World Environment Day", "विश्व वातावरण दिवस", "Weltumwelttag"],
+  [6, 20, "World Refugee Day", "विश्व शरणार्थी दिवस", "Weltflüchtlingstag"],
+  [6, 21, "International Yoga Day", "अन्तर्राष्ट्रिय योग दिवस", "Internationaler Tag des Yoga"],
+  [9, 8, "International Literacy Day", "अन्तर्राष्ट्रिय साक्षरता दिवस", "Weltalphabetisierungstag"],
+  [9, 21, "International Day of Peace", "अन्तर्राष्ट्रिय शान्ति दिवस", "Weltfriedenstag"],
+  [10, 10, "World Mental Health Day", "विश्व मानसिक स्वास्थ्य दिवस", "Welttag der seelischen Gesundheit"],
+  [10, 24, "United Nations Day", "संयुक्त राष्ट्र दिवस", "Tag der Vereinten Nationen"],
+  [11, 14, "World Diabetes Day", "विश्व मधुमेह दिवस", "Weltdiabetestag"],
+  [12, 10, "Human Rights Day", "मानव अधिकार दिवस", "Tag der Menschenrechte"],
+  [12, 18, "International Migrants Day", "अन्तर्राष्ट्रिय आप्रवासी दिवस", "Internationaler Tag der Migranten"],
+  [12, 25, "Christmas Day", "क्रिसमस", "Weihnachten"],
+];
+
+/** Nepal's fixed national days (Gregorian approximation; lunar dates are desk-confirmed). */
+const nepalFixed: Array<[month: number, day: number, kind: EventKind, titleEn: string, titleNe: string, titleDe: string, noteEn?: string]> = [
+  [1, 11, "OBSERVANCE", "Prithvi Jayanti", "पृथ्वी जयन्ती", "Prithvi Jayanti"],
+  [1, 30, "HOLIDAY", "Martyrs’ Day", "सहिद दिवस", "Märtyrertag"],
+  [2, 19, "HOLIDAY", "Democracy Day", "प्रजातन्त्र दिवस", "Tag der Demokratie"],
+  [3, 8, "HOLIDAY", "International Women’s Day", "नारी दिवस", "Internationaler Frauentag"],
+  [4, 14, "HOLIDAY", "Nepali New Year", "नयाँ वर्ष", "Nepalesisches Neujahr", "Baisakh 1 in the Bikram Sambat calendar"],
+  [5, 1, "HOLIDAY", "Labour Day", "मजदुर दिवस", "Tag der Arbeit"],
+  [5, 29, "HOLIDAY", "Republic Day", "गणतन्त्र दिवस", "Tag der Republik", "Jestha 15 in the Bikram Sambat calendar"],
+  [9, 20, "HOLIDAY", "Constitution Day", "संविधान दिवस", "Tag der Verfassung", "Asoj 3 in the Bikram Sambat calendar"],
+  [12, 25, "HOLIDAY", "Christmas Day", "क्रिसमस", "Weihnachten"],
 ];
 
 function slug(value: string) {
@@ -227,14 +244,68 @@ function germanEventsForYear(year: number): SeedEvent[] {
   }));
 }
 
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+function internationalEventsForYear(year: number): SeedEvent[] {
+  return internationalFixed.map(([month, day, titleEn, titleNe, titleDe]) => {
+    const date = `${year}-${pad(month)}-${pad(day)}`;
+    return {
+      id: `INTL-${date}-${slug(titleEn)}`,
+      date,
+      region: "INTL",
+      kind: "OBSERVANCE",
+      titleEn,
+      titleNe,
+      titleDe,
+      source: "United Nations and international observances",
+    };
+  });
+}
+
+function nepalFixedEventsForYear(year: number): SeedEvent[] {
+  return nepalFixed.map(([month, day, kind, titleEn, titleNe, titleDe, noteEn]) => {
+    const date = `${year}-${pad(month)}-${pad(day)}`;
+    return {
+      id: `NP-${date}-${slug(titleEn)}`,
+      date,
+      region: "NP",
+      kind,
+      titleEn,
+      titleNe,
+      titleDe,
+      noteEn,
+      source: "Nepal national calendar; lunar dates are confirmed against the Panchang",
+    };
+  });
+}
+
+/**
+ * Events for a date range. German and international dates are generated for any
+ * year, so the calendar keeps working indefinitely; Nepal's published lunar list
+ * covers 2026–2027 and the desk extends it in the newsroom.
+ */
 export function seedEvents(start: Date, end: Date): SeedEvent[] {
-  const events = [...fromRows("NP", nepalRows), ...fromRows("INTL", internationalRows)];
+  const byId = new Map<string, SeedEvent>();
+  const add = (events: SeedEvent[]) => {
+    const from = iso(start);
+    const to = iso(end);
+    for (const event of events) {
+      if (event.date < from || event.date > to) continue;
+      if (!byId.has(event.id)) byId.set(event.id, event);
+    }
+  };
+
+  add(fromRows("NP", nepalRows));
 
   for (let year = start.getUTCFullYear(); year <= end.getUTCFullYear(); year += 1) {
-    events.push(...germanEventsForYear(year));
+    add(germanEventsForYear(year));
+    add(nepalFixedEventsForYear(year));
+    add(internationalEventsForYear(year));
   }
 
-  return events;
+  return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 const monthNames: Record<Locale, string[]> = {

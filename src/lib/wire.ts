@@ -48,6 +48,8 @@ export type EngineResult = {
   newItems: number;
   drafted: number;
   published: number;
+  draftedToday: number;
+  dailyCap: number;
   pruned: number;
   digest: string | null;
   errors: string[];
@@ -580,9 +582,15 @@ export function pickDiverseCandidates<T extends { category: string }>(
 }
 
 export async function runWireEngine(
-  options: { draft?: boolean; digest?: boolean; maxDrafts?: number; now?: Date } = {},
+  options: {
+    draft?: boolean;
+    digest?: boolean;
+    maxDrafts?: number;
+    dailyCap?: number;
+    now?: Date;
+  } = {},
 ): Promise<EngineResult> {
-  const { draft = true, digest = true, maxDrafts = 6, now = new Date() } = options;
+  const { draft = true, digest = true, maxDrafts = 6, dailyCap = 12, now = new Date() } = options;
   const result: EngineResult = {
     startedAt: now.toISOString(),
     sources: 0,
@@ -590,6 +598,8 @@ export async function runWireEngine(
     newItems: 0,
     drafted: 0,
     published: 0,
+    draftedToday: 0,
+    dailyCap,
     pruned: 0,
     digest: null,
     errors: [],
@@ -625,27 +635,46 @@ export async function runWireEngine(
   }
 
   if (draft) {
-    const pool = await db.wireItem.findMany({
+    const startOfDay = new Date(now);
+    startOfDay.setUTCHours(0, 0, 0, 0);
+    const draftedToday = await db.article.count({
       where: {
-        status: "NEW",
-        score: { gte: 45 },
-        publishedAt: { gte: new Date(now.getTime() - 72 * 3_600_000) },
-        source: { enabled: true, autoDraft: true },
+        origin: "WIRE",
+        createdAt: { gte: startOfDay },
+        NOT: { slug: { startsWith: "daily-brief-" } },
       },
-      orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
-      take: Math.max(maxDrafts * 10, 40),
-      select: { id: true, sourceId: true, category: true },
     });
+    result.draftedToday = draftedToday;
 
-    for (const candidate of pickDiverseCandidates(pool, maxDrafts)) {
-      const created = await draftArticleFromItem(candidate.id, {
-        autoPublish: autoPublishSources.has(candidate.sourceId),
-      }).catch(() => null);
-      if (created) {
-        result.drafted += 1;
-        if (created.published) result.published += 1;
+    // The engine runs hourly; a per-run budget plus a daily cap keeps the desk
+    // queue readable (and leaves room for breaking news later in the day).
+    const budget = Math.max(0, Math.min(maxDrafts, dailyCap - draftedToday));
+
+    if (budget > 0) {
+      const pool = await db.wireItem.findMany({
+        where: {
+          status: "NEW",
+          score: { gte: 45 },
+          publishedAt: { gte: new Date(now.getTime() - 72 * 3_600_000) },
+          source: { enabled: true, autoDraft: true },
+        },
+        orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
+        take: Math.max(budget * 10, 40),
+        select: { id: true, sourceId: true, category: true },
+      });
+
+      for (const candidate of pickDiverseCandidates(pool, budget)) {
+        const created = await draftArticleFromItem(candidate.id, {
+          autoPublish: autoPublishSources.has(candidate.sourceId),
+        }).catch(() => null);
+        if (created) {
+          result.drafted += 1;
+          if (created.published) result.published += 1;
+        }
       }
     }
+
+    result.draftedToday = draftedToday + result.drafted;
   }
 
   // Excerpts are cheap but unbounded; expired NEW rows can never be drafted

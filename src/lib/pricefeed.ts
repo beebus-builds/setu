@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 
 /**
@@ -194,12 +195,14 @@ export async function syncGlobalPrices({ historyDays = 7 }: { historyDays?: numb
   ]);
 
   const all = [...fx, ...markets];
+  let inserted = 0;
   for (let i = 0; i < all.length; i += 500) {
-    await db.pricePoint.createMany({ data: all.slice(i, i + 500), skipDuplicates: true });
+    const batch = await db.pricePoint.createMany({
+      data: all.slice(i, i + 500),
+      skipDuplicates: true,
+    });
+    inserted += batch.count;
   }
-  const inserted = await db.pricePoint.count({
-    where: { metric: { in: [...AUTO_METRICS] }, recordedAt: { gte: new Date(Date.now() - historyDays * 86400000) } },
-  });
 
   return {
     inserted,
@@ -208,4 +211,29 @@ export async function syncGlobalPrices({ historyDays = 7 }: { historyDays?: numb
     durationMs: Date.now() - started,
     errors,
   };
+}
+
+/**
+ * Called by the public prices page and the JSON ticker. Cached for five minutes
+ * so visitors see fresh ECB/Yahoo figures without paying upstream latency on
+ * every request — no paid cron plan is required for the page to stay live.
+ */
+const cachedSync = unstable_cache(
+  async () => {
+    const result = await syncGlobalPrices({ historyDays: 30 });
+    if (result.errors.length > 0 && result.fxPoints === 0 && result.marketPoints === 0) {
+      throw new Error(result.errors.join("; "));
+    }
+    return result;
+  },
+  ["setu-live-prices-v1"],
+  { revalidate: 300, tags: ["setu-prices"] },
+);
+
+export async function ensureLivePrices(): Promise<SyncResult | null> {
+  try {
+    return await cachedSync();
+  } catch {
+    return null;
+  }
 }

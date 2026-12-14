@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/lib/i18n";
 import { db } from "@/lib/db";
-import { deletePricePointAction } from "@/actions/prices";
+import { deletePricePointAction, syncPricesAction } from "@/actions/prices";
 import { formatPriceValue } from "@/lib/prices";
 import PricePointForm from "@/components/admin/PricePointForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
@@ -14,24 +14,10 @@ export default async function AdminPricesPage({ params }: PageProps) {
   if (!isLocale(raw)) notFound();
   const locale = raw;
 
-  const [points, drafts] = await Promise.all([
-    db.pricePoint.findMany({
-      orderBy: [{ metric: "asc" }, { recordedAt: "desc" }],
-      take: 120,
-    }),
-    db.article.findMany({
-      where: { origin: "AI", slug: { startsWith: "price-watch-" } },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        slug: true,
-        status: true,
-        createdAt: true,
-        translations: { where: { locale: "en" }, select: { title: true } },
-      },
-    }),
-  ]);
+  const points = await db.pricePoint.findMany({
+    orderBy: [{ metric: "asc" }, { recordedAt: "desc" }],
+    take: 160,
+  });
 
   return (
     <div className="space-y-8">
@@ -39,8 +25,8 @@ export default async function AdminPricesPage({ params }: PageProps) {
         <div>
           <h2 className="font-serif text-2xl font-semibold text-ink">Price Watch</h2>
           <p className="mt-0.5 text-[12px] text-muted">
-            Every reading is public. A move of 3% or more since the previous reading also creates an
-            English draft story.
+            Every reading is public. Global FX, commodities, crypto and indices sync automatically
+            from public feeds; add Nepal or Germany pump readings here.
           </p>
         </div>
         <Link href={`/${locale}/prices`} className="text-[11.5px] font-medium text-accent">
@@ -57,28 +43,25 @@ export default async function AdminPricesPage({ params }: PageProps) {
         </div>
       </section>
 
-      {drafts.length > 0 && (
-        <section className="rounded-xl border border-accent/20 bg-accent/5 p-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-            Auto-drafted price stories
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+        <div>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+            Live global feed
           </h3>
-          <ul className="mt-2 divide-y divide-accent/10">
-            {drafts.map((article) => (
-              <li key={article.id} className="flex items-center justify-between gap-3 py-2">
-                <Link
-                  href={`/${locale}/admin/articles/${article.id}`}
-                  className="line-clamp-1 text-[12.5px] font-medium text-ink hover:text-accent"
-                >
-                  {article.translations[0]?.title ?? article.slug}
-                </Link>
-                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-accent">
-                  {article.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+          <p className="mt-1 text-[11.5px] text-muted">
+            ECB/Frankfurter FX and Yahoo Finance markets. The public page also refreshes itself
+            automatically, so this button is only for an immediate manual pull.
+          </p>
+        </div>
+        <form action={syncPricesAction}>
+          <button
+            type="submit"
+            className="rounded-full bg-ink px-4 py-2 text-[11.5px] font-semibold text-paper transition hover:bg-accent"
+          >
+            ↻ Sync live prices
+          </button>
+        </form>
+      </section>
 
       <section className="overflow-x-auto rounded-xl border border-line bg-surface">
         <table className="w-full text-left text-[12px]">

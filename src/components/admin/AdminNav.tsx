@@ -8,7 +8,6 @@ const links = [
   { href: "/admin/articles", label: "Articles" },
   { href: "/admin/comments", label: "Comments" },
   { href: "/admin/topics", label: "Topics" },
-  { href: "/admin/wire", label: "Wire" },
   { href: "/admin/social", label: "Social" },
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/prices", label: "Prices" },

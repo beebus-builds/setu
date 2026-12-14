@@ -58,8 +58,23 @@ export function topicPath(locale: Locale, slug: string) {
   return `/${locale}/topics/${slug}`;
 }
 
+/**
+ * Canonical origin. Explicit env wins; otherwise Vercel's production URL is
+ * used. Production is configured as https://setu-news.vercel.app
+ * (setu.vercel.app itself is owned by another Vercel project).
+ */
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+
+  const vercel =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim();
+  if (vercel) {
+    const host = vercel.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    return `https://${host}`;
+  }
+
+  return "http://localhost:3000";
 }
 
 export function absoluteUrl(path: string) {

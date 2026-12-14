@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/format";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -12,6 +13,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dict = getDictionary(locale);
+  const host = new URL(siteUrl()).host;
 
   return new ImageResponse(
     (
@@ -72,7 +74,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
             color: "#a89a8a",
           }}
         >
-          <span>setu.news</span>
+          <span>{host}</span>
           <span>Independent · Trilingual · Reader-supported</span>
         </div>
       </div>

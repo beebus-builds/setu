@@ -15,8 +15,13 @@ import {
 import { formatDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/format";
 import { breadcrumbGraph, jsonLdString } from "@/lib/seo";
+import { ensureLivePrices } from "@/lib/pricefeed";
+import type { PriceView } from "@/lib/price-view";
+import PriceLiveBoard from "@/components/PriceLiveBoard";
 
 type PageProps = { params: Promise<{ locale: string }> };
+
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -83,7 +88,23 @@ export default async function PricesPage({ params }: PageProps) {
   const locale = raw;
   const dict = getDictionary(locale);
 
+  await ensureLivePrices();
   const [series, fx] = await Promise.all([getPriceSeries(30), getLatestPrice("eur-npr")]);
+
+  const liveSeries: PriceView[] = series.map((item) => ({
+    metric: item.metric,
+    label: priceLabel(item.metric, item.label, locale),
+    unit: item.unit,
+    currency: item.currency,
+    region: item.region,
+    value: item.latest.value,
+    change: item.change,
+    changePercent: item.changePercent,
+    history: item.history.map((reading) => ({
+      value: reading.value,
+      date: reading.recordedAt.toISOString().slice(0, 10),
+    })),
+  }));
 
   const grouped = new Map<string, PriceSeries[]>();
   for (const item of series) {
@@ -150,6 +171,22 @@ export default async function PricesPage({ params }: PageProps) {
           ))}
         </nav>
       )}
+
+      <PriceLiveBoard
+        initial={{ updatedAt: new Date().toISOString(), series: liveSeries }}
+        locale={locale}
+        labels={{
+          live: dict.prices.live,
+          trend: dict.prices.trend,
+          autoUpdate: dict.prices.autoUpdate,
+          converter: dict.prices.converter,
+          amount: dict.prices.amount,
+          swap: dict.prices.swap,
+          conversionNote: dict.prices.conversionNote,
+          fx: dict.prices.fx,
+        }}
+        benchmarks={BENCHMARKS}
+      />
 
       {fx && (
         <section className="mt-6 overflow-hidden rounded-2xl bg-ink p-6 text-paper sm:p-8">

@@ -2,6 +2,16 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
 import { readingMinutes, toPlainText } from "@/lib/markdown";
+import {
+  makeSnippet,
+  matchedTerms,
+  scoreRelated,
+  scoreSearch,
+  suggestTerms,
+  tokenize,
+  type RelatedDoc,
+  type SearchDoc,
+} from "@/lib/discovery";
 
 export type ArticleWithRelations = Prisma.ArticleGetPayload<{
   include: {
@@ -208,50 +218,183 @@ export async function getArticlesByTag(slug: string, locale: Locale, take = 12) 
   return articles.map((article) => toCard(article, locale)).filter(Boolean) as ArticleCardData[];
 }
 
-export async function searchArticles(query: string, locale: Locale, take = 20) {
+export type SearchHit = ArticleCardData & {
+  score: number;
+  snippet: string;
+  matchedTerms: string[];
+};
+
+function toSearchDoc(article: ArticleWithRelations, locale: Locale): { doc: SearchDoc; body: string } | null {
+  const translation = resolveTranslation(article, locale);
+  if (!translation) return null;
+  return {
+    body: translation.body,
+    doc: {
+      title: translation.title,
+      summary: translation.summary,
+      body: translation.body,
+      topicNames: article.topic
+        ? [article.topic.nameEn, article.topic.nameNe, article.topic.nameDe].filter(Boolean)
+        : [],
+      tagNames: article.tags.map((entry) => entry.tag.name),
+      authorName: article.author.name,
+      otherTitles: article.translations
+        .filter((entry) => entry.locale !== translation.locale)
+        .map((entry) => entry.title),
+    },
+  };
+}
+
+/**
+ * Ranked search: every query token must match (exact, prefix, or fuzzy with
+ * edit-distance tolerance) in the title, summary, body, tags, topic or author.
+ * Title/tag matches weigh most; results sort by score, then recency.
+ */
+export async function searchArticles(query: string, locale: Locale, take = 20): Promise<SearchHit[]> {
   const q = query.trim();
   if (!q) return [];
 
-  const articles = await db.article.findMany({
-    where: publishedWhere(locale, {
-      OR: [
-        { translations: { some: { title: { contains: q } } } },
-        { translations: { some: { summary: { contains: q } } } },
-        { translations: { some: { body: { contains: q } } } },
-      ],
-    }),
-    include: articleInclude,
-    orderBy: { publishedAt: "desc" },
-    take,
-  });
-
-  // SQLite `contains` is case-sensitive for non-ASCII; broaden with an
-  // in-memory filter so "nepal" finds "Nepal" reliably.
-  const lowered = q.toLocaleLowerCase();
-  const broadened = await db.article.findMany({
+  const pool = await db.article.findMany({
     where: publishedWhere(locale),
     include: articleInclude,
     orderBy: { publishedAt: "desc" },
-    take: 100,
+    take: 500,
   });
 
-  const matched = new Map<string, ArticleWithRelations>();
-  for (const article of [...articles, ...broadened]) {
-    const translation = resolveTranslation(article, locale);
-    const haystack = [
-      ...article.translations.flatMap((t) => [t.title, t.summary, t.body]),
-      article.topic?.nameEn ?? "",
-      article.author.name,
-    ]
-      .join(" ")
-      .toLocaleLowerCase();
-    if (translation && haystack.includes(lowered)) matched.set(article.id, article);
+  const hits: SearchHit[] = [];
+  for (const article of pool) {
+    const prepared = toSearchDoc(article, locale);
+    if (!prepared) continue;
+    const score = scoreSearch(prepared.doc, q);
+    if (score <= 0) continue;
+    const card = toCard(article, locale);
+    if (!card) continue;
+    hits.push({
+      ...card,
+      score,
+      snippet: makeSnippet(toPlainText(prepared.body, 4000), q),
+      matchedTerms: matchedTerms(prepared.doc, q),
+    });
   }
 
-  return [...matched.values()]
-    .map((article) => toCard(article, locale))
-    .filter(Boolean)
-    .slice(0, take) as ArticleCardData[];
+  hits.sort((a, b) => b.score - a.score || b.publishedAt.getTime() - a.publishedAt.getTime());
+  return hits.slice(0, take);
+}
+
+/** Most-used tags on published stories — shown as discovery chips. */
+export async function getPopularTags(limit = 8): Promise<string[]> {
+  const rows = await db.articleTag.findMany({
+    where: { article: { status: "PUBLISHED", demo: false, publishedAt: { lte: new Date() } } },
+    include: { tag: true },
+    take: 1000,
+  });
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(row.tag.name, (counts.get(row.tag.name) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([name]) => name);
+}
+
+/** “Did you mean” suggestions from title/tag vocabulary. */
+export async function suggestSearchTerm(query: string, locale: Locale): Promise<string[]> {
+  const pool = await db.article.findMany({
+    where: publishedWhere(locale),
+    select: {
+      translations: { select: { title: true } },
+      tags: { select: { tag: { select: { name: true } } } },
+      topic: { select: { nameEn: true, nameNe: true, nameDe: true } },
+    },
+    orderBy: { publishedAt: "desc" },
+    take: 200,
+  });
+  const vocabulary: string[] = [];
+  for (const article of pool) {
+    for (const translation of article.translations) vocabulary.push(...tokenize(translation.title));
+    for (const entry of article.tags) vocabulary.push(...tokenize(entry.tag.name));
+    if (article.topic) {
+      vocabulary.push(
+        ...tokenize(article.topic.nameEn),
+        ...tokenize(article.topic.nameNe),
+        ...tokenize(article.topic.nameDe),
+      );
+    }
+  }
+  return suggestTerms(query, vocabulary);
+}
+
+/**
+ * Scored recommendations: same topic, shared tags, same author, recency and
+ * popularity. Falls back to most-viewed stories so the rail is never empty
+ * when related candidates are scarce.
+ */
+export async function getRelatedArticles(
+  seed: ArticleWithRelations,
+  locale: Locale,
+  limit = 3,
+): Promise<ArticleCardData[]> {
+  const seedDoc: RelatedDoc = {
+    topicId: seed.topicId,
+    tagIds: seed.tags.map((entry) => entry.tagId),
+    authorId: seed.authorId,
+    publishedAt: seed.publishedAt ?? new Date(),
+    views: seed.views,
+    hasLocale: true,
+  };
+
+  const conditions: Prisma.ArticleWhereInput[] = [{ authorId: seed.authorId }];
+  if (seed.topicId) conditions.push({ topicId: seed.topicId });
+  if (seedDoc.tagIds.length) conditions.push({ tags: { some: { tagId: { in: seedDoc.tagIds } } } });
+
+  const now = new Date();
+  const pool = await db.article.findMany({
+    where: publishedWhere(locale, { id: { not: seed.id }, OR: conditions }),
+    include: articleInclude,
+    orderBy: { publishedAt: "desc" },
+    take: 60,
+  });
+
+  const scored = pool
+    .map((candidate) => ({
+      candidate,
+      score: scoreRelated(
+        seedDoc,
+        {
+          topicId: candidate.topicId,
+          tagIds: candidate.tags.map((entry) => entry.tagId),
+          authorId: candidate.authorId,
+          publishedAt: candidate.publishedAt ?? now,
+          views: candidate.views,
+          hasLocale: candidate.translations.some(
+            (entry) => entry.locale === locale || entry.locale === defaultLocale,
+          ),
+        },
+        now,
+      ),
+    }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        (b.candidate.publishedAt?.getTime() ?? 0) - (a.candidate.publishedAt?.getTime() ?? 0),
+    );
+
+  const related = scored
+    .slice(0, limit)
+    .map((entry) => toCard(entry.candidate, locale))
+    .filter(Boolean) as ArticleCardData[];
+
+  if (related.length < limit) {
+    const excludeIds = [seed.id, ...related.map((card) => card.id)];
+    const trending = await db.article.findMany({
+      where: publishedWhere(locale, { id: { notIn: excludeIds } }),
+      include: articleInclude,
+      orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
+      take: limit - related.length,
+    });
+    related.push(
+      ...(trending.map((item) => toCard(item, locale)).filter(Boolean) as ArticleCardData[]),
+    );
+  }
+
+  return related;
 }
 
 export async function getArticleDetail(slug: string, locale: Locale) {
@@ -271,26 +414,14 @@ export async function getArticleDetail(slug: string, locale: Locale) {
   const translation = resolveTranslation(article, locale);
   if (!translation) return null;
 
-  const [related, availableLocales] = await Promise.all([
-    article.topicId
-      ? db.article.findMany({
-          where: publishedWhere(locale, {
-            topicId: article.topicId,
-            id: { not: article.id },
-          }),
-          include: articleInclude,
-          orderBy: { publishedAt: "desc" },
-          take: 3,
-        })
-      : Promise.resolve([]),
-    Promise.resolve(article.translations.map((t) => t.locale).filter(isLocale)),
-  ]);
+  const availableLocales = article.translations.map((t) => t.locale).filter(isLocale);
+  const related = await getRelatedArticles(article, locale, 3);
 
   return {
     article,
     translation,
     readingMinutes: readingMinutes(translation.body),
-    related: related.map((item) => toCard(item, locale)).filter(Boolean) as ArticleCardData[],
+    related,
     availableLocales,
     comments: article.comments,
   };

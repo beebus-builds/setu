@@ -16,7 +16,7 @@ import { XMLParser } from "fast-xml-parser";
 import type { Source } from "@prisma/client";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/format";
-import { slugify, tagSlug } from "@/lib/validation";
+import { MAX_SLUG_LENGTH, slugify, tagSlug, truncateSlug } from "@/lib/validation";
 import { enqueueSocialPosts } from "@/lib/social";
 
 export const WIRE_CATEGORIES = [
@@ -381,8 +381,13 @@ export async function draftArticleFromItem(
   const haystack = `${item.title} ${item.summary ?? ""}`.toLowerCase();
   const published = Boolean(options.autoPublish) && item.score >= 75;
 
-  const baseSlug = slugify(item.title).replace(/^story-/, "wire-").slice(0, 70);
-  const slug = `${baseSlug || "wire"}-${item.id.slice(-6)}`;
+  // Keep the whole slug (headline + uniqueness suffix) within MAX_SLUG_LENGTH.
+  const suffix = item.id.slice(-6);
+  const baseSlug = truncateSlug(
+    slugify(item.title).replace(/^story-/, "wire-"),
+    MAX_SLUG_LENGTH - suffix.length - 1,
+  );
+  const slug = `${baseSlug || "wire"}-${suffix}`;
 
   const author = await db.user.findFirst({
     where: { role: { in: ["EDITOR", "ADMIN"] } },

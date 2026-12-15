@@ -285,3 +285,28 @@ model NewsCandidate {
   @@index([collectedAt, status])
   @@index([region, status])
 }
+
+// ---------------------------------------------------------------------------
+// Newsroom automation audit log (hourly collector, 21:45 compile, pushes,
+// watchdog). One row per run/send so failures are visible in the database,
+// not only in an agent report. Strings for kind/status, like the rest.
+// ---------------------------------------------------------------------------
+
+model NewsroomRun {
+  id              String   @id @default(cuid())
+  date            String   // YYYY-MM-DD in Asia/Kathmandu
+  kind            String   // COLLECT | COMPILE | PUSH | WATCHDOG | TEST
+  status          String   // OK | FAILED | PARTIAL | SKIPPED
+  draftsCreated   Int?
+  candidatesFound Int?
+  subscriptions   Int?
+  pushSent        Int?
+  pushFailed      Int?
+  pushPruned      Int?
+  pushConfigured  Boolean?
+  detail          String?
+  createdAt       DateTime @default(now())
+
+  @@index([date, kind])
+  @@index([createdAt])
+}

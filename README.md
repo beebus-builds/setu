@@ -188,6 +188,43 @@ the admin desk. To receive it, the admin opens the installed PWA → Admin →
 "Enable notifications on this device". Requires the VAPID env vars below on
 both local and Vercel (generate with `node -e "console.log(require('web-push').generateVAPIDKeys())"`).
 
+**Watchdogs (same OpenCode automations, Asia/Kathmandu).** Web Push delivery
+itself is best-effort (no delivery receipt), so the 21:45 chain has two safety
+nets, both driven by the audit log below. At **22:30** a shell watchdog runs
+`scripts/newsroom-watchdog.ts`: if today's AI drafts exist but no approval push
+has been accepted by a device yet, it resends with the same
+`setu-daily-<date>` tag. At **23:00** an agent watchdog runs
+`scripts/newsroom-status.ts`; if drafts exist but the push failed it re-runs the
+watchdog script, and if the 21:45 compile produced no drafts it runs a deduped
+fallback compile (existing slugs are skipped) and then the watchdog script.
+Every `sendPushToAdmins` call retries transient failures once and records a
+`NewsroomRun` row (kind `PUSH`, sent/failed/pruned/subscriptions), and each
+watchdog run records kind `WATCHDOG` with its verdict — so
+`npx tsx scripts/newsroom-status.ts [--date=YYYY-MM-DD]` shows the whole
+chain's evidence in the database. Neither watchdog can guarantee the phone
+displays the notification (offline phone, Do Not Disturb, revoked permission
+and OS battery rules are outside the server's control); they guarantee the
+failure is visible and retried instead of silent.
+
+**If the configured model disappears.** The agent automations (hourly collect,
+21:45 compile, 23:00 watchdog) are bound to a fresh `general` subagent with
+**no pinned model and no long-lived session**: each run uses whatever model
+OpenCode has as default at that moment. If Muse Ember (or any default model)
+is removed, set any other available chat model as the OpenCode default — the
+automations follow automatically, with no repointing or redeploy (the
+`opencode` provider alone currently lists 11 free models). Meanwhile a
+model-free shell backbone keeps the chain alive with no LLM at all: RSS
+collection at :30 (`scripts/newsroom-collect-rss.ts`, the deterministic wire
+engine over the enabled `Source` feeds — collection only, auto-publish stays
+off), the 22:30 push watchdog (`scripts/newsroom-watchdog.ts`), and the 23:20
+template fallback (`scripts/newsroom-compile-fallback.ts`), which builds
+clearly-marked EN-only template drafts from the top candidates and sends the
+same approval push; the desk then expands and translates them in `/admin`
+(the site's translation fallback shows EN meanwhile). Verify any night with
+`npx tsx scripts/newsroom-status.ts`. Only if OpenCode itself goes away does
+scheduling stop — the site, Neon data, the Vercel prices cron and manual
+publishing are unaffected.
+
 ---
 
 | Command             | Purpose                                        |

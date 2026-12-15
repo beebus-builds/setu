@@ -90,18 +90,40 @@ export function firstError(error: z.ZodError) {
   return issue?.message ?? "Please check the form and try again.";
 }
 
-/** Turn a headline into a URL slug that works for Latin and Devanagari input. */
-export function slugify(value: string) {
+/** Max length for auto-generated news slugs. Deliberately short: keep the
+ *  key words of the headline and drop the rest. Manual slugs in the editor
+ *  can still be longer (slugSchema allows up to 120) so existing posts and
+ *  deliberate choices are never broken by this cap. */
+export const MAX_SLUG_LENGTH = 40;
+
+/**
+ * Shorten a slug to `maxLength` characters, preferring a word boundary so
+ * the result never ends mid-word or with a trailing hyphen. Falls back to a
+ * hard cut only when a single long word would otherwise leave the slug
+ * nearly empty.
+ */
+export function truncateSlug(slug: string, maxLength: number = MAX_SLUG_LENGTH) {
+  const clean = slug.replace(/^-+|-+$/g, "");
+  if (clean.length <= maxLength) return clean;
+  const cut = clean.slice(0, maxLength);
+  // Word ends exactly at the limit (next char is the separator): keep it all.
+  if (clean[maxLength] === "-") return cut.replace(/-+$/g, "");
+  const lastHyphen = cut.lastIndexOf("-");
+  const truncated = lastHyphen >= Math.floor(maxLength / 2) ? cut.slice(0, lastHyphen) : cut;
+  return truncated.replace(/-+$/g, "");
+}
+
+/** Turn a headline into a short URL slug that works for Latin and Devanagari input. */
+export function slugify(value: string, maxLength: number = MAX_SLUG_LENGTH) {
   const ascii = value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9\u0900-\u097F]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 90);
+    .replace(/^-+|-+$/g, "");
 
-  if (ascii && /^[a-z0-9-]+$/.test(ascii)) return ascii;
+  if (ascii && /^[a-z0-9-]+$/.test(ascii)) return truncateSlug(ascii, maxLength);
   // Fall back to a stable, readable prefix for non-Latin-only titles.
   return `story-${Date.now().toString(36)}`;
 }

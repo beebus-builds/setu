@@ -25,15 +25,29 @@ export type ArticleFormInitial = {
 
 const emptyTranslation = { title: "", summary: "", body: "", seoTitle: "", seoDescription: "" };
 
+// Keep in sync with MAX_SLUG_LENGTH in src/lib/validation.ts. Duplicated
+// here so the client bundle doesn't pull in the server validation module.
+const SLUG_MAX_LENGTH = 40;
+
+function truncateSlug(slug: string, maxLength: number = SLUG_MAX_LENGTH) {
+  const clean = slug.replace(/^-+|-+$/g, "");
+  if (clean.length <= maxLength) return clean;
+  const cut = clean.slice(0, maxLength);
+  // Word ends exactly at the limit (next char is the separator): keep it all.
+  if (clean[maxLength] === "-") return cut.replace(/-+$/g, "");
+  const lastHyphen = cut.lastIndexOf("-");
+  const truncated = lastHyphen >= Math.floor(maxLength / 2) ? cut.slice(0, lastHyphen) : cut;
+  return truncated.replace(/-+$/g, "");
+}
+
 function localSlug(value: string) {
   const slug = value
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-  return slug;
+    .replace(/^-+|-+$/g, "");
+  return truncateSlug(slug);
 }
 
 const inputClass =

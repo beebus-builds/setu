@@ -149,7 +149,7 @@ export default async function Header({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </details>
-            <Link href={`/${locale}`} className="hidden truncate xl:block" aria-label={dict.brand}>
+            <Link href={`/${locale}`} className="hidden truncate lg:block xl:block" aria-label={dict.brand}>
               <span className="kicker text-muted">{dict.tagline}</span>
             </Link>
           </div>

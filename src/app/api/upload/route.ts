@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { put } from "@vercel/blob";
 import { getCurrentUser, roleRank } from "@/lib/auth";
 
+// @ts-ignore - @vercel/blob types
 export const runtime = "nodejs";
 
 const MAX_BYTES = 6 * 1024 * 1024; // 6 MB
@@ -35,6 +37,10 @@ const signatures: Signature[] = [
   },
 ];
 
+/**
+ * Upload an image file. Tries Vercel Blob first (preferred for serverless),
+ * falls back to local filesystem (for Docker/self-hosted), then to data URI.
+ */
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
@@ -65,18 +71,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "UNSUPPORTED_TYPE" }, { status: 415 });
   }
 
-  const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${signature.ext}`;
+  const filename = `images/${Date.now()}-${randomUUID().slice(0, 8)}.${signature.ext}`;
 
-  // Self-hosted/Docker: persist under public/uploads and serve as a file.
+  // 1. Try Vercel Blob first (preferred for serverless hosts)
+  try {
+    const blob = await put(filename, buffer, {
+      access: "public",
+      contentType: signature.mime,
+    });
+    return NextResponse.json({ url: blob.url, bytes: buffer.length });
+  } catch (error) {
+    console.error("Blob upload failed:", error);
+  }
+
+  // 2. Self-hosted/Docker: persist under public/uploads and serve as a file.
   try {
     const directory = path.resolve(process.env.UPLOAD_DIR || "./public/uploads");
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), buffer);
-    return NextResponse.json({ url: `/uploads/${filename}`, bytes: buffer.length });
+    // Return relative URL for local filesystem
+    return NextResponse.json({ url: `/uploads/${path.basename(filename)}`, bytes: buffer.length });
   } catch (error) {
-    // Serverless hosts (e.g. Vercel) have a read-only/ephemeral filesystem.
-    // Fall back to an inline data URI stored on the article itself so cover
-    // upload works there too without external storage credentials.
+    // 3. Fallback to an inline data URI as last resort
     console.error("Upload disk write failed, using data URI fallback:", error);
     return NextResponse.json({
       url: `data:${signature.mime};base64,${buffer.toString("base64")}`,

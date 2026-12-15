@@ -179,10 +179,10 @@ export default function PriceLiveBoard({
 
   return (
     <div className="mt-6 space-y-3">
-      <section className="overflow-hidden rounded-2xl bg-ink text-paper" aria-label={labels.live}>
+      <section className="overflow-hidden border border-ink bg-ink text-paper" aria-label={labels.live}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2.5 text-[9.5px] uppercase tracking-[0.16em] text-paper/50">
           <span className="flex items-center gap-1.5 font-semibold text-paper/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#9adbcf] motion-safe:animate-pulse" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 bg-[#9adbcf] motion-safe:animate-pulse" aria-hidden="true" />
             {labels.live}
           </span>
           <span>
@@ -210,7 +210,7 @@ export default function PriceLiveBoard({
       </section>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_19rem]">
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className="border border-line bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               {labels.trend}
@@ -221,10 +221,10 @@ export default function PriceLiveBoard({
                   key={item.metric}
                   type="button"
                   onClick={() => setSelected(item.metric)}
-                  className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-[10.5px] font-medium transition active:scale-[.97] ${
+                  className={`inline-flex min-h-8 items-center border px-2.5 py-1 text-[10.5px] transition ${
                     active?.metric === item.metric
                       ? "border-ink bg-ink text-paper"
-                      : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+                      : "border-line bg-surface text-ink-soft hover:border-ink hover:text-accent"
                   }`}
                 >
                   {item.label}
@@ -260,7 +260,7 @@ export default function PriceLiveBoard({
           )}
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className="border border-line bg-surface p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
             {labels.converter}
           </p>
@@ -271,15 +271,15 @@ export default function PriceLiveBoard({
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               inputMode="decimal"
-              className="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 text-[15px] font-medium tabular-nums text-ink outline-none focus:border-accent"
+              className="mt-1 w-full border border-line bg-paper px-3 py-2 text-[15px] font-medium tabular-nums text-ink outline-none focus:border-accent"
             />
           </label>
-          <div className="mt-2 flex items-center justify-between rounded-lg bg-paper-deep/50 px-3 py-2 text-[11px] text-ink-soft">
+          <div className="mt-2 flex items-center justify-between bg-paper-deep/50 px-3 py-2 text-[11px] text-ink-soft">
             <span>{direction === "eur-npr" ? "EUR → NPR" : "NPR → EUR"}</span>
             <button
               type="button"
               onClick={() => setDirection((value) => (value === "eur-npr" ? "npr-eur" : "eur-npr"))}
-              className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3 py-1 text-[10px] font-medium text-accent transition hover:border-accent active:scale-[.97]"
+              className="inline-flex min-h-9 items-center border border-line bg-surface px-3 py-1 text-[10px] font-medium text-accent transition hover:border-accent active:scale-[.97]"
             >
               ⇄ {labels.swap}
             </button>

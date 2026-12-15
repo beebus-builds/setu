@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 
-/** Desktop primary nav with a persistent “you are here” underline. */
+/**
+ * The section bar: one line of desks across the top of the paper, with a
+ * persistent burgundy rule under the section you are reading.
+ */
 export default function NavLinks({
   locale,
   items,
@@ -13,22 +16,23 @@ export default function NavLinks({
   items: { href: string; label: string }[];
 }) {
   const pathname = usePathname() ?? `/${locale}`;
-  const home = `/${locale}`;
 
   return (
-    <nav className="mx-auto hidden items-center gap-7 lg:flex" aria-label="Main">
+    <nav
+      aria-label="Sections"
+      className="no-scrollbar flex items-center gap-5 overflow-x-auto md:gap-7"
+    >
       {items.map((item) => {
         const active =
-          item.href === home
-            ? pathname === home
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          pathname === item.href ||
+          (item.href !== `/${locale}` && pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`nav-link font-sans text-[12px] font-extrabold uppercase tracking-[0.16em] transition hover:text-accent ${
-              active ? "text-ink" : "text-ink-soft"
+            className={`nav-link shrink-0 whitespace-nowrap py-3 font-sans text-[11.5px] font-semibold uppercase tracking-[0.13em] transition-colors ${
+              active ? "text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >
             {item.label}

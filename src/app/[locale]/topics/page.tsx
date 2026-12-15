@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, localeNames, locales } from "@/lib/i18n";
 import { getTopics } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
+import { sections, sectionPath } from "@/lib/sections";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -15,18 +16,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: dict.topics.title,
     description: dict.topics.subtitle,
-    alternates: { canonical: `/${raw}/topics` },
+    alternates: {
+      canonical: `/${raw}/topics`,
+      languages: Object.fromEntries(locales.map((option) => [option, `/${option}/topics`])),
+    },
   };
 }
-
-const accents: Record<string, string> = {
-  nepal: "from-[#7c1d24] to-[#c2563f]",
-  germany: "from-[#1d2a4a] to-[#4d6a9c]",
-  diaspora: "from-[#14453b] to-[#4b8b74]",
-  business: "from-[#4a3a12] to-[#a08442]",
-  culture: "from-[#3b2340] to-[#8a5a86]",
-  sport: "from-[#123a4a] to-[#3f8ba3]",
-};
 
 export default async function TopicsPage({ params }: PageProps) {
   const { locale: raw } = await params;
@@ -35,47 +30,86 @@ export default async function TopicsPage({ params }: PageProps) {
   const dict = getDictionary(locale);
   const topics = await getTopics(locale);
 
+  const byCount = [...topics].sort((a, b) => b.articleCount - a.articleCount);
+  const known = new Set(sections.map((section) => section.topic));
+
   return (
-    <div className="wrap py-10 lg:py-14">
-      <header className="max-w-2xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
-          {dict.nav.news}
+    <div className="wrap py-8 lg:py-10">
+      <header className="max-w-[60ch] border-b border-ink pb-5">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
+          {dict.nav.topics}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink sm:text-5xl">
+        <h1 className="mt-2 font-serif text-[2.5rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3rem]">
           {dict.topics.title}
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted">{dict.topics.subtitle}</p>
+        <p className="mt-3 font-serif text-[1.05rem] leading-[1.5] text-ink-soft">{dict.topics.subtitle}</p>
       </header>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {topics.map((topic) => (
-          <Link
-            key={topic.slug}
-            href={`/${locale}/topics/${topic.slug}`}
-            className="group relative flex min-h-[9.5rem] flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br p-5 text-white shadow-sm transition hover:shadow-md"
-          >
-            <span
-              className={`absolute inset-0 bg-gradient-to-br ${
-                accents[topic.slug] ?? "from-[#2c2a28] to-[#6b625a]"
-              } transition duration-500 group-hover:scale-105`}
-              aria-hidden="true"
-            />
-            <span className="relative text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
-              {topic.articleCount} {locale === "de" ? "Beiträge" : locale === "ne" ? "समाचार" : "stories"}
-            </span>
-            <span className="relative mt-8">
-              <span className="block font-serif text-2xl font-semibold leading-tight">{topic.name}</span>
-              {topic.blurb && (
-                <span className="mt-1 line-clamp-2 block text-[12px] leading-relaxed text-white/75">
-                  {topic.blurb}
+      {/* The desks — the way the paper itself is organised. */}
+      <section className="mt-8" aria-label={dict.nav.topics}>
+        <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+          {locale === "ne" ? "डेस्क" : locale === "de" ? "Ressorts" : "Desks"}
+        </h2>
+        <div className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => {
+            const topic = topics.find((entry) => entry.slug === section.topic);
+            return (
+              <Link
+                key={section.slug}
+                href={sectionPath(locale, section.slug)}
+                className="group flex items-baseline justify-between gap-4 border-b border-line py-2.5 transition-colors hover:border-ink"
+              >
+                <span className="font-serif text-[1.15rem] text-ink transition-colors group-hover:text-accent">
+                  {section.name[locale]}
                 </span>
-              )}
-            </span>
-          </Link>
-        ))}
-      </div>
+                <span className="font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
+                  {topic?.articleCount ?? 0}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-      <p className="mt-10 text-xs text-muted">
+      {/* Every topic in the database, including the ones filed by hand. */}
+      {byCount.length > 0 && (
+        <section className="mt-10" aria-label={dict.topics.title}>
+          <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+            {locale === "ne" ? "सबै विषय" : locale === "de" ? "Alle Themen" : "All topics"}
+          </h2>
+          <ul className="mt-3 max-w-3xl">
+            {byCount.map((topic) => (
+              <li key={topic.slug} className="border-b border-line">
+                <Link
+                  href={`/${locale}/topics/${topic.slug}`}
+                  className="group flex items-baseline justify-between gap-4 py-2.5"
+                >
+                  <span className="min-w-0">
+                    <span className="font-serif text-[1.08rem] text-ink transition-colors group-hover:text-accent">
+                      {topic.name}
+                    </span>
+                    {!known.has(topic.slug) && (
+                      <span className="ml-2 font-sans text-[9.5px] uppercase tracking-[0.1em] text-muted">
+                        {locale === "ne" ? "विषय" : locale === "de" ? "Thema" : "topic"}
+                      </span>
+                    )}
+                    {topic.blurb && (
+                      <span className="mt-0.5 block max-w-[70ch] truncate text-[12px] text-muted">
+                        {topic.blurb}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 font-sans text-[10.5px] tabular-nums text-muted">
+                    {topic.articleCount}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className="mt-8 font-sans text-[11px] uppercase tracking-[0.1em] text-muted">
         {localeNames[locale]} ·{" "}
         {locales
           .filter((option) => option !== locale)

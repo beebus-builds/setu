@@ -13,8 +13,9 @@ import {
 } from "@/lib/articles";
 import { absolutize, breadcrumbGraph, jsonLdString, organizationId } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/auth";
-import { absoluteUrl, formatDate, formatNumber, initials } from "@/lib/format";
-import { renderMarkdown, toPlainText } from "@/lib/markdown";
+import { absoluteUrl, formatDate, formatNumber } from "@/lib/format";
+import { renderMarkdown, splitSources, toPlainText } from "@/lib/markdown";
+import { sections, sectionPath } from "@/lib/sections";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleTools from "@/components/ArticleTools";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -98,7 +99,17 @@ export default async function ArticlePage({ params }: PageProps) {
   const tags = await getTagSlugsForArticle(article.id);
   const path = `/${locale}/news/${article.slug}`;
   const shareUrl = absoluteUrl(path);
-  const bodyHtml = renderMarkdown(translation.body);
+  const { body: bodyMarkdown, sources } = splitSources(translation.body);
+  const bodyHtml = renderMarkdown(bodyMarkdown);
+
+  const topicSection = article.topic
+    ? sections.find((entry) => entry.topic === article.topic?.slug)
+    : undefined;
+  const topicHref = article.topic
+    ? topicSection
+      ? sectionPath(locale, topicSection.slug)
+      : `/${locale}/topics/${article.topic.slug}`
+    : `/${locale}/news`;
 
   const otherTranslation =
     locale === "en"
@@ -156,7 +167,7 @@ export default async function ArticlePage({ params }: PageProps) {
     { name: dict.brand, path: `/${locale}` },
     { name: dict.nav.news, path: `/${locale}/news` },
     ...(article.topic
-      ? [{ name: section ?? article.topic.slug, path: `/${locale}/topics/${article.topic.slug}` }]
+      ? [{ name: section ?? article.topic.slug, path: topicHref }]
       : []),
     { name: translation.title, path: `/${locale}/news/${article.slug}` },
   ]);
@@ -175,15 +186,15 @@ export default async function ArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
       />
 
-      <article className="wrap max-w-3xl pt-8 lg:pt-10">
-        <nav className="text-[11px] text-muted">
+      <article className="wrap max-w-3xl pt-6 lg:pt-8">
+        <nav className="font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
           <Link href={`/${locale}/news`} className="hover:text-accent">
             {dict.nav.news}
           </Link>
           {article.topic && (
             <>
               {" / "}
-              <Link href={`/${locale}/topics/${article.topic.slug}`} className="hover:text-accent">
+              <Link href={topicHref} className="hover:text-accent">
                 {locale === "ne"
                   ? article.topic.nameNe
                   : locale === "de"
@@ -197,30 +208,30 @@ export default async function ArticlePage({ params }: PageProps) {
         <header className="mt-4">
           <div className="flex flex-wrap items-center gap-2">
             {article.demo && (
-              <span className="rounded-sm border border-line px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+              <span className="border border-line px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
                 {dict.article.demo}
               </span>
             )}
             {article.topic && (
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <Link
+                href={topicHref}
+                className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent hover:text-accent-dark"
+              >
                 {locale === "ne"
                   ? article.topic.nameNe
                   : locale === "de"
                     ? article.topic.nameDe
                     : article.topic.nameEn}
-              </span>
+              </Link>
             )}
           </div>
 
-          <h1 className="mt-3 text-balance font-serif text-[2.3rem] font-extrabold leading-[1.05] text-ink sm:text-[3rem]">
+          <h1 className="mt-3 text-balance font-serif text-[2.35rem] font-medium leading-[1.03] tracking-[-0.02em] text-ink sm:text-[3rem]">
             {translation.title}
           </h1>
-          <p className="speakable-summary mt-4 font-serif text-[1.22rem] italic leading-relaxed text-ink-soft">{translation.summary}</p>
+          <p className="speakable-summary mt-4 font-serif text-[1.2rem] leading-[1.5] text-ink-soft">{translation.summary}</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-paper">
-              {initials(article.author.name)}
-            </span>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-y border-line py-2.5 text-[11.5px] text-muted">
             <span className="font-medium text-ink-soft">
               {dict.article.by} {article.author.name}
             </span>
@@ -229,6 +240,14 @@ export default async function ArticlePage({ params }: PageProps) {
               {dict.article.published}{" "}
               {article.publishedAt ? formatDate(article.publishedAt, locale) : ""}
             </span>
+            {article.publishedAt && article.updatedAt.getTime() - article.publishedAt.getTime() > 60_000 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {dict.article.updated} {formatDate(article.updatedAt, locale)}
+                </span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
               <ClockIcon className="h-3.5 w-3.5" />
@@ -241,7 +260,7 @@ export default async function ArticlePage({ params }: PageProps) {
           </div>
         </header>
 
-        <div className="mt-6 flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <ShareRow
             url={shareUrl}
             title={translation.title}
@@ -262,7 +281,7 @@ export default async function ArticlePage({ params }: PageProps) {
         </div>
 
         {translation.usedFallback && (
-          <p className="mt-5 rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-[12.5px] leading-relaxed text-accent">
+          <p className="mt-5 border-l-2 border-accent pl-3 text-[12.5px] leading-relaxed text-accent">
             {dict.article.translationNotice}
           </p>
         )}
@@ -275,10 +294,10 @@ export default async function ArticlePage({ params }: PageProps) {
               alt={translation.title}
               fetchPriority="high"
               decoding="async"
-              className="w-full rounded-lg object-cover"
+              className="w-full object-cover"
             />
             {article.coverCredit && (
-              <figcaption className="mt-1.5 text-right text-[10px] uppercase tracking-wider text-muted">
+              <figcaption className="mt-1.5 border-b border-line pb-1.5 text-[10px] uppercase tracking-[0.1em] text-muted">
                 {article.coverCredit}
               </figcaption>
             )}
@@ -309,16 +328,28 @@ export default async function ArticlePage({ params }: PageProps) {
           }}
         />
 
+        {sources && (
+          <section className="mt-9 border-t border-ink pt-3" aria-label={dict.article.sources}>
+            <h2 className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+              {dict.article.sources}
+            </h2>
+            <div
+              className="article-body article-sources mt-2 text-[12.5px] leading-relaxed text-muted"
+              dangerouslySetInnerHTML={{ __html: renderMarkdown(sources) }}
+            />
+          </section>
+        )}
+
         {tags.length > 0 && (
-          <div className="mt-9 flex flex-wrap items-center gap-2 border-t border-line pt-5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+          <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-4">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">
               {dict.article.tags}
             </span>
             {tags.map((tag) => (
               <Link
                 key={tag.slug}
                 href={`/${locale}/search?q=${encodeURIComponent(tag.name)}`}
-                className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-ink-soft transition hover:border-accent hover:text-accent"
+                className="text-[12px] text-ink-soft underline decoration-line underline-offset-2 transition hover:text-accent hover:decoration-accent"
               >
                 #{tag.name}
               </Link>
@@ -327,8 +358,8 @@ export default async function ArticlePage({ params }: PageProps) {
         )}
 
         {otherEditions.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-[11.5px] text-muted">
-            <span className="uppercase tracking-[0.14em]">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted">
+            <span className="font-sans uppercase tracking-[0.12em]">
               {locale === "ne" ? "अन्य भाषामा" : locale === "de" ? "Auch auf" : "Also in"}
             </span>
             {otherEditions.map((option) => (
@@ -336,7 +367,7 @@ export default async function ArticlePage({ params }: PageProps) {
                 key={option}
                 href={`/${option}/news/${article.slug}`}
                 hrefLang={option}
-                className="rounded-full border border-line bg-surface px-2.5 py-1 text-ink-soft transition hover:border-accent hover:text-accent"
+                className="text-ink-soft underline decoration-line underline-offset-2 transition hover:text-accent hover:decoration-accent"
               >
                 {localeNames[option]}
               </Link>
@@ -347,19 +378,14 @@ export default async function ArticlePage({ params }: PageProps) {
           </div>
         )}
 
-        <div className="mt-9 flex items-start gap-3 rounded-xl bg-paper-deep/70 p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-paper">
-            {initials(article.author.name)}
-          </span>
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-              {dict.article.by}
-            </p>
-            <p className="text-sm font-semibold text-ink">{article.author.name}</p>
-            {article.author.bio && (
-              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{article.author.bio}</p>
-            )}
-          </div>
+        <div className="mt-9 border-y border-line py-4">
+          <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">
+            {dict.article.by}
+          </p>
+          <p className="mt-1 font-serif text-[1.05rem] text-ink">{article.author.name}</p>
+          {article.author.bio && (
+            <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{article.author.bio}</p>
+          )}
         </div>
 
         <CommentSection
@@ -373,12 +399,14 @@ export default async function ArticlePage({ params }: PageProps) {
       </article>
 
       {related.length > 0 && (
-        <section className="mt-14 border-t border-line bg-paper-deep/40 py-10">
+        <section className="mt-12 border-t border-ink py-8">
           <div className="wrap max-w-5xl">
-            <SectionHeading label={dict.article.related} />
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((item) => (
-                <ArticleCard key={item.id} article={item} locale={locale} dict={dict} />
+            <SectionHeading label={dict.article.related} href={`/${locale}/news`} linkLabel={dict.ui.allNews} />
+            <div className="grid gap-6 sm:grid-cols-3 sm:gap-0">
+              {related.map((item, index) => (
+                <div key={item.id} className={index > 0 ? "sm:col-rule sm:pl-6" : "sm:pr-6"}>
+                  <ArticleCard article={item} locale={locale} dict={dict} variant="compact" rank={index + 1} />
+                </div>
               ))}
             </div>
           </div>

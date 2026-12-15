@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 const regionOrder: Region[] = ["NP", "DE", "INTL"];
 
-const kindDot: Record<string, string> = {
+const kindMark: Record<string, string> = {
   HOLIDAY: "bg-accent",
   FESTIVAL: "bg-jade",
   OBSERVANCE: "bg-ink-soft",
@@ -115,6 +115,13 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   const regionHref = (value?: Region) =>
     `/${locale}/calendar?month=${month}${value ? `&region=${value}` : ""}`;
 
+  const filterClass = (active: boolean) =>
+    `shrink-0 whitespace-nowrap border-b-2 pb-1 font-sans text-[11px] uppercase tracking-[0.1em] transition ${
+      active
+        ? "border-accent font-semibold text-accent"
+        : "border-transparent text-muted hover:border-line-strong hover:text-ink"
+    }`;
+
   const breadcrumbs = breadcrumbGraph([
     { name: dict.brand, path: `/${locale}` },
     { name: dict.calendar.title, path: `/${locale}/calendar` },
@@ -144,7 +151,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   };
 
   return (
-    <div className="wrap max-w-6xl py-10 lg:py-12">
+    <div className="wrap max-w-6xl py-8 lg:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
@@ -154,45 +161,35 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
         dangerouslySetInnerHTML={{ __html: jsonLdString(eventGraph) }}
       />
 
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+      <header className="border-b border-ink pb-4">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
           {dict.brand} · {dict.calendar.title}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink sm:text-5xl">
+        <h1 className="mt-2 font-serif text-[2.5rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3rem]">
           {dict.calendar.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="mt-2 max-w-[62ch] font-serif text-[1.05rem] leading-[1.5] text-ink-soft">
           {dict.calendar.subtitle}
         </p>
       </header>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Link
-          href={regionHref()}
-          className={`inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition active:scale-[.98] ${
-            region
-              ? "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
-              : "border-ink bg-ink text-paper"
-          }`}
-        >
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line pb-2">
+        <Link href={regionHref()} aria-current={!region ? "true" : undefined} className={filterClass(!region)}>
           {dict.calendar.all}
         </Link>
         {regionOrder.map((option) => (
           <Link
             key={option}
             href={regionHref(option)}
-            className={`inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition active:scale-[.98] ${
-              region === option
-                ? "border-ink bg-ink text-paper"
-                : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
-            }`}
+            aria-current={region === option ? "true" : undefined}
+            className={filterClass(region === option)}
           >
             {regionLabel[locale][option]}
           </Link>
         ))}
         <a
           href={`/api/calendar${region ? `?region=${region}` : ""}`}
-          className="ml-auto inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface px-4 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98] max-sm:ml-0 max-sm:w-full"
+          className="ml-auto font-sans text-[11px] uppercase tracking-[0.1em] text-ink-soft underline decoration-line-strong underline-offset-2 transition hover:text-accent hover:decoration-accent"
         >
           {dict.calendar.download} ↓
         </a>
@@ -200,39 +197,46 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_19rem]">
         <section aria-label={dict.calendar.monthView}>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div className="flex items-center gap-2">
-              <Link
-                href={monthHref(shiftMonth(month, -1))}
-                aria-label="Previous month"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-base text-ink-soft transition hover:border-accent hover:text-accent active:scale-95"
-              >
-                ‹
-              </Link>
-              <Link
-                href={monthHref(shiftMonth(month, 1))}
-                aria-label="Next month"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-base text-ink-soft transition hover:border-accent hover:text-accent active:scale-95"
-              >
-                ›
-              </Link>
-              <h2 className="ml-1 font-serif text-xl font-semibold text-ink">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <div className="flex items-baseline gap-3">
+              <h2 className="font-serif text-[1.7rem] font-medium leading-none text-ink">
                 {monthLabel(month, locale)}
               </h2>
+              <span className="flex items-baseline gap-2 font-sans text-[13px] text-muted">
+                <Link
+                  href={monthHref(shiftMonth(month, -1))}
+                  aria-label="Previous month"
+                  className="transition hover:text-accent"
+                >
+                  ‹
+                </Link>
+                <Link
+                  href={monthHref(shiftMonth(month, 1))}
+                  aria-label="Next month"
+                  className="transition hover:text-accent"
+                >
+                  ›
+                </Link>
+              </span>
+              <Link
+                href={monthHref(monthKey(new Date()))}
+                className="font-sans text-[10.5px] uppercase tracking-[0.1em] text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+              >
+                {dict.calendar.today}
+              </Link>
             </div>
-            <Link
-              href={monthHref(monthKey(new Date()))}
-              className="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-accent transition hover:bg-accent/5"
-            >
-              {dict.calendar.today}
-            </Link>
+            {region && (
+              <span className="font-sans text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                {regionLabel[locale][region]}
+              </span>
+            )}
           </div>
 
-          <div className="mt-3 grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-line text-center">
+          <div className="mt-3 grid grid-cols-7 border-l border-t border-line text-center">
             {weekdays.map((day) => (
               <div
                 key={day}
-                className="bg-paper-deep/60 px-1 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted"
+                className="border-b border-r border-line bg-paper-deep/50 px-1 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.1em] text-muted"
               >
                 {day}
               </div>
@@ -244,13 +248,13 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
               return (
                 <div
                   key={day.key}
-                  className={`min-h-[4.6rem] bg-surface p-1.5 text-left align-top sm:min-h-[6.2rem] ${
-                    day.inMonth ? "" : "bg-paper-deep/40 text-muted/60"
+                  className={`min-h-[4.6rem] border-b border-r border-line p-1.5 text-left align-top sm:min-h-[6.2rem] ${
+                    day.inMonth ? "bg-surface" : "bg-paper-deep/40"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] tabular-nums ${
+                      className={`inline-flex h-5 min-w-5 items-center justify-center px-1 text-[11px] tabular-nums ${
                         isToday
                           ? "bg-accent font-semibold text-white"
                           : day.inMonth
@@ -261,7 +265,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
                       {day.date.getUTCDate()}
                     </span>
                     {dayEvents.length > 1 && (
-                      <span className="text-[9px] text-muted">{dayEvents.length}</span>
+                      <span className="text-[9px] tabular-nums text-muted">{dayEvents.length}</span>
                     )}
                   </div>
                   <div className="mt-1 space-y-0.5">
@@ -272,7 +276,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
                         title={`${event.title} · ${regionLabel[locale][event.region]} · ${kindLabel[locale][event.kind]}`}
                       >
                         <span
-                          className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${kindDot[event.kind] ?? "bg-muted"}`}
+                          className={`mt-1 h-1.5 w-1.5 shrink-0 ${kindMark[event.kind] ?? "bg-muted"}`}
                           aria-hidden="true"
                         />
                         <span className="line-clamp-2">{event.title}</span>
@@ -289,30 +293,30 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
             })}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-muted">
-            <span className="font-semibold uppercase tracking-[0.12em]">{dict.calendar.legend}</span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {kindLabel[locale].HOLIDAY}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
+            <span className="font-semibold">{dict.calendar.legend}</span>
+            <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
+              <span className="h-1.5 w-1.5 bg-accent" /> {kindLabel[locale].HOLIDAY}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-jade" /> {kindLabel[locale].FESTIVAL}
+            <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
+              <span className="h-1.5 w-1.5 bg-jade" /> {kindLabel[locale].FESTIVAL}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-ink-soft" /> {kindLabel[locale].OBSERVANCE}
+            <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
+              <span className="h-1.5 w-1.5 bg-ink-soft" /> {kindLabel[locale].OBSERVANCE}
             </span>
           </div>
 
-          <p className="mt-4 rounded-lg border border-line bg-paper-deep/50 px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+          <p className="mt-4 border-l-2 border-line-strong pl-3 text-[11.5px] leading-relaxed text-muted">
             {dict.calendar.lunarNote}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="font-semibold uppercase tracking-[0.12em] text-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[11px] text-muted">
+            <span className="uppercase tracking-[0.12em]">
               {locale === "ne" ? "सब्स्क्राइब (.ics)" : locale === "de" ? "Abo (.ics)" : "Subscribe (.ics)"} · {grid.year}
             </span>
             <a
               href={`/api/calendar?year=${grid.year}`}
-              className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+              className="text-ink-soft underline decoration-line-strong underline-offset-2 transition hover:text-accent hover:decoration-accent"
             >
               {dict.calendar.all}
             </a>
@@ -320,24 +324,24 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
               <a
                 key={option}
                 href={`/api/calendar?region=${option}&year=${grid.year}`}
-                className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+                className="text-ink-soft underline decoration-line-strong underline-offset-2 transition hover:text-accent hover:decoration-accent"
               >
                 {regionLabel[locale][option]}
               </a>
             ))}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-9">
             <SectionHeading label={`${dict.calendar.upcoming} · ${dict.calendar.bs}`} />
             {upcoming.length > 0 ? (
-              <ul className="divide-y divide-line">
+              <ul>
                 {upcoming.map((event) => (
-                  <li key={event.id} className="flex items-start gap-3 py-3">
-                    <div className="w-14 shrink-0 text-center">
-                      <p className="font-serif text-lg font-semibold leading-none text-ink">
+                  <li key={event.id} className="flex items-start gap-4 border-b border-line py-3 last:border-b-0">
+                    <div className="w-12 shrink-0">
+                      <p className="font-serif text-[1.35rem] leading-none tabular-nums text-ink">
                         {Number(event.dateKey.slice(8, 10))}
                       </p>
-                      <p className="mt-0.5 text-[9.5px] uppercase tracking-[0.1em] text-muted">
+                      <p className="mt-0.5 font-sans text-[9.5px] uppercase tracking-[0.1em] text-muted">
                         {new Intl.DateTimeFormat(htmlLang[locale], {
                           month: "short",
                           timeZone: "UTC",
@@ -345,38 +349,36 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
                       </p>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-ink">{event.title}</p>
-                      <p className="mt-0.5 text-[10.5px] text-muted">
+                      <p className="font-serif text-[1.05rem] leading-snug text-ink">{event.title}</p>
+                      <p className="mt-0.5 font-sans text-[10.5px] uppercase tracking-[0.09em] text-muted">
                         {regionLabel[locale][event.region]} · {kindLabel[locale][event.kind]}
                         {event.managed ? ` · ${dict.calendar.community}` : ""} · {countdownLabel(event.dateKey)}
                       </p>
                       {event.note && (
-                        <p className="mt-1 text-[11px] leading-relaxed text-muted">{event.note}</p>
+                        <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{event.note}</p>
                       )}
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-xs text-muted">
-                {dict.calendar.noEvents}
-              </p>
+              <p className="border-t border-line py-4 text-[12.5px] text-muted">{dict.calendar.noEvents}</p>
             )}
           </div>
         </section>
 
-        <aside className="space-y-4">
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+        <aside className="space-y-7">
+          <div className="border-t border-ink pt-3">
+            <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               {dict.calendar.today}
             </p>
-            <p className="mt-1.5 font-serif text-lg font-semibold text-ink">
+            <p className="mt-1.5 font-serif text-[1.2rem] leading-tight text-ink">
               {formatDate(new Date(), locale)}
             </p>
             <p className="mt-0.5 text-[12px] text-muted">
               {dict.calendar.bs}: <span lang={locale === "ne" ? "ne" : undefined}>{bs.long}</span>
             </p>
-            <p className="mt-0.5 text-[10.5px] tabular-nums text-muted">{bs.numeric}</p>
+            <p className="mt-0.5 font-sans text-[10.5px] tabular-nums text-muted">{bs.numeric}</p>
           </div>
 
           <BsDateConverter
@@ -408,8 +410,8 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
               }}
             />
           ) : (
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <div className="border-t border-line pt-3">
+              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
                 {dict.community.title}
               </p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
@@ -417,15 +419,15 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
               </p>
               <Link
                 href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/calendar`)}`}
-                className="mt-3 inline-flex rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-semibold text-paper transition hover:bg-ink-soft"
+                className="mt-2 inline-block border-b border-accent pb-0.5 font-sans text-[11px] uppercase tracking-[0.1em] text-accent transition hover:text-accent-dark"
               >
-                {dict.community.signIn}
+                {dict.community.signIn} →
               </Link>
             </div>
           )}
 
-          <div className="rounded-xl border border-line bg-paper-deep/50 p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <div className="border-t border-line pt-3">
+            <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
               {dict.calendar.community}
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">

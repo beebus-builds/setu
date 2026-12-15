@@ -19,11 +19,9 @@ export default function SearchForm({
       action={`/${locale}/search`}
       method="get"
       role="search"
-      className={`flex items-center gap-2 rounded-full border border-line bg-surface ${
-        compact ? "px-3 py-1.5" : "px-4 py-2"
-      }`}
+      className="flex items-end gap-2 border-b border-line-strong pb-1.5 transition focus-within:border-accent"
     >
-      <SearchIcon className={compact ? "h-4 w-4 text-muted" : "h-5 w-5 text-muted"} />
+      <SearchIcon className={compact ? "mb-0.5 h-4 w-4 text-muted" : "mb-0.5 h-5 w-5 text-muted"} />
       <input
         key={defaultValue}
         type="search"
@@ -38,19 +36,17 @@ export default function SearchForm({
         <Link
           href={`/${locale}/search`}
           aria-label={
-            locale === "ne" ? "खोज खाली गर्नुहोस्" : locale === "de" ? "Suche löschen" : "Clear search"
+            locale === "ne" ? "खोज हटाउनुहोस्" : locale === "de" ? "Suche löschen" : "Clear search"
           }
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-paper-deep hover:text-accent active:scale-95"
+          className="mb-0.5 text-[11px] uppercase tracking-[0.1em] text-muted transition hover:text-accent"
         >
-          <span aria-hidden="true" className="text-base leading-none">
-            ×
-          </span>
+          {locale === "ne" ? "हटाउनु" : locale === "de" ? "Löschen" : "Clear"}
         </Link>
       )}
       <button
         type="submit"
-        className={`inline-flex shrink-0 items-center rounded-full bg-ink font-semibold text-paper transition hover:bg-accent active:scale-[.98] ${
-          compact ? "min-h-9 px-3.5 text-[11.5px]" : "min-h-10 px-4 text-xs"
+        className={`shrink-0 bg-ink font-semibold text-paper transition hover:bg-accent ${
+          compact ? "min-h-8 px-3 text-[11px]" : "min-h-9 px-4 text-[11.5px]"
         }`}
       >
         {dict.ui.searchButton}

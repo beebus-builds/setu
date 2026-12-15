@@ -50,14 +50,14 @@ export default async function AboutPage({ params }: PageProps) {
     <div className="wrap max-w-4xl py-10 lg:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(aboutGraph) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }} />
-      <header className="max-w-3xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+      <header className="max-w-3xl border-b border-ink pb-5">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
           {dict.footer.about}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+        <h1 className="mt-2 font-serif text-[2.5rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3rem]">
           {dict.about.title}
         </h1>
-        <p className="mt-4 font-serif text-xl leading-relaxed text-ink-soft">{dict.about.lead}</p>
+        <p className="mt-3 font-serif text-[1.15rem] leading-[1.5] text-ink-soft">{dict.about.lead}</p>
       </header>
 
       <div className="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-[1fr_15rem]">
@@ -65,9 +65,9 @@ export default async function AboutPage({ params }: PageProps) {
           <p>{dict.about.body1}</p>
           <p>{dict.about.body2}</p>
 
-          <div className="rounded-xl bg-paper-deep/70 p-5">
+          <div className="border-y border-ink py-4">
             <h2 className="font-serif text-xl font-semibold text-ink">{dict.about.standardsTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{dict.about.standards}</p>
+            <p className="mt-2 max-w-[68ch] text-[13.5px] leading-relaxed text-muted">{dict.about.standards}</p>
           </div>
 
           <div>
@@ -122,11 +122,11 @@ export default async function AboutPage({ params }: PageProps) {
             </ul>
           </div>
 
-          <div className="rounded-xl bg-ink p-4 text-paper">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-paper/40">
+          <div className="border border-line bg-surface p-4">
+            <p className="font-sans text-[10px] uppercase tracking-[0.16em] text-muted">
               {dict.brandNative} · {dict.brand}
             </p>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-paper/75">{dict.footer.note}</p>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{dict.footer.note}</p>
           </div>
         </aside>
       </div>

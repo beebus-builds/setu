@@ -80,13 +80,13 @@ export default function WeatherPanel({
   const activeCity = weather?.find((city) => city.city === selected) ?? weather?.[0];
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-4" aria-label={labels.title}>
+    <section className="border border-line bg-surface p-4" aria-label={labels.title}>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
           {labels.title}
         </p>
         <p className="flex items-center gap-1 text-[9px] text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-jade motion-safe:animate-pulse" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 bg-jade motion-safe:animate-pulse" aria-hidden="true" />
           {timeLabel ? `${labels.updated} ${timeLabel}` : labels.updated}
         </p>
       </div>
@@ -103,10 +103,10 @@ export default function WeatherPanel({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelected(city.city)}
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition ${
+                  className={`shrink-0 border px-2.5 py-1 text-[10.5px] transition ${
                     active
                       ? "border-ink bg-ink text-paper"
-                      : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
+                      : "border-line bg-surface text-ink-soft hover:border-ink hover:text-accent"
                   }`}
                 >
                   {cityName(city.city)}
@@ -140,7 +140,7 @@ export default function WeatherPanel({
                 {activeCity.days.map((day) => (
                   <li
                     key={day.date}
-                    className="rounded-md bg-paper-deep/40 px-0.5 py-1"
+                    className="bg-paper-deep/40 px-0.5 py-1"
                     title={`${weatherLabel(day.code, locale)} · ${day.min}°–${day.max}°`}
                   >
                     <p className="text-[9px] text-muted">{dayName(day.date)}</p>

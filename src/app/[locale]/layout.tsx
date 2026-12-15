@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
-import { Archivo, Fraunces, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+import { Inter, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
 
 /* Self-hosted type system (see globals.css @theme):
- * Fraunces (bold contemporary serif) for headlines/wordmark, Archivo
- * (heavy grotesque) for UI/kickers/nav, with bold Devanagari companions
- * so नेपाली keeps the same editorial punch. */
-const display = Fraunces({
+ * Newsreader for headlines, standfirsts and the wordmark — a text-first
+ * newspaper serif with a true optical-size axis; Inter for body copy, kickers
+ * and navigation. Devanagari uses the Noto companions so नेपाली keeps the
+ * same weight and rhythm as the Latin editions. */
+const display = Newsreader({
   subsets: ["latin", "latin-ext"],
   axes: ["opsz"],
   variable: "--font-display",
@@ -18,7 +19,7 @@ const displayDev = Noto_Serif_Devanagari({
   variable: "--font-display-dev",
   display: "swap",
 });
-const sans = Archivo({
+const sans = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-ui",
   display: "swap",

@@ -102,19 +102,19 @@ export default function BsDateConverter({
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="border border-line bg-surface p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
         {labels.title}
       </p>
 
-      <div className="mt-2.5 flex gap-1 rounded-full border border-line bg-paper-deep/40 p-0.5">
+      <div className="mt-2.5 flex gap-1 border border-line bg-paper-deep/40 p-0.5">
         {(["ad", "bs"] as const).map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => switchMode(option)}
             aria-pressed={mode === option}
-            className={`flex-1 rounded-full px-2 py-1 text-[10.5px] font-semibold transition ${
+            className={`flex-1 px-2 py-1 text-[10.5px] font-semibold transition ${
               mode === option ? "bg-ink text-paper" : "text-ink-soft hover:text-accent"
             }`}
           >
@@ -130,7 +130,7 @@ export default function BsDateConverter({
             type="date"
             value={ad}
             onChange={(event) => fromAd(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-ink outline-none focus:border-accent"
+            className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-ink outline-none focus:border-accent"
           />
         ) : (
           <input
@@ -139,12 +139,12 @@ export default function BsDateConverter({
             value={bs}
             placeholder="2083-08-28"
             onChange={(event) => fromBs(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-ink outline-none focus:border-accent"
+            className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-ink outline-none focus:border-accent"
           />
         )}
       </label>
 
-      <div className="mt-2.5 rounded-lg bg-paper-deep/50 px-3 py-2">
+      <div className="mt-2.5 bg-paper-deep/50 px-3 py-2">
         <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
           {mode === "ad" ? labels.bs : labels.ad}
         </p>

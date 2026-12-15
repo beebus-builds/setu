@@ -32,7 +32,7 @@ export default function ShareRow({
   };
 
   const linkClass =
-    "rounded-full border border-line bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft transition hover:border-accent hover:text-accent";
+    "border border-line px-2.5 py-1 text-[11.5px] font-medium text-ink-soft transition hover:border-ink hover:text-accent";
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">

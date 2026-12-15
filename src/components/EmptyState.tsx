@@ -1,5 +1,9 @@
 import type { Locale } from "@/lib/i18n";
 
+/**
+ * An honest empty state: a rule, a line in the paper's own voice, and the way
+ * onwards. Deliberately not a dashed placeholder box.
+ */
 export default function EmptyState({
   title,
   hint,
@@ -12,21 +16,20 @@ export default function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
-      <p className="font-serif text-2xl text-ink" lang="ne">
-        सेतु
+    <div className="py-8">
+      <p className="font-serif text-[1.6rem] leading-tight text-ink" lang="ne">
+        {locale === "ne" ? "अझै केही छैन" : locale === "de" ? "Noch nichts hier" : "Nothing filed yet"}
       </p>
-      <p className="mt-3 text-sm font-medium text-ink-soft">{title}</p>
-      {hint && <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted">{hint}</p>}
+      <p className="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-soft">{title}</p>
+      {hint && <p className="mt-1 max-w-[52ch] text-[12.5px] leading-relaxed text-muted">{hint}</p>}
       {action && (
         <a
           href={action.href}
-          className="mt-5 inline-block rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-dark"
+          className="mt-4 inline-block border-b border-accent pb-0.5 font-sans text-[11.5px] uppercase tracking-[0.1em] text-accent transition hover:text-accent-dark"
         >
-          {action.label}
+          {action.label} →
         </a>
       )}
-      <span className="sr-only">{locale}</span>
     </div>
   );
 }

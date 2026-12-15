@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 const en = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "News, calendar, weather and prices",
+  tagline: "Independent reporting from Nepal and the world",
   seo: {
     description:
       "Setu (सेतु) — independent world news in English, Nepali and German. Global politics, markets, prices, tech and sport, with deep Nepal, Germany and diaspora coverage.",
@@ -89,6 +89,7 @@ const en = {
     related: "Related stories",
     tags: "Topics",
     share: "Share",
+    sources: "Sources",
     save: "Save for later",
     saved: "Saved",
     readingTime: "min read",
@@ -256,7 +257,7 @@ export type Dictionary = typeof en;
 const ne: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "समाचार, पात्रो, मौसम र मूल्यहरू",
+  tagline: "नेपाल र विश्वको स्वतन्त्र रिपोर्टिङ",
   seo: {
     description:
       "सेतु (Setu) — अंग्रेजी, नेपाली र जर्मन भाषामा स्वतन्त्र विश्व समाचार। विश्व राजनीति, बजार, मूल्य, प्रविधि र खेल — नेपाल, जर्मनी र प्रवासको गहिरो कभरेजसहित।",
@@ -342,6 +343,7 @@ const ne: Dictionary = {
     related: "सम्बन्धित समाचार",
     tags: "विषयहरू",
     share: "साझा गर्नुहोस्",
+    sources: "स्रोत",
     save: "पछि पढ्न सुरक्षित गर्नुहोस्",
     saved: "सुरक्षित गरियो",
     readingTime: "मिनेटको पढाइ",
@@ -507,7 +509,7 @@ const ne: Dictionary = {
 const de: Dictionary = {
   brand: "Setu",
   brandNative: "सेतु",
-  tagline: "Nachrichten, Kalender, Wetter und Preise",
+  tagline: "Unabhängige Berichterstattung aus Nepal und der Welt",
   seo: {
     description:
       "Setu (सेतु) — unabhängige Weltnachrichten auf Englisch, Nepali und Deutsch. Globale Politik, Märkte, Preise, Technik und Sport, mit starker Nepal-, Deutschland- und Diaspora-Berichterstattung.",
@@ -593,6 +595,7 @@ const de: Dictionary = {
     related: "Verwandte Beiträge",
     tags: "Themen",
     share: "Teilen",
+    sources: "Quellen",
     save: "Für später merken",
     saved: "Gemerkt",
     readingTime: "Min. Lesezeit",

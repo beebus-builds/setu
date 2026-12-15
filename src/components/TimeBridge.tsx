@@ -56,7 +56,7 @@ export default function TimeBridge({ locale, labels }: { locale: Locale; labels:
   const goodTime = kathmanduHour >= 7 && kathmanduHour < 22;
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="border border-line bg-surface p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
         {labels.title}
       </p>
@@ -79,7 +79,7 @@ export default function TimeBridge({ locale, labels }: { locale: Locale; labels:
       </div>
 
       <p
-        className={`mt-3 rounded-lg px-2.5 py-2 text-[11.5px] font-medium ${
+        className={`mt-3 px-2.5 py-2 text-[11.5px] font-medium ${
           goodTime ? "bg-jade/10 text-jade" : "bg-paper-deep text-muted"
         }`}
       >

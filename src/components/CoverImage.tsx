@@ -1,20 +1,13 @@
 import type { ArticleCardData } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
 
-const palettes = [
-  "from-[#1e3a34] via-[#2d554a] to-[#7a9b8a]",
-  "from-[#4a1d20] via-[#8b3037] to-[#d7a08a]",
-  "from-[#2b2f4a] via-[#4a527a] to-[#a9b2cc]",
-  "from-[#4a3418] via-[#8a6a35] to-[#e0c99a]",
-  "from-[#23303d] via-[#3d5566] to-[#93a9b5]",
-];
-
-function paletteFor(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) % 997;
-  return palettes[hash % palettes.length];
-}
-
+/**
+ * Story art. When a story has a photograph we show it plainly — no rounded
+ * frame, no zoom-on-hover, credit line where the picture ends. When it does
+ * not, we do not invent one: the space carries the desk's name in the paper's
+ * own type, set on a warm ground, so a text-only story still reads as part of
+ * the page rather than a broken image.
+ */
 export default function CoverImage({
   article,
   locale,
@@ -31,7 +24,7 @@ export default function CoverImage({
   ratio?: string;
 }) {
   return (
-    <figure className={`relative overflow-hidden rounded-xl ring-1 ring-ink/10 ${ratio} ${className}`}>
+    <figure className={`relative overflow-hidden bg-paper-deep ${ratio} ${className}`}>
       {article.coverImage ? (
         <img
           src={article.coverImage}
@@ -40,27 +33,29 @@ export default function CoverImage({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
-          className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="h-full w-full object-cover"
         />
       ) : (
         <div
-          className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${paletteFor(
-            article.slug,
-          )}`}
+          className="flex h-full w-full flex-col items-center justify-center gap-2 border border-line px-4 text-center"
           aria-hidden="true"
         >
-          <span className="font-serif text-6xl text-white/25" lang="ne">
-            सेतु
+          <span className="h-px w-8 bg-line-strong" />
+          <span className="font-serif text-[15px] italic leading-tight text-muted">
+            {article.topic?.name ?? "Setu"}
           </span>
+          <span className="h-px w-8 bg-line-strong" />
         </div>
       )}
       {article.coverCredit && (
-        <figcaption className="absolute bottom-0 right-0 bg-black/55 px-2 py-0.5 text-[9px] uppercase tracking-wider text-white/80">
+        <figcaption className="absolute bottom-0 left-0 max-w-full bg-ink/70 px-2 py-0.5 text-[9px] uppercase tracking-[0.1em] text-paper/85">
           {article.coverCredit}
         </figcaption>
       )}
       {!article.coverImage && (
-        <span className="sr-only">{locale === "ne" ? "तस्बिर उपलब्ध छैन" : "Illustration"}</span>
+        <span className="sr-only">
+          {locale === "ne" ? "चित्र उपलब्ध छैन" : locale === "de" ? "Kein Bild verfügbar" : "No photograph available"}
+        </span>
       )}
     </figure>
   );

@@ -27,7 +27,7 @@ export default function BackToTop({ locale }: { locale: Locale }) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       }}
-      className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-lg font-semibold text-ink shadow-lg shadow-black/10 transition hover:border-accent hover:text-accent"
+      className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center border border-line bg-surface text-lg font-semibold text-ink transition hover:border-ink hover:text-accent"
     >
       <span aria-hidden="true">↑</span>
       <span className="sr-only">{label}</span>

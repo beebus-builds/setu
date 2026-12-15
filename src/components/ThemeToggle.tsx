@@ -53,7 +53,7 @@ export default function ThemeToggle({ locale }: { locale: Locale }) {
       aria-pressed={dark}
       aria-label={LABELS[locale]}
       title={LABELS[locale]}
-      className="rounded-full p-2 text-ink-soft transition hover:bg-paper-deep hover:text-accent"
+      className="p-1 text-muted transition hover:text-accent"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

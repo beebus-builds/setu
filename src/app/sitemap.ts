@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { locales } from "@/lib/i18n";
 import { siteUrl } from "@/lib/format";
+import { sections } from "@/lib/sections";
 
 export const revalidate = 3600;
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
 
-  const staticPaths = ["", "/news", "/calendar", "/prices", "/topics", "/about"];
+  const staticPaths = ["", "/news", "/calendar", "/prices", "/topics", "/culture", "/about"];
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {
@@ -66,6 +67,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               locales.map((option) => [option, `${base}/${option}/topics/${topic.slug}`]),
             ),
             "x-default": `${base}/en/topics/${topic.slug}`,
+          },
+        },
+      });
+    }
+  }
+
+  for (const section of sections) {
+    if (section.slug === "culture") continue; // covered by the static /culture path
+    for (const locale of locales) {
+      entries.push({
+        url: `${base}/${locale}/section/${section.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "daily",
+        priority: 0.7,
+        alternates: {
+          languages: {
+            ...Object.fromEntries(
+              locales.map((option) => [option, `${base}/${option}/section/${section.slug}`]),
+            ),
+            "x-default": `${base}/en/section/${section.slug}`,
           },
         },
       });

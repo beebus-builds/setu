@@ -66,7 +66,7 @@ export default function AuthForm({
           : null;
 
   const inputClass =
-    "mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/15 disabled:opacity-60";
+    "mt-1.5 w-full border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-ink disabled:opacity-60";
   const labelClass =
     "text-[11px] font-semibold uppercase tracking-[0.12em] text-muted transition-colors group-focus-within:text-accent";
 
@@ -167,7 +167,7 @@ export default function AuthForm({
             aria-label={showPassword ? hideText : showText}
             aria-pressed={showPassword}
             title={showPassword ? hideText : showText}
-            className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-paper-deep hover:text-accent active:scale-95"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted transition hover:text-accent"
           >
             {showPassword ? <EyeOffIcon /> : <EyeIcon />}
           </button>
@@ -188,7 +188,7 @@ export default function AuthForm({
                   {[0, 1, 2, 3].map((bar) => (
                     <span
                       key={bar}
-                      className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+                      className={`h-1 flex-1 transition-colors duration-300 ${
                         bar < strength ? strengthBarClass : "bg-line"
                       }`}
                     />
@@ -207,7 +207,7 @@ export default function AuthForm({
         <p
           key={errorMessage}
           role="alert"
-          className="shake rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-accent"
+          className="shake border border-accent/40 px-3 py-2 text-xs text-accent"
         >
           {errorMessage}
         </p>
@@ -216,7 +216,7 @@ export default function AuthForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition hover:bg-accent-dark active:scale-[.99] disabled:opacity-70"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-accent px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-accent-dark disabled:opacity-70"
       >
         {pending ? (
           <>

@@ -56,7 +56,7 @@ export default function WorldClocks({ locale, title }: { locale: Locale; title: 
   }, []);
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-4" aria-label={title}>
+    <section className="border border-line bg-surface p-4" aria-label={title}>
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{title}</p>
       <ul className="mt-3 divide-y divide-line/70">
         {CITIES.map((city) => {

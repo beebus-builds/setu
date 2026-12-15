@@ -88,7 +88,7 @@ export default function PushSubscribeButton({
       <button
         type="button"
         disabled
-        className="rounded-full bg-ink px-4 py-2 text-[12.5px] font-semibold text-paper opacity-60"
+        className="bg-ink px-4 py-2 text-[12.5px] font-semibold text-paper opacity-60"
       >
         {labels.enable}
       </button>
@@ -110,7 +110,7 @@ export default function PushSubscribeButton({
         type="button"
         onClick={() => void subscribe()}
         disabled={state === "subscribing"}
-        className="rounded-full bg-ink px-4 py-2 text-[12.5px] font-semibold text-paper transition hover:bg-accent disabled:opacity-60"
+        className="bg-ink px-4 py-2 text-[12.5px] font-semibold text-paper transition hover:bg-accent disabled:opacity-60"
       >
         {labels.enable}
       </button>

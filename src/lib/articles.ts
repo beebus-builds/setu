@@ -208,6 +208,24 @@ export async function getArticlesForTopic(slug: string, locale: Locale, take = 1
   return articles.map((article) => toCard(article, locale)).filter(Boolean) as ArticleCardData[];
 }
 
+/** Topic stories with their tag slugs — used to group the Culture desk by theme. */
+export async function getTopicArticlesWithTags(topicSlug: string, locale: Locale, take = 40) {
+  const articles = await db.article.findMany({
+    where: publishedWhere(locale, { topic: { slug: topicSlug } }),
+    include: articleInclude,
+    orderBy: { publishedAt: "desc" },
+    take,
+  });
+
+  return articles
+    .map((article) => {
+      const card = toCard(article, locale);
+      if (!card) return null;
+      return { card, tags: article.tags.map((entry) => entry.tag.slug) };
+    })
+    .filter(Boolean) as { card: ArticleCardData; tags: string[] }[];
+}
+
 export async function getArticlesByTag(slug: string, locale: Locale, take = 12) {
   const articles = await db.article.findMany({
     where: publishedWhere(locale, { tags: { some: { tag: { slug } } } }),

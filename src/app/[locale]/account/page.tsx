@@ -9,7 +9,6 @@ import { formatDate } from "@/lib/format";
 import { updateLocaleAction, updateProfileAction } from "@/actions/auth";
 import ArticleCard from "@/components/ArticleCard";
 import PasswordForm from "@/components/PasswordForm";
-import { BookmarkIcon } from "@/components/icons";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -36,74 +35,72 @@ export default async function AccountPage({ params }: PageProps) {
   if (!record) redirect(`/${locale}/login`);
 
   const inputClass =
-    "mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent";
+    "mt-1.5 w-full border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-ink";
+
+  const headingClass = "font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-muted";
+  const buttonClass =
+    "border border-line px-3 py-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink-soft transition hover:border-ink hover:text-accent";
 
   return (
-    <div className="wrap max-w-5xl py-10 lg:py-12">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div className="wrap max-w-5xl py-8 lg:py-10">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
-            {dict.nav.home} · {dict.account.title}
+          <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
+            {dict.account.title}
           </p>
-          <h1 className="mt-2 font-serif text-4xl font-semibold text-ink">{user.name}</h1>
-          <p className="mt-1 text-sm text-muted">{user.email}</p>
+          <h1 className="mt-2 font-serif text-[2.3rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
+            {user.name}
+          </h1>
+          <p className="mt-1 text-[13px] text-muted">{user.email}</p>
         </div>
-        <div className="text-right text-[11px] text-muted">
-          <p className="rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink-soft">
-            {dict.account.role}: {dict.roles[user.role]}
+        <div className="text-left font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted sm:text-right">
+          <p>
+            {dict.account.role}: <span className="text-ink-soft">{dict.roles[user.role]}</span>
           </p>
-          <p className="mt-2">
+          <p className="mt-1">
             {dict.account.memberSince} {record ? formatDate(record.createdAt, locale) : "—"}
           </p>
         </div>
       </header>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_19rem] lg:gap-12">
         <section>
-          <div className="flex items-center gap-2">
-            <BookmarkIcon className="h-4 w-4 text-accent" />
-            <h2 className="font-serif text-2xl font-semibold text-ink">{dict.account.savedTitle}</h2>
-          </div>
+          <h2 className="border-b border-line pb-2 font-serif text-[1.5rem] font-medium text-ink">
+            {dict.account.savedTitle}
+          </h2>
 
-          <div id="saved" className="mt-5">
+          <div id="saved" className="mt-2 scroll-mt-24">
             {saved.length > 0 ? (
-              <div className="grid gap-8 sm:grid-cols-2">
+              <div className="grid gap-x-10 sm:grid-cols-2">
                 {saved.map((article) => (
-                  <ArticleCard key={article.id} article={article} locale={locale} dict={dict} />
+                  <div key={article.id} className="border-b border-line py-5">
+                    <ArticleCard article={article} locale={locale} dict={dict} />
+                  </div>
                 ))}
               </div>
             ) : (
-              <p className="rounded-xl border border-dashed border-line bg-surface/60 px-5 py-10 text-center text-sm text-muted">
-                {dict.account.noSaved}
-              </p>
+              <p className="py-6 text-[13px] leading-relaxed text-muted">{dict.account.noSaved}</p>
             )}
           </div>
         </section>
 
-        <aside className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-              {dict.account.profile}
-            </h2>
-            <form action={updateProfileAction} className="mt-3 space-y-2">
-              <label htmlFor="name" className="text-[11px] font-medium text-muted">
+        <aside className="space-y-8">
+          <section className="border-t border-ink pt-3">
+            <h2 className={headingClass}>{dict.account.profile}</h2>
+            <form action={updateProfileAction} className="mt-2 space-y-2">
+              <label htmlFor="name" className="font-sans text-[11px] text-muted">
                 {dict.auth.name}
               </label>
               <input id="name" name="name" defaultValue={user.name} required minLength={2} maxLength={80} className={inputClass} />
-              <button
-                type="submit"
-                className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
-              >
+              <button type="submit" className={buttonClass}>
                 {dict.ui.save}
               </button>
             </form>
           </section>
 
-          <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-              {dict.account.language}
-            </h2>
-            <form action={updateLocaleAction} className="mt-3 space-y-2">
+          <section className="border-t border-line pt-3">
+            <h2 className={headingClass}>{dict.account.language}</h2>
+            <form action={updateLocaleAction} className="mt-2 space-y-2">
               <select name="locale" defaultValue={locale} className={inputClass} aria-label={dict.account.language}>
                 {locales.map((option) => (
                   <option key={option} value={option}>
@@ -111,20 +108,15 @@ export default async function AccountPage({ params }: PageProps) {
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
-              >
+              <button type="submit" className={buttonClass}>
                 {dict.account.updateLanguage}
               </button>
             </form>
           </section>
 
-          <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-              {dict.auth.password}
-            </h2>
-            <div className="mt-3">
+          <section className="border-t border-line pt-3">
+            <h2 className={headingClass}>{dict.auth.password}</h2>
+            <div className="mt-2">
               <PasswordForm
                 labels={{
                   current: dict.auth.password,

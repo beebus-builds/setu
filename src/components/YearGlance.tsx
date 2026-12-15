@@ -53,7 +53,7 @@ export default function YearGlance({
           return (
             <div
               key={month}
-              className={`rounded-lg border p-2 ${
+              className={`border p-2 ${
                 active ? "border-accent/40 bg-accent/[0.04]" : "border-line bg-surface"
               }`}
             >
@@ -86,7 +86,7 @@ export default function YearGlance({
                       {day.date.getUTCDate()}
                       {events.length > 0 && day.key !== today && (
                         <span
-                          className={`absolute bottom-0 h-0.5 w-0.5 rounded-full ${dot[events[0].kind] ?? "bg-muted"}`}
+                          className={`absolute bottom-0 h-0.5 w-0.5 ${dot[events[0].kind] ?? "bg-muted"}`}
                           aria-hidden="true"
                         />
                       )}

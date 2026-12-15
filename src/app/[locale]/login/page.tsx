@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
 import AuthForm from "@/components/AuthForm";
+import { sections, sectionPath } from "@/lib/sections";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -26,58 +27,65 @@ export default async function LoginPage({ params, searchParams }: PageProps) {
   if (await getCurrentUser()) redirect(`/${locale}/account`);
 
   const next = query.next?.startsWith("/") ? query.next : `/${locale}/account`;
-
-  const desks = [
-    { href: `/${locale}/news`, label: dict.nav.news },
-    { href: `/${locale}/calendar`, label: dict.nav.calendar },
-    { href: `/${locale}/prices`, label: dict.nav.prices },
-  ];
+  const year = new Date().getFullYear();
 
   return (
-    <div className="wrap grid gap-10 py-10 lg:max-w-5xl lg:grid-cols-2 lg:gap-0 lg:py-16">
-      {/* Editorial panel — desktop only; mobile goes straight to the form. */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden rounded-l-2xl bg-ink p-10 text-paper lg:flex">
-        <Link href={`/${locale}`} className="flex items-baseline gap-2.5">
-          <span className="font-serif text-4xl font-black tracking-tight">{dict.brand}</span>
-          <span lang="ne" className="font-serif text-xl font-bold text-[#e0656b]">
-            {dict.brandNative}
-          </span>
-        </Link>
-
+    <div className="wrap grid gap-10 py-10 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-14 lg:py-16">
+      {/* Left column: the paper introduces itself, desktop only. */}
+      <aside className="hidden flex-col justify-between border-r border-line pr-14 lg:flex">
         <div>
-          <p className="font-serif text-3xl font-semibold leading-tight">{dict.tagline}</p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper/60">{dict.footer.note}</p>
-          <nav aria-label={dict.footer.sections} className="mt-8 flex flex-wrap gap-2">
-            {desks.map((desk) => (
-              <Link
-                key={desk.href}
-                href={desk.href}
-                className="rounded-full border border-paper/25 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink"
-              >
-                {desk.label}
-              </Link>
-            ))}
+          <Link href={`/${locale}`} className="flex items-baseline gap-2">
+            <span className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.015em] text-ink">
+              {dict.brand}
+            </span>
+            <span lang="ne" className="font-serif text-lg leading-none text-accent">
+              {dict.brandNative}
+            </span>
+          </Link>
+          <p className="mt-5 max-w-[34ch] font-serif text-[1.6rem] leading-[1.15] text-ink-soft">
+            {dict.tagline}
+          </p>
+          <p className="mt-3 max-w-[38ch] text-[13px] leading-relaxed text-muted">{dict.footer.note}</p>
+
+          <nav aria-label={dict.footer.sections} className="mt-8">
+            <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+              {dict.footer.sections}
+            </p>
+            <ul className="mt-2 grid grid-cols-2 gap-x-8">
+              {sections.slice(0, 6).map((section) => (
+                <li key={section.slug} className="border-b border-line py-1.5">
+                  <Link
+                    href={sectionPath(locale, section.slug)}
+                    className="text-[13px] text-ink-soft transition hover:text-accent"
+                  >
+                    {section.name[locale]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
 
-        <p className="text-[11px] uppercase tracking-[0.18em] text-paper/40">
-          © {new Date().getFullYear()} {dict.brand}
+        <p className="mt-10 font-sans text-[10.5px] uppercase tracking-[0.14em] text-muted">
+          © {year} {dict.brand}. {dict.footer.rights}
         </p>
       </aside>
 
-      <div className="lg:rounded-r-2xl lg:border lg:border-line lg:bg-surface lg:p-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent lg:hidden">
+      <div>
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent lg:hidden">
           {dict.brand}
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-semibold text-ink">{dict.auth.signInTitle}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{dict.auth.signInSubtitle}</p>
+        <h1 className="mt-2 border-b border-ink pb-3 font-serif text-[2.1rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
+          {dict.auth.signInTitle}
+        </h1>
+        <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-muted">{dict.auth.signInSubtitle}</p>
 
-        <div className="rise mt-7 rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(23,18,14,0.05)] sm:p-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+        <div className="mt-6">
           <AuthForm mode="login" locale={locale} next={next} dict={dict} />
         </div>
 
-        <p className="mt-6 text-xs text-muted">
-          <Link href={`/${locale}`} className="inline-flex min-h-8 items-center transition hover:text-accent">
+        <p className="mt-6 font-sans text-[11px] uppercase tracking-[0.1em] text-muted">
+          <Link href={`/${locale}`} className="transition hover:text-accent">
             ← {dict.brand}
           </Link>
         </p>

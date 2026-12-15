@@ -16,7 +16,7 @@ type Labels = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] text-ink outline-none transition focus:border-accent";
+  "w-full border border-line bg-surface px-3 py-2 text-[12.5px] text-ink outline-none transition focus:border-accent";
 
 export default function CommunityEventForm({ labels }: { labels: Labels }) {
   const [state, formAction, pending] = useActionState<CalendarFormState, FormData>(
@@ -25,14 +25,14 @@ export default function CommunityEventForm({ labels }: { labels: Labels }) {
   );
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="border border-line bg-surface p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
         {labels.title}
       </p>
       <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{labels.lead}</p>
 
       {state?.ok ? (
-        <p className="mt-3 rounded-lg border border-jade/25 bg-jade/5 px-3 py-2 text-[11.5px] text-jade">
+        <p className="mt-3 border border-jade/30 px-3 py-2 text-[11.5px] text-jade">
           {state.message ?? labels.pending}
         </p>
       ) : (
@@ -91,7 +91,7 @@ export default function CommunityEventForm({ labels }: { labels: Labels }) {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-full bg-ink px-3 py-2 text-[12px] font-semibold text-paper transition hover:bg-ink-soft disabled:opacity-60"
+            className="w-full bg-ink px-3 py-2 text-[12px] font-semibold text-paper transition hover:bg-ink-soft disabled:opacity-60"
           >
             {pending ? "…" : labels.submit}
           </button>

@@ -129,7 +129,7 @@ export default function CommentSection({
 
       <div className="mt-5">
         {viewer ? (
-          <div className="rounded-xl border border-line bg-paper-deep/40 p-4">
+          <div className="border border-line bg-paper-deep/40 p-4">
             <CommentForm
               articleId={articleId}
               locale={locale}
@@ -139,7 +139,7 @@ export default function CommentSection({
             />
           </div>
         ) : (
-          <div className="rounded-xl border border-line bg-paper-deep/40 px-4 py-3.5 text-sm text-ink-soft">
+          <div className="border border-line bg-paper-deep/40 px-4 py-3.5 text-sm text-ink-soft">
             <Link href={loginHref} className="font-semibold text-accent underline-offset-4 hover:underline">
               {dict.article.commentLogin}
             </Link>

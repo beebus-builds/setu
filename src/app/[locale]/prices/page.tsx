@@ -149,23 +149,28 @@ export default async function PricesPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLdString(graph) }}
       />
 
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+      <header className="border-b border-ink pb-4">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
           {dict.brand} · {dict.prices.title}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink sm:text-5xl">
+        <h1 className="mt-2 font-serif text-[2.5rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3rem]">
           {dict.prices.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{dict.prices.subtitle}</p>
+        <p className="mt-2 max-w-[62ch] font-serif text-[1.05rem] leading-[1.5] text-ink-soft">
+          {dict.prices.subtitle}
+        </p>
       </header>
 
       {visibleGroups.length > 1 && (
-        <nav aria-label={dict.prices.title} className="mt-6 flex flex-wrap gap-2">
+        <nav
+          aria-label={dict.prices.title}
+          className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-line pb-2"
+        >
           {visibleGroups.map((group) => (
             <a
               key={group.id}
               href={`#prices-${group.id}`}
-              className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent hover:text-accent"
+              className="border-b-2 border-transparent pb-1 font-sans text-[11px] uppercase tracking-[0.1em] text-muted transition hover:border-line-strong hover:text-ink"
             >
               {dict.prices.groups[group.id]}
             </a>
@@ -190,7 +195,7 @@ export default async function PricesPage({ params }: PageProps) {
       />
 
       {fx && (
-        <section className="mt-6 overflow-hidden rounded-2xl bg-ink p-6 text-paper sm:p-8">
+        <section className="mt-6 border-y-2 border-ink bg-ink px-5 py-6 text-paper sm:px-7">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/50">
@@ -240,24 +245,24 @@ export default async function PricesPage({ params }: PageProps) {
         </section>
       )}
 
-      <p className="mt-4 rounded-lg border border-line bg-paper-deep/50 px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+      <p className="mt-4 border-l-2 border-line-strong pl-3 text-[11.5px] leading-relaxed text-muted">
         {dict.prices.sample}
       </p>
 
-      <div className="mt-9 space-y-12">
+      <div className="mt-9 space-y-10">
         {visibleGroups.map((group) => {
           const items = grouped.get(group.id) ?? [];
           return (
             <section key={group.id} id={`prices-${group.id}`} className="scroll-mt-24">
-              <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-ink/15 pb-2">
-                <span className="font-serif text-xl font-semibold text-ink">
+              <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-ink pb-2">
+                <span className="font-serif text-[1.5rem] font-medium text-ink">
                   {dict.prices.groups[group.id]}
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+                <span className="font-sans text-[10.5px] uppercase tracking-[0.14em] text-muted">
                   {items.length} · {dict.prices.live}
                 </span>
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul>
                 {items.map((item, index) => {
                   const itemTrend = trend(item.change);
                   const values = item.history.map((point) => point.value);
@@ -265,87 +270,84 @@ export default async function PricesPage({ params }: PageProps) {
                   const high = values.length ? Math.max(...values) : item.latest.value;
                   const recent = [...item.history].slice(-5).reverse();
                   return (
-                    <Reveal key={item.metric} delay={(index % 3) * 70} className="h-full">
-                    <article className="card-lift flex h-full flex-col rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(23,18,14,0.05)]">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="text-[13px] font-semibold text-ink">
-                            {priceLabel(item.metric, item.label, locale)}
-                          </h3>
-                          <p className="mt-0.5 text-[10.5px] text-muted">
-                            {dict.prices.per} {item.unit}
+                    <Reveal key={item.metric} delay={(index % 3) * 60}>
+                      <li className="border-b border-line py-4">
+                        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_10rem_8rem] sm:items-baseline">
+                          <div>
+                            <h3 className="font-serif text-[1.12rem] leading-snug text-ink">
+                              {priceLabel(item.metric, item.label, locale)}
+                            </h3>
+                            <p className="mt-0.5 font-sans text-[10px] uppercase tracking-[0.1em] text-muted">
+                              {dict.prices.per} {item.unit}
+                            </p>
+                          </div>
+
+                          <p className="font-serif text-[1.35rem] leading-none tabular-nums text-ink">
+                            {formatPriceValue(item.latest.value, item.currency, locale)}
+                          </p>
+
+                          <p className={`text-[11.5px] font-medium tabular-nums ${itemTrend.tone}`}>
+                            <span aria-hidden="true">{itemTrend.symbol}</span>{" "}
+                            {item.change > 0 ? "+" : ""}
+                            {formatPriceValue(Math.abs(item.change), item.currency, locale).replace(
+                              ` ${item.currency}`,
+                              "",
+                            )}{" "}
+                            ({item.changePercent >= 0 ? "+" : ""}
+                            {item.changePercent.toFixed(2)}%)
                           </p>
                         </div>
-                        <span className={`text-lg font-semibold ${itemTrend.tone}`} aria-hidden="true">
-                          {itemTrend.symbol}
-                        </span>
-                      </div>
 
-                      <p className="mt-3 font-serif text-2xl font-semibold tabular-nums text-ink">
-                        {formatPriceValue(item.latest.value, item.currency, locale)}
-                      </p>
-                      <p className={`mt-0.5 text-[11.5px] font-medium ${itemTrend.tone}`}>
-                        {item.change > 0 ? "+" : ""}
-                        {formatPriceValue(Math.abs(item.change), item.currency, locale).replace(
-                          ` ${item.currency}`,
-                          "",
-                        )}{" "}
-                        ({item.changePercent >= 0 ? "+" : ""}
-                        {item.changePercent.toFixed(2)}%) {dict.prices.change}
-                      </p>
-
-                      <div className="mt-3">
-                        <Sparkline item={item} />
-                        <p className="mt-1 flex items-center justify-between text-[10px] tabular-nums text-muted">
-                          <span>
-                            {dict.prices.range}: {formatPriceValue(low, item.currency, locale)}
-                          </span>
-                          <span>{formatPriceValue(high, item.currency, locale)}</span>
-                        </p>
-                      </div>
-
-                      <div className="mt-3 border-t border-line pt-2.5">
-                        <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">
-                          {dict.prices.history}
-                        </p>
-                        <ul className="mt-1.5 space-y-1">
-                          {recent.map((point) => (
-                            <li
-                              key={`${item.metric}-${point.recordedAt.toISOString()}`}
-                              className="flex items-center justify-between text-[10.5px] tabular-nums"
-                            >
-                              <span className="text-muted">
-                                {new Intl.DateTimeFormat(htmlLang[locale], {
-                                  day: "2-digit",
-                                  month: "short",
-                                  timeZone: "UTC",
-                                }).format(point.recordedAt)}
+                        <div className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-end">
+                          <div>
+                            <div className="max-w-[18rem]">
+                              <Sparkline item={item} />
+                            </div>
+                            <p className="mt-1 flex max-w-[18rem] items-center justify-between font-sans text-[10px] tabular-nums text-muted">
+                              <span>
+                                {dict.prices.range}: {formatPriceValue(low, item.currency, locale)}
                               </span>
-                              <span className="text-ink-soft">
-                                {formatPriceValue(point.value, item.currency, locale)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                        {item.latest.source && (
-                          <p className="mt-2 text-[9.5px] text-muted">
-                            {dict.prices.source}: {item.latest.source}
-                          </p>
-                        )}
-                      </div>
-                    </article>
+                              <span>{formatPriceValue(high, item.currency, locale)}</span>
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="font-sans text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+                              {dict.prices.history}
+                            </p>
+                            <p className="mt-1 text-[10.5px] leading-relaxed tabular-nums text-muted">
+                              {recent.map((point, position) => (
+                                <span key={`${item.metric}-${point.recordedAt.toISOString()}`}>
+                                  {position > 0 && <span aria-hidden="true"> · </span>}
+                                  {new Intl.DateTimeFormat(htmlLang[locale], {
+                                    day: "2-digit",
+                                    month: "short",
+                                    timeZone: "UTC",
+                                  }).format(point.recordedAt)}{" "}
+                                  <span className="text-ink-soft">
+                                    {formatPriceValue(point.value, item.currency, locale)}
+                                  </span>
+                                </span>
+                              ))}
+                            </p>
+                            {item.latest.source && (
+                              <p className="mt-1.5 font-sans text-[9.5px] uppercase tracking-[0.08em] text-muted">
+                                {dict.prices.source}: {item.latest.source}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </li>
                     </Reveal>
                   );
                 })}
-              </div>
+              </ul>
             </section>
           );
         })}
 
         {series.length === 0 && (
-          <p className="rounded-xl border border-dashed border-line px-4 py-12 text-center text-sm text-muted">
-            {dict.prices.empty}
-          </p>
+          <p className="border-t border-line py-6 text-[12.5px] text-muted">{dict.prices.empty}</p>
         )}
       </div>
 

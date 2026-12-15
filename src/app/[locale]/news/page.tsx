@@ -90,14 +90,14 @@ export default async function NewsPage({ params, searchParams }: PageProps) {
     <div className="wrap max-w-4xl py-10 lg:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(collectionGraph) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }} />
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+      <header className="border-b border-ink pb-4">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
           {dict.nav.news}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink sm:text-5xl">
+        <h1 className="mt-2 font-serif text-[2.5rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3rem]">
           {topic ? topic.name : dict.ui.latest}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="mt-2 max-w-[62ch] font-serif text-[1.05rem] leading-[1.5] text-ink-soft">
           {topic?.blurb ??
             (locale === "ne"
               ? "ताजा समाचार र सम्पादकका छनोटहरू।"
@@ -107,7 +107,7 @@ export default async function NewsPage({ params, searchParams }: PageProps) {
         </p>
       </header>
 
-      <div className="mt-7">
+      <div className="mt-4 border-b border-line pb-2">
         <TopicPills
           topics={topics}
           locale={locale}

@@ -1,62 +1,55 @@
 import Link from "next/link";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getTopics } from "@/lib/articles";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
 import { siteUrl } from "@/lib/format";
+import { sections, sectionPath } from "@/lib/sections";
 
-function BridgeArc({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 720 120" fill="none" aria-hidden="true" className={className}>
-      <path d="M40 110 C 220 20, 500 20, 680 110" stroke="currentColor" strokeWidth="2" />
-      <path d="M180 86 V110 M360 64 V110 M540 86 V110" stroke="currentColor" strokeWidth="2" />
-      <circle cx="360" cy="38" r="7" fill="currentColor" stroke="none" />
-      <path d="M0 110 H720" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
-
+/**
+ * The colophon. Rules, small caps and links — the part of a newspaper that
+ * tells you who makes it and where the rest of it is.
+ */
 export default async function Footer({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
-  const topics = await getTopics(locale);
   const year = new Date().getFullYear();
 
-  const linkClass =
-    "inline-block text-paper/70 transition duration-200 hover:translate-x-1 hover:text-white";
-  const headingClass = "font-sans text-[10px] font-extrabold uppercase tracking-[0.24em] text-paper/40";
+  const linkClass = "text-[13px] text-ink-soft transition hover:text-accent";
+  const headingClass =
+    "font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-muted";
+
+  const deskLinks = [
+    { href: `/${locale}/news`, label: dict.nav.news },
+    { href: `/${locale}/calendar`, label: dict.nav.calendar },
+    { href: `/${locale}/prices`, label: dict.nav.prices },
+    { href: `/${locale}/topics`, label: dict.nav.topics },
+    { href: `/${locale}/search`, label: dict.nav.search },
+    { href: `/${locale}/about`, label: dict.nav.about },
+  ];
 
   return (
-    <footer className="relative mt-24 overflow-hidden bg-night text-paper">
-      <div className="h-[3px] bg-accent" aria-hidden="true" />
-      <BridgeArc className="pointer-events-none absolute left-1/2 top-10 w-[min(90vw,720px)] -translate-x-1/2 text-paper/[0.07]" />
-
-      <div className="wrap relative grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+    <footer className="mt-16 border-t-2 border-ink bg-paper">
+      <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
         <div>
-          <Link href={`/${locale}`} className="flex items-baseline gap-2.5">
-            <span className="font-serif text-4xl font-black tracking-tight text-paper">{dict.brand}</span>
-            <span lang="ne" className="font-serif text-xl font-bold text-[#e0656b]">
+          <Link href={`/${locale}`} className="flex items-baseline gap-2" aria-label={dict.brand}>
+            <span className="font-serif text-[1.9rem] font-semibold leading-none tracking-[-0.015em] text-ink">
+              {dict.brand}
+            </span>
+            <span lang="ne" className="font-serif text-base text-accent">
               {dict.brandNative}
             </span>
           </Link>
-          <p className="mt-4 max-w-xs font-serif text-lg italic leading-snug text-paper/85">
+          <p className="mt-3 max-w-[34ch] font-serif text-[15px] leading-snug text-ink-soft">
             {dict.tagline}
           </p>
-          <p className="mt-3 max-w-xs text-xs leading-relaxed text-paper/45">{dict.footer.note}</p>
+          <p className="mt-3 max-w-[38ch] text-[11.5px] leading-relaxed text-muted">{dict.footer.note}</p>
         </div>
 
-        <nav aria-label="Footer">
+        <nav aria-label="Footer sections">
           <h2 className={headingClass}>{dict.footer.sections}</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {[
-              { href: `/${locale}/news`, label: dict.nav.news },
-              { href: `/${locale}/calendar`, label: dict.nav.calendar },
-              { href: `/${locale}/prices`, label: dict.nav.prices },
-              { href: `/${locale}/topics`, label: dict.nav.topics },
-              { href: `/${locale}/search`, label: dict.nav.search },
-              { href: `/${locale}/about`, label: dict.nav.about },
-            ].map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
-                  {item.label}
+          <ul className="mt-3 space-y-1.5">
+            {sections.map((section) => (
+              <li key={section.slug}>
+                <Link href={sectionPath(locale, section.slug)} className={linkClass}>
+                  {section.name[locale]}
                 </Link>
               </li>
             ))}
@@ -64,17 +57,12 @@ export default async function Footer({ locale }: { locale: Locale }) {
         </nav>
 
         <div>
-          <h2 className={headingClass}>{dict.footer.languages}</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {locales.map((option) => (
-              <li key={option}>
-                <Link
-                  href={`/${option}`}
-                  hrefLang={option}
-                  className={`${linkClass} ${option === locale ? "font-bold text-white" : ""}`}
-                >
-                  {localeNames[option]}
-                  {option === locale && <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" aria-hidden="true" />}
+          <h2 className={headingClass}>{dict.footer.about}</h2>
+          <ul className="mt-3 space-y-1.5">
+            {deskLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
                 </Link>
               </li>
             ))}
@@ -82,39 +70,43 @@ export default async function Footer({ locale }: { locale: Locale }) {
         </div>
 
         <div>
-          <h2 className={headingClass}>{dict.footer.about}</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {topics.slice(0, 5).map((topic) => (
-              <li key={topic.slug}>
-                <Link href={`/${locale}/topics/${topic.slug}`} className={linkClass}>
-                  {topic.name}
+          <h2 className={headingClass}>{dict.footer.languages}</h2>
+          <ul className="mt-3 space-y-1.5">
+            {locales.map((option) => (
+              <li key={option}>
+                <Link
+                  href={`/${option}`}
+                  hrefLang={option}
+                  className={`${linkClass} ${option === locale ? "font-semibold text-ink" : ""}`}
+                >
+                  {localeNames[option]}
+                  {option === locale && (
+                    <span
+                      className="ml-2 inline-block h-1 w-1 bg-accent align-middle"
+                      aria-hidden="true"
+                    />
+                  )}
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-xs leading-relaxed text-paper/45">
-            <a href="mailto:editorial@setu.news" className="font-semibold text-paper/70 transition hover:text-white">
+          <p className="mt-4 text-[11.5px] leading-relaxed text-muted">
+            <a
+              href="mailto:editorial@setu.news"
+              className="text-ink-soft underline decoration-line underline-offset-2 transition hover:text-accent"
+            >
               editorial@setu.news
             </a>
           </p>
         </div>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative select-none text-center font-serif text-[22vw] font-black leading-[0.62] text-paper/[0.045]"
-      >
-        <span className="translate-y-[30%] whitespace-nowrap">
-          {dict.brand} {dict.brandNative}
-        </span>
-      </div>
-
-      <div className="relative border-t border-white/10 bg-night">
-        <div className="wrap flex flex-col items-start justify-between gap-2 py-5 font-sans text-[11px] text-paper/45 sm:flex-row sm:items-center">
+      <div className="border-t border-line">
+        <div className="wrap flex flex-col items-start justify-between gap-2 py-4 font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted sm:flex-row sm:items-center">
           <p>
             © {year} {dict.brand}. {dict.footer.rights}
           </p>
-          <p className="font-bold uppercase tracking-[0.18em]">{new URL(siteUrl()).host}</p>
+          <p className="tabular-nums">{new URL(siteUrl()).host}</p>
         </div>
       </div>
     </footer>

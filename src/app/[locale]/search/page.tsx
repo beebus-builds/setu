@@ -25,6 +25,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const filterClass = (active: boolean) =>
+  `shrink-0 whitespace-nowrap border-b-2 pb-1 font-sans text-[11px] uppercase tracking-[0.1em] transition ${
+    active
+      ? "border-accent font-semibold text-accent"
+      : "border-transparent text-muted hover:border-line-strong hover:text-ink"
+  }`;
+
 export default async function SearchPage({ params, searchParams }: PageProps) {
   const [{ locale: raw }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(raw)) notFound();
@@ -40,45 +47,47 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
   ]);
   const suggestions = q && allResults.length === 0 ? await suggestSearchTerm(q, locale) : [];
 
-  const resultTopics = [...new Map(allResults.flatMap((hit) => (hit.topic ? [[hit.topic.slug, hit.topic.name] as const] : []))).entries()];
+  const resultTopics = [
+    ...new Map(
+      allResults.flatMap((hit) => (hit.topic ? [[hit.topic.slug, hit.topic.name] as const] : [])),
+    ).entries(),
+  ];
   const results = activeTopic ? allResults.filter((hit) => hit.topic?.slug === activeTopic) : allResults;
 
   const popularLabel =
     locale === "ne" ? "अहिले लोकप्रिय" : locale === "de" ? "Gerade beliebt" : "Popular right now";
   const didYouMeanLabel =
-    locale === "ne" ? "के तपाईंले खोज्नुभयो?" : locale === "de" ? "Meinten Sie?" : "Did you mean?";
+    locale === "ne" ? "के तपाईंको मतलब" : locale === "de" ? "Meinten Sie?" : "Did you mean?";
 
   return (
-    <div className="wrap max-w-3xl py-10 lg:py-12">
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+    <div className="wrap max-w-3xl py-8 lg:py-10">
+      <header className="border-b border-ink pb-4">
+        <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent">
           {dict.nav.search}
         </p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold text-ink">{dict.search.title}</h1>
+        <h1 className="mt-2 font-serif text-[2.4rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink">
+          {dict.search.title}
+        </h1>
       </header>
 
-      <div className="mt-6">
+      <div className="mt-5">
         <SearchForm locale={locale} dict={dict} defaultValue={q} />
       </div>
 
-      <div className="mt-8">
+      <div className="mt-7">
         {q ? (
           results.length > 0 ? (
             <>
-              <p className="mb-2 text-xs text-muted" role="status">
+              <p className="mb-3 border-b border-line pb-2 font-sans text-[11px] uppercase tracking-[0.1em] text-muted" role="status">
                 {results.length} · {dict.ui.resultsFor} “{q}”
               </p>
 
               {resultTopics.length > 1 && (
-                <div className="mb-4 flex flex-wrap gap-1.5" aria-label={dict.nav.topics}>
+                <div className="no-scrollbar mb-4 flex gap-5 overflow-x-auto" aria-label={dict.nav.topics}>
                   <Link
                     href={`/${locale}/search?q=${encodeURIComponent(q)}`}
                     aria-current={!activeTopic ? "true" : undefined}
-                    className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-[11.5px] font-medium transition active:scale-[.98] ${
-                      !activeTopic
-                        ? "border-ink bg-ink text-paper"
-                        : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
-                    }`}
+                    className={filterClass(!activeTopic)}
                   >
                     {dict.ui.allNews}
                   </Link>
@@ -87,11 +96,7 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
                       key={slug}
                       href={`/${locale}/search?q=${encodeURIComponent(q)}&topic=${encodeURIComponent(slug)}`}
                       aria-current={activeTopic === slug ? "true" : undefined}
-                      className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-[11.5px] font-medium transition active:scale-[.98] ${
-                        activeTopic === slug
-                          ? "border-ink bg-ink text-paper"
-                          : "border-line bg-surface text-ink-soft hover:border-accent hover:text-accent"
-                      }`}
+                      className={filterClass(activeTopic === slug)}
                     >
                       {name}
                     </Link>
@@ -100,7 +105,7 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
               )}
 
               {results.map((hit, index) => (
-                <Reveal key={hit.id} delay={Math.min(index, 6) * 50}>
+                <Reveal key={hit.id} delay={Math.min(index, 6) * 40}>
                   <SearchResultCard hit={hit} query={q} locale={locale} dict={dict} />
                 </Reveal>
               ))}
@@ -109,13 +114,13 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
             <>
               <EmptyState title={dict.ui.noResults} locale={locale} />
               {suggestions.length > 0 && (
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
+                <div className="mt-4 flex flex-wrap items-baseline gap-3 text-[13px] text-muted">
                   <span>{didYouMeanLabel}</span>
                   {suggestions.map((suggestion) => (
                     <Link
                       key={suggestion}
                       href={`/${locale}/search?q=${encodeURIComponent(suggestion)}`}
-                      className="inline-flex min-h-9 items-center rounded-full border border-accent/30 bg-accent/5 px-3.5 font-semibold text-accent transition hover:bg-accent hover:text-white active:scale-[.98]"
+                      className="border-b border-accent pb-0.5 font-semibold text-accent transition hover:text-accent-dark"
                     >
                       {suggestion}
                     </Link>
@@ -129,22 +134,23 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
           )
         ) : (
           <>
-            <p className="rounded-xl border border-dashed border-line bg-surface/60 px-5 py-10 text-center text-sm text-muted">
-              {dict.search.empty}
-            </p>
+            <p className="max-w-[56ch] text-[13.5px] leading-relaxed text-muted">{dict.search.empty}</p>
             {topics.length > 0 && (
-              <div className="mt-8">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+              <div className="mt-8 border-t border-ink pt-3">
+                <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
                   {dict.ui.browseTopics}
                 </h2>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-2 grid gap-x-8 sm:grid-cols-2">
                   {topics.map((topic) => (
                     <Link
                       key={topic.slug}
                       href={`/${locale}/topics/${topic.slug}`}
-                      className="inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-[12.5px] font-medium text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
+                      className="flex items-baseline justify-between gap-4 border-b border-line py-2 text-[13.5px] text-ink-soft transition hover:text-accent"
                     >
-                      {topic.name}
+                      <span>{topic.name}</span>
+                      <span className="font-sans text-[10.5px] tabular-nums text-muted">
+                        {topic.articleCount}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -162,14 +168,14 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
 
 function TagChips({ tags, locale, label }: { tags: string[]; locale: string; label: string }) {
   return (
-    <div className="mt-8">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-8 border-t border-line pt-3">
+      <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</h2>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
         {tags.map((tag) => (
           <Link
             key={tag}
             href={`/${locale}/search?q=${encodeURIComponent(tag)}`}
-            className="inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-[12.5px] font-medium text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
+            className="text-[13px] text-ink-soft underline decoration-line underline-offset-2 transition hover:text-accent hover:decoration-accent"
           >
             #{tag}
           </Link>

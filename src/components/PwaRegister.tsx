@@ -73,7 +73,7 @@ export default function PwaRegister({
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 z-50 rounded-xl border border-line bg-surface p-3 shadow-xl shadow-black/10 sm:left-auto sm:w-80"
+      className="fixed bottom-4 left-4 right-4 z-50 border border-line bg-surface p-3 sm:left-auto sm:w-80"
       role="status"
       aria-live="polite"
     >
@@ -87,7 +87,7 @@ export default function PwaRegister({
           type="button"
           onClick={dismiss}
           aria-label={dismissLabel}
-          className="rounded-full p-1 text-muted transition hover:bg-paper-deep hover:text-ink"
+          className="p-1 text-muted transition hover:bg-paper-deep hover:text-ink"
         >
           ×
         </button>
@@ -96,14 +96,14 @@ export default function PwaRegister({
         <button
           type="button"
           onClick={install}
-          className="flex-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-accent-dark"
+          className="flex-1 bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-accent-dark"
         >
           {installLabel}
         </button>
         <button
           type="button"
           onClick={dismiss}
-          className="rounded-full border border-line px-3 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent"
+          className="border border-line px-3 py-1.5 text-[12px] font-medium text-ink-soft transition hover:border-accent"
         >
           {dismissLabel}
         </button>

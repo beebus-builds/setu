@@ -104,8 +104,7 @@ export function renderMarkdown(markdown: string): string {
   return html.join("\n");
 }
 
-/** Strip Markdown for meta descriptions and excerpt previews. */
-export function toPlainText(markdown: string, maxLength = 200) {
+/** Strip Markdown for meta descriptions and excerpt previews. */export function toPlainText(markdown: string, maxLength = 200) {
   const text = markdown
     .replace(/[#>*_`]/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -118,4 +117,26 @@ export function toPlainText(markdown: string, maxLength = 200) {
 export function readingMinutes(markdown: string) {
   const words = markdown.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
+}
+
+/**
+ * Sources the newsroom lists at the foot of a story.
+ *
+ * Editors end a body with a heading — "Sources", "स्रोत" or "Quellen" — and a
+ * list of references. We lift that block out of the body so the article page
+ * can set it as its own ruled section instead of a second H2 in the prose.
+ */
+const SOURCE_HEADINGS = /^#{1,3}\s+(sources?|references?|स्रोत(?:हरू)?|quellen|belege)\s*:?\s*$/i;
+
+export function splitSources(markdown: string): { body: string; sources: string } {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    if (!SOURCE_HEADINGS.test(lines[index].trim())) continue;
+    const sources = lines.slice(index + 1).join("\n").trim();
+    if (!sources) continue;
+    return { body: lines.slice(0, index).join("\n").trim(), sources };
+  }
+
+  return { body: markdown, sources: "" };
 }

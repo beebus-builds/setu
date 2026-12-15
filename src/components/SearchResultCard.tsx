@@ -45,28 +45,28 @@ export default function SearchResultCard({
       <div className="min-w-0">
         {hit.topic && (
           <Link
-            href={`/${locale}/topics/${hit.topic.slug}`}
-            className="font-sans text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-accent transition hover:text-accent-dark"
+            href={`/${locale}/section/${hit.topic.slug}`}
+            className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.15em] text-accent transition hover:text-accent-dark"
           >
             {hit.topic.name}
           </Link>
         )}
-        <h3 className="mt-1.5 font-serif text-xl font-semibold leading-snug text-ink">
-          <Link href={href} className="title-link transition hover:text-accent">
+        <h3 className="mt-1.5 font-serif text-[1.35rem] font-medium leading-[1.25] text-ink">
+          <Link href={href} className="title-link transition-colors hover:text-accent">
             <Highlighted segments={highlightSegments(hit.title, query)} />
           </Link>
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
+        <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-muted">
           <Highlighted segments={highlightSegments(snippet, query)} />
         </p>
 
         {hit.matchedTerms.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
             {hit.matchedTerms.map((term) => (
               <Link
                 key={term}
                 href={`/${locale}/search?q=${encodeURIComponent(term)}`}
-                className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft transition hover:border-accent hover:text-accent active:scale-95"
+                className="text-[11.5px] text-muted underline decoration-line underline-offset-2 transition hover:text-accent hover:decoration-accent"
               >
                 {term}
               </Link>
@@ -74,7 +74,7 @@ export default function SearchResultCard({
           </div>
         )}
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-muted">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[11px] uppercase tracking-[0.09em] text-muted">
           <span>{formatDate(hit.publishedAt, locale, "short")}</span>
           <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">

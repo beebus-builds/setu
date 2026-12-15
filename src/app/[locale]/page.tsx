@@ -14,6 +14,7 @@ import { bikramSambat, getUpcomingEvents } from "@/lib/calendar";
 import { getWeather, weatherIcon, weatherKind, weatherLabel } from "@/lib/weather";
 import { formatPriceValue, getLatestPrice, priceLabel } from "@/lib/prices";
 import MarketTicker from "@/components/MarketTicker";
+import { sections, sectionPath, cultureThemes } from "@/lib/sections";
 
 export const revalidate = 3600;
 
@@ -35,11 +36,68 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** Copy that belongs to the front page itself, kept out of the shared dictionary. */
+function frontPageCopy(locale: string) {
+  if (locale === "ne") {
+    return {
+      desks: "विभागहरू",
+      desksNote: "पत्रिकाका दस डेस्क — संसारदेखि नेपालसम्म।",
+      culture: "संस्कृति र सम्पदा",
+      cultureNote:
+        "चाडपर्व, सम्पदा, भाषा, शिल्प, खानपान र कला — नेपाली जीवनका दीर्घकालीन कथा।",
+      cultureCta: "संस्कृति डेस्क खोल्नुहोस्",
+      almanac: "पात्रो",
+      openDesk: "डेस्क खुला छ",
+      frontPage: "आजको मुखपृष्ठ",
+      latestLabel: "ताजा",
+      noStories: "यो डेस्कमा पहिलो रिपोर्ट तयार हुँदैछ।",
+      standards: "सम्पादकीय मानक",
+      readDesk: "डेस्क हेर्नुहोस्",
+      stories: "रिपोर्ट",
+    };
+  }
+  if (locale === "de") {
+    return {
+      desks: "Ressorts",
+      desksNote: "Zehn Ressorts — von der Welt bis Nepal.",
+      culture: "Kultur & Erbe",
+      cultureNote:
+        "Feste, Erbe, Sprachen, Handwerk, Essen und Künste — die langen Geschichten des nepalesischen Lebens.",
+      cultureCta: "Zum Kultur-Ressort",
+      almanac: "Almanach",
+      openDesk: "Ressort geöffnet",
+      frontPage: "Die Titelseite",
+      latestLabel: "Aktuell",
+      noStories: "Der erste Bericht aus diesem Ressort ist in Arbeit.",
+      standards: "Redaktionelle Standards",
+      readDesk: "Ressort öffnen",
+      stories: "Beiträge",
+    };
+  }
+  return {
+    desks: "The desks",
+    desksNote: "Ten desks, from the world to Nepal.",
+    culture: "Culture & Heritage",
+    cultureNote:
+      "Festivals, heritage, language, craft, food and the arts — the long stories of Nepali life.",
+    cultureCta: "Open the Culture desk",
+    almanac: "Almanac",
+    openDesk: "Desk open",
+    frontPage: "The front page",
+    latestLabel: "Latest",
+    noStories: "The first report from this desk is being prepared.",
+    standards: "Editorial standards",
+    readDesk: "Open desk",
+    stories: "stories",
+  };
+}
+
 export default async function HomePage({ params }: PageProps) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw;
   const dict = getDictionary(locale);
+  const copy = frontPageCopy(locale);
 
   const [featured, latest, topics, upcoming, weather, fxPrice, goldPrice] = await Promise.all([
     getFeaturedArticle(locale),
@@ -85,9 +143,17 @@ export default async function HomePage({ params }: PageProps) {
               : `in ${daysUntilNext} days`;
 
   const rest = latest.filter((article) => article.id !== featured?.id);
-  const aside = rest.slice(0, 4);
-  const picks = rest.slice(4, 7);
-  const more = rest.slice(7, 11);
+  const supporting = rest.slice(0, 4);
+  const more = rest.slice(4, 10);
+
+  // A live strip, only when there is genuinely a story filed in the last
+  // eight hours. No filler, no invented "breaking" labels.
+  const freshest = latest[0];
+  const isFresh =
+    freshest !== undefined &&
+    Date.now() - new Date(freshest.publishedAt).getTime() < 8 * 60 * 60 * 1000;
+
+  const counts = new Map(topics.map((topic) => [topic.slug, topic.articleCount]));
 
   const collectionGraph = {
     "@context": "https://schema.org",
@@ -118,17 +184,48 @@ export default async function HomePage({ params }: PageProps) {
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(collectionGraph) }} />
       <MarketTicker locale={locale} />
-      <section className="wrap py-8 lg:py-12">
-        {featured ? (
-          <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
-            <div>
-              <ArticleCard article={featured} locale={locale} dict={dict} variant="hero" />
-            </div>
 
-            <aside className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <SectionHeading label={dict.ui.latest} href={`/${locale}/news`} linkLabel={dict.ui.viewAll} />
-              <div>
-                {aside.map((article, index) => (
+      {/* Latest strip — real stories only, and only when one is actually new. */}
+      {isFresh && freshest && (
+        <div className="border-b border-line bg-paper-deep/60">
+          <div className="wrap flex items-baseline gap-3 overflow-hidden py-2">
+            <span className="shrink-0 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+              {copy.latestLabel}
+            </span>
+            <Link
+              href={`/${locale}/news/${freshest.slug}`}
+              className="truncate font-serif text-[15px] text-ink transition hover:text-accent"
+            >
+              {freshest.title}
+            </Link>
+            <span className="ml-auto shrink-0 font-sans text-[10.5px] tabular-nums text-muted">
+              {formatDate(freshest.publishedAt, locale, "short")}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Front page lead */}
+      <section className="wrap pt-7 pb-10 lg:pt-10" aria-label={copy.frontPage}>
+        {featured ? (
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:gap-0">
+            <div className="lg:pr-8">
+              <ArticleCard
+                article={featured}
+                locale={locale}
+                dict={dict}
+                variant="hero"
+                headingLevel="h1"
+              />
+            </div>
+            <aside className="border-t border-ink pt-3 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+              <SectionHeading
+                label={dict.ui.latest}
+                href={`/${locale}/news`}
+                linkLabel={dict.ui.viewAll}
+              />
+              {supporting.length > 0 ? (
+                supporting.map((article, index) => (
                   <ArticleCard
                     key={article.id}
                     article={article}
@@ -137,93 +234,188 @@ export default async function HomePage({ params }: PageProps) {
                     variant="compact"
                     rank={index + 1}
                   />
-                ))}
-              </div>
+                ))
+              ) : (
+                <p className="py-4 text-[13px] leading-relaxed text-muted">{copy.noStories}</p>
+              )}
             </aside>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
-              {dict.brand} · {dict.ui.latest}
-            </p>
-            <h2 className="mx-auto mt-3 max-w-xl font-serif text-3xl font-semibold leading-tight text-ink">
-              {locale === "ne"
-                ? "लाइभ डेस्क खुला छन् — नयाँ रिपोर्टिङ छिट्टै आउँदै छ।"
-                : locale === "de"
-                  ? "Die Live-Desks sind offen — neue Berichte folgen in Kürze."
-                  : "The live desks are open — new reporting is on its way."}
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-              {locale === "ne"
-                ? "पात्रो, मौसम र मूल्यहरू अहिले नै हेर्नुहोस्।"
-                : locale === "de"
-                  ? "Kalender, Wetter und Preise sind jetzt verfügbar."
-                  : "Calendar, weather and prices are available now."}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <Link
-                href={`/${locale}/calendar`}
-                className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[12px] font-semibold text-paper transition hover:bg-accent active:scale-[.98]"
-              >
-                {dict.calendar.title}
-              </Link>
-              <Link
-                href={`/${locale}/prices`}
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
-              >
-                {dict.prices.title}
-              </Link>
-              <Link
-                href={`/${locale}/news`}
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-[12px] font-semibold text-ink-soft transition hover:border-accent hover:text-accent active:scale-[.98]"
-              >
-                {dict.nav.news}
-              </Link>
+          <div className="grid gap-8 border-b border-line pb-10 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:gap-0">
+            <div className="lg:pr-8">
+              <p className="kicker">{copy.frontPage}</p>
+              <h1 className="mt-3 max-w-[18ch] font-serif text-[2.6rem] font-medium leading-[1.02] tracking-[-0.02em] text-ink sm:text-[3.4rem]">
+                {locale === "ne"
+                  ? "समाचार कक्ष खुला छ।"
+                  : locale === "de"
+                    ? "Die Redaktion ist offen."
+                    : "The desks are open."}
+              </h1>
+              <p className="mt-4 max-w-[54ch] font-serif text-[1.18rem] leading-[1.5] text-ink-soft">
+                {locale === "ne"
+                  ? "पहिलो रिपोर्ट सम्पादनमा छ। त्यतिन्जेल पात्रो, मौसम र बजार हेर्नुहोस् — वा कुनै पनि डेस्क खोलेर हेर्नुहोस्।"
+                  : locale === "de"
+                    ? "Der erste Bericht ist in der Redaktion. Bis dahin: Kalender, Wetter und Märkte — oder ein Blick in eines der Ressorts."
+                    : "The first report is in editing. Until then: the calendar, the weather and the markets — or open any desk below."}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3 font-sans text-[11.5px] uppercase tracking-[0.1em]">
+                <Link href={`/${locale}/news`} className="text-accent transition hover:text-accent-dark">
+                  {dict.ui.allNews} →
+                </Link>
+                <Link href={`/${locale}/calendar`} className="text-ink-soft transition hover:text-accent">
+                  {dict.calendar.title}
+                </Link>
+                <Link href={`/${locale}/prices`} className="text-ink-soft transition hover:text-accent">
+                  {dict.prices.title}
+                </Link>
+              </div>
             </div>
+            <aside className="border-t border-ink pt-3 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+              <SectionHeading label={copy.desks} />
+              <ul>
+                {sections.slice(0, 6).map((section) => (
+                  <li key={section.slug} className="border-b border-line py-2.5 last:border-b-0">
+                    <Link
+                      href={sectionPath(locale, section.slug)}
+                      className="flex items-baseline justify-between gap-3 font-serif text-[1.05rem] text-ink transition hover:text-accent"
+                    >
+                      <span>{section.name[locale]}</span>
+                      <span className="font-sans text-[10.5px] tabular-nums text-muted">
+                        {counts.get(section.topic) ?? 0}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
           </div>
         )}
       </section>
 
-      <section className="wrap pb-10" aria-label={dict.calendar.title}>
-        <SectionHeading label={dict.prices.live} href={`/${locale}/prices`} linkLabel={dict.ui.viewAll} />
-        <Reveal>
-          <div className="grid gap-3 md:grid-cols-3">
+      {/* The desks — a typographic index of the paper. */}
+      <section className="wrap pb-12" aria-label={copy.desks}>
+        <SectionHeading
+          label={copy.desks}
+          href={`/${locale}/news`}
+          linkLabel={dict.ui.allNews}
+        />
+        <p className="-mt-2 mb-6 max-w-[60ch] text-[13.5px] leading-relaxed text-muted">{copy.desksNote}</p>
+        <div className="grid gap-x-10 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => (
+            <Link
+              key={section.slug}
+              href={sectionPath(locale, section.slug)}
+              className="group flex items-baseline justify-between gap-4 border-b border-line py-3 transition-colors hover:border-ink"
+            >
+              <span className="min-w-0">
+                <span className="font-serif text-[1.2rem] text-ink transition-colors group-hover:text-accent">
+                  {section.name[locale]}
+                </span>
+                <span className="mt-0.5 block truncate text-[12px] text-muted">{section.blurb[locale]}</span>
+              </span>
+              <span className="shrink-0 font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
+                {counts.get(section.topic) ?? 0}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Culture & Heritage — the paper's own room, in heritage colours. */}
+      <section className="border-y border-line bg-paper-deep/50" aria-label={copy.culture}>
+        <div className="wrap grid gap-8 py-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
+          <div>
+            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-heritage-madder">
+              {copy.culture}
+            </p>
+            <h2 className="mt-2 font-serif text-[2rem] font-medium leading-[1.08] text-ink sm:text-[2.4rem]">
+              <Link href={`/${locale}/culture`} className="transition-colors hover:text-heritage-madder">
+                {locale === "ne"
+                  ? "जीवित सम्पदाका कथा"
+                  : locale === "de"
+                    ? "Geschichten eines lebendigen Erbes"
+                    : "Stories of a living heritage"}
+              </Link>
+            </h2>
+            <p className="mt-3 max-w-[42ch] text-[13.5px] leading-relaxed text-ink-soft">{copy.cultureNote}</p>
+            <Link
+              href={`/${locale}/culture`}
+              className="mt-4 inline-block border-b border-heritage-madder pb-0.5 font-sans text-[11.5px] uppercase tracking-[0.1em] text-heritage-madder transition hover:text-accent"
+            >
+              {copy.cultureCta} →
+            </Link>
+          </div>
+          <ul className="grid gap-x-8 gap-y-0 sm:grid-cols-2">
+            {cultureThemes.map((theme) => (
+              <li key={theme.slug} className="border-b border-line py-2.5">
+                <Link
+                  href={`/${locale}/culture#${theme.slug}`}
+                  className="group flex items-baseline justify-between gap-3"
+                >
+                  <span className="font-serif text-[1.02rem] text-ink transition-colors group-hover:text-heritage-madder">
+                    {theme.name[locale]}
+                  </span>
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 bg-heritage-turmeric/70"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* More stories, as a two-column reading list. */}
+      {more.length > 0 && (
+        <section className="wrap py-10" aria-label={dict.ui.moreStories}>
+          <SectionHeading label={dict.ui.moreStories} href={`/${locale}/news`} linkLabel={dict.ui.allNews} />
+          <div className="grid gap-x-10 sm:grid-cols-2">
+            {more.map((article) => (
+              <Reveal key={article.id}>
+                <ArticleCard article={article} locale={locale} dict={dict} variant="list" />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Almanac — calendar, weather and markets, set as a newspaper column. */}
+      <section className="wrap pb-12" aria-label={copy.almanac}>
+        <SectionHeading label={copy.almanac} href={`/${locale}/calendar`} linkLabel={dict.ui.viewAll} />
+        <div className="grid gap-8 sm:grid-cols-3 sm:gap-0">
           <Link
             href={`/${locale}/calendar`}
-            className="card-lift group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
+            className="group sm:pr-6"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p className="kicker text-muted">
               {dict.calendar.title} · {dict.calendar.upcoming}
             </p>
             {nextEvent ? (
               <>
-                <p className="mt-2 font-serif text-[17px] font-semibold leading-snug text-ink group-hover:text-accent">
+                <p className="mt-1.5 font-serif text-[1.15rem] leading-snug text-ink transition-colors group-hover:text-accent">
                   {nextEvent.title}
                 </p>
-                <p className="mt-1 text-[11px] tabular-nums text-muted">
+                <p className="mt-1 font-sans text-[11px] tabular-nums text-muted">
                   {formatDate(new Date(`${nextEvent.dateKey}T12:00:00.000Z`), locale)}
                   {countdownLabel ? ` · ${countdownLabel}` : ""}
                 </p>
               </>
             ) : (
-              <p className="mt-2 text-[12px] text-muted">{dict.calendar.noEvents}</p>
+              <p className="mt-1.5 text-[12px] text-muted">{dict.calendar.noEvents}</p>
             )}
-            <p className="mt-3 border-t border-line pt-2 text-[11px] text-muted">
-              {dict.calendar.bs}: <span lang={locale === "ne" ? "ne" : undefined}>{bsToday.long}</span>
+            <p className="mt-2 border-t border-line pt-1.5 font-sans text-[11px] text-muted">
+              {dict.calendar.bs}:{" "}
+              <span lang={locale === "ne" ? "ne" : undefined}>{bsToday.long}</span>
             </p>
           </Link>
 
-          <Link
-            href={`/${locale}/calendar`}
-            className="card-lift group rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40"
-          >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-              {dict.weather.title}
-            </p>
+          <Link href={`/${locale}/calendar`} className="group sm:col-rule sm:px-6">
+            <p className="kicker text-muted">{dict.weather.title}</p>
             {weather ? (
-              <div className="mt-2 space-y-2">
-                {weather.slice(0, 2).map((city) => (
-                  <p key={city.city} className="flex items-center justify-between gap-2 text-[12px]">
+              <div className="mt-1.5 space-y-1">
+                {weather.slice(0, 3).map((city) => (
+                  <p key={city.city} className="flex items-baseline justify-between gap-2 text-[12px]">
                     <span className="text-ink-soft">{city.city}</span>
                     <span className="tabular-nums text-ink">
                       <span aria-hidden="true">{weatherIcon[weatherKind(city.code)]}</span>{" "}
@@ -236,164 +428,62 @@ export default async function HomePage({ params }: PageProps) {
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[12px] text-muted">{dict.weather.unavailable}</p>
+              <p className="mt-1.5 text-[12px] text-muted">{dict.weather.unavailable}</p>
             )}
-            <p className="mt-3 border-t border-line pt-2 text-[11px] font-medium text-accent">
+            <p className="mt-2 border-t border-line pt-1.5 font-sans text-[11px] uppercase tracking-[0.1em] text-accent">
               {dict.weather.forecast} →
             </p>
           </Link>
 
-          <Link
-            href={`/${locale}/prices`}
-            className="card-lift group rounded-xl bg-ink p-4 text-paper transition hover:bg-accent-dark"
-          >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-paper/50">
-              {dict.prices.title}
-            </p>
+          <Link href={`/${locale}/prices`} className="group sm:col-rule sm:pl-6">
+            <p className="kicker text-muted">{dict.prices.title}</p>
             {fxPrice ? (
-              <div className="mt-2 space-y-2">
+              <div className="mt-1.5 space-y-1">
                 <p className="flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] text-paper/60">{dict.prices.fx}</span>
-                  <span className="font-serif text-xl font-semibold tabular-nums">
+                  <span className="text-[11.5px] text-muted">{dict.prices.fx}</span>
+                  <span className="font-serif text-[1.15rem] tabular-nums text-ink">
                     {formatPriceValue(fxPrice.value, fxPrice.currency, locale)}
                   </span>
                 </p>
                 {goldPrice && (
                   <p className="flex items-baseline justify-between gap-2">
-                    <span className="text-[11px] text-paper/60">
+                    <span className="text-[11.5px] text-muted">
                       {priceLabel("gold-usd", goldPrice.label, locale)}
                     </span>
-                    <span className="font-serif text-xl font-semibold tabular-nums">
+                    <span className="font-serif text-[1.15rem] tabular-nums text-ink">
                       {formatPriceValue(goldPrice.value, goldPrice.currency, locale)}
                     </span>
                   </p>
                 )}
               </div>
             ) : (
-              <p className="mt-2 text-[12px] text-paper/60">{dict.prices.empty}</p>
+              <p className="mt-1.5 text-[12px] text-muted">{dict.prices.empty}</p>
             )}
-            <p className="mt-3 border-t border-paper/15 pt-2 text-[11px] font-medium text-paper/70">
+            <p className="mt-2 border-t border-line pt-1.5 font-sans text-[11px] uppercase tracking-[0.1em] text-accent">
               {dict.prices.live} →
             </p>
           </Link>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="relative overflow-hidden bg-night text-paper">
-        <svg
-          viewBox="0 0 720 120"
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-1/2 w-[520px] -translate-y-1/2 text-paper/[0.06]"
-        >
-          <path d="M40 110 C 220 20, 500 20, 680 110" stroke="currentColor" strokeWidth="2" />
-          <path d="M180 86 V110 M360 64 V110 M540 86 V110" stroke="currentColor" strokeWidth="2" />
-          <circle cx="360" cy="38" r="7" fill="currentColor" stroke="none" />
-          <path d="M0 110 H720" stroke="currentColor" strokeWidth="2" />
-        </svg>
-        <div className="wrap relative flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl">
-            <h2 className="font-serif text-3xl font-extrabold leading-tight sm:text-4xl">
-              {locale === "ne" ? "लाइभ डेस्क।" : locale === "de" ? "Live-Desks." : "Live desks."}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-paper/60">
-              {locale === "ne"
-                ? "पात्रो, मौसम र मूल्यहरू — स्वतः अद्यावधिक।"
-                : locale === "de"
-                  ? "Kalender, Wetter und Preise — automatisch aktualisiert."
-                  : "Calendar, weather and prices — updated automatically."}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href={`/${locale}/calendar`}
-              className="inline-flex min-h-11 items-center rounded-full border border-paper/25 px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink active:scale-[.98]"
-            >
-              {dict.calendar.title} →
-            </Link>
-            <Link
-              href={`/${locale}/prices`}
-              className="inline-flex min-h-11 items-center rounded-full border border-paper/25 px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] transition hover:border-paper hover:bg-paper hover:text-ink active:scale-[.98]"
-            >
-              {dict.prices.title} →
-            </Link>
-            <Link
-              href={`/${locale}/news`}
-              className="inline-flex min-h-11 items-center rounded-full border border-paper bg-paper px-5 font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-white active:scale-[.98]"
-            >
-              {dict.nav.news} →
-            </Link>
-          </div>
         </div>
       </section>
 
-      {picks.length > 0 && (
-        <section className="wrap py-10 lg:py-12">
-          <SectionHeading
-            label={dict.ui.editorsPicks}
-            href={`/${locale}/news`}
-            linkLabel={dict.ui.allNews}
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {picks.map((article, index) => (
-              <Reveal key={article.id} delay={index * 70} className="h-full">
-                <ArticleCard article={article} locale={locale} dict={dict} />
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="wrap grid gap-10 pb-4 lg:grid-cols-[1fr_19rem] lg:gap-14">
-        <div>
-          <SectionHeading label={dict.ui.moreStories} />
-          {more.length > 0 ? (
-            more.map((article, index) => (
-              <Reveal key={article.id} delay={index * 60}>
-                <ArticleCard article={article} locale={locale} dict={dict} variant="list" />
-              </Reveal>
-            ))
-          ) : (
-            <p className="py-6 text-sm text-muted">{dict.ui.noResults}</p>
-          )}
-        </div>
-
-        <aside className="space-y-6">
-          <div className="card-lift rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-              {dict.ui.browseTopics}
-            </h2>
-            <ul className="mt-3 divide-y divide-line/70">
-              {topics.map((topic) => (
-                <li key={topic.slug}>
-                  <Link
-                    href={`/${locale}/topics/${topic.slug}`}
-                    className="flex items-center justify-between gap-3 py-2.5 text-[13px] text-ink-soft transition hover:text-accent"
-                  >
-                    <span>{topic.name}</span>
-                    <span className="text-[11px] text-muted">{topic.articleCount}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={`/${locale}/topics`}
-              className="mt-3 inline-block text-[11.5px] font-medium text-accent hover:text-accent-dark"
-            >
-              {dict.ui.viewAll} →
-            </Link>
-          </div>
-
-          <div className="rounded-xl bg-ink p-5 text-paper">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-paper/40">
-              {dict.about.standardsTitle}
+      {/* Standards note — the paper's own statement, not a card. */}
+      <section className="wrap pb-14">
+        <div className="border-t border-ink pt-4 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
+          <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+            {copy.standards}
+          </h2>
+          <div>
+            <p className="mt-2 max-w-[70ch] text-[13.5px] leading-relaxed text-ink-soft lg:mt-0">
+              {dict.about.standards}
             </p>
-            <p className="mt-2 text-[13px] leading-relaxed text-paper/75">{dict.about.standards}</p>
+            <p className="mt-3 font-sans text-[11.5px] uppercase tracking-[0.1em] text-muted">
+              <Link href={`/${locale}/about`} className="text-accent hover:text-accent-dark">
+                {dict.nav.about} →
+              </Link>
+            </p>
           </div>
-        </aside>
+        </div>
       </section>
-
     </div>
   );
 }

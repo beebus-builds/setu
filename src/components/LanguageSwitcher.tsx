@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Locale, locales, localeNames, localeShort, switchLocalePath } from "@/lib/i18n";
-import { GlobeIcon } from "@/components/icons";
 
 export default function LanguageSwitcher({ locale }: { locale: Locale }) {
   const pathname = usePathname() || "/";
 
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-ink-soft transition hover:border-accent hover:text-accent">
-        <GlobeIcon className="h-3.5 w-3.5" />
+      <summary className="cursor-pointer list-none font-sans text-[10.5px] uppercase tracking-[0.13em] text-muted transition hover:text-accent">
         {localeShort[locale]}
         <span className="sr-only">{localeNames[locale]}</span>
+        <span aria-hidden="true" className="ml-1">
+          ▾
+        </span>
       </summary>
-      <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-xl shadow-black/5">
-        <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+      <div className="absolute right-0 top-full z-50 mt-2 w-44 border border-line bg-surface py-1">
+        <p className="px-3 pb-1 pt-1.5 font-sans text-[10px] uppercase tracking-[0.14em] text-muted">
           {locale === "de" ? "Ausgabe" : locale === "ne" ? "संस्करण" : "Edition"}
         </p>
         {locales.map((option) => {
@@ -27,14 +28,12 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
               href={switchLocalePath(pathname, option)}
               hrefLang={option}
               aria-current={active ? "true" : undefined}
-              className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
-                active
-                  ? "bg-paper-deep font-semibold text-ink"
-                  : "text-ink-soft hover:bg-paper-deep/70 hover:text-ink"
+              className={`flex items-center justify-between px-3 py-2 text-[13px] transition ${
+                active ? "font-semibold text-ink" : "text-ink-soft hover:text-accent"
               }`}
             >
               <span>{localeNames[option]}</span>
-              <span className="text-[10px] uppercase tracking-widest text-muted">
+              <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-muted">
                 {localeShort[option]}
               </span>
             </Link>

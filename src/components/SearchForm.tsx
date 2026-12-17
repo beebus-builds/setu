@@ -45,7 +45,7 @@ export default function SearchForm({
       )}
       <button
         type="submit"
-        className={`shrink-0 bg-ink font-semibold text-paper transition hover:bg-accent ${
+        className={`shrink-0 bg-ink font-semibold text-paper transition hover:bg-accent active:scale-[.97] ${
           compact ? "min-h-8 px-3 text-[11px]" : "min-h-9 px-4 text-[11.5px]"
         }`}
       >

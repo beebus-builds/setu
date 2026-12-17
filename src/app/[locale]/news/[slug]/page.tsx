@@ -20,6 +20,8 @@ import ArticleCard from "@/components/ArticleCard";
 import ArticleTools from "@/components/ArticleTools";
 import BookmarkButton from "@/components/BookmarkButton";
 import CommentSection from "@/components/CommentSection";
+import ReadingProgress from "@/components/ReadingProgress";
+import Reveal from "@/components/Reveal";
 import ShareRow from "@/components/ShareRow";
 import SectionHeading from "@/components/SectionHeading";
 import { ClockIcon } from "@/components/icons";
@@ -186,7 +188,8 @@ export default async function ArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
       />
 
-      <article className="wrap max-w-3xl pt-6 lg:pt-8">
+      <ReadingProgress />
+      <article data-reading-progress className="wrap max-w-3xl pt-6 lg:pt-8">
         <nav className="font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
           <Link href={`/${locale}/news`} className="hover:text-accent">
             {dict.nav.news}
@@ -404,9 +407,13 @@ export default async function ArticlePage({ params }: PageProps) {
             <SectionHeading label={dict.article.related} href={`/${locale}/news`} linkLabel={dict.ui.allNews} />
             <div className="grid gap-6 sm:grid-cols-3 sm:gap-0">
               {related.map((item, index) => (
-                <div key={item.id} className={index > 0 ? "sm:col-rule sm:pl-6" : "sm:pr-6"}>
+                <Reveal
+                  key={item.id}
+                  delay={index * 70}
+                  className={index > 0 ? "sm:col-rule sm:pl-6" : "sm:pr-6"}
+                >
                   <ArticleCard article={item} locale={locale} dict={dict} variant="compact" rank={index + 1} />
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>

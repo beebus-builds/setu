@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import MiniBrand from "@/components/MiniBrand";
 import NavLinks from "@/components/NavLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOutAction } from "@/actions/auth";
@@ -39,7 +40,7 @@ export default async function Header({ locale }: { locale: Locale }) {
           {user.name.split(" ")[0]}
         </span>
       </summary>
-      <div className="absolute right-0 top-full z-50 mt-2 w-56 border border-line bg-surface py-1">
+      <div className="menu-pop absolute right-0 top-full z-50 mt-2 w-56 border border-line bg-surface py-1">
         <p className="truncate border-b border-line px-4 pb-2 pt-2 text-[11px] text-muted">
           {user.email}
         </p>
@@ -127,7 +128,7 @@ export default async function Header({ locale }: { locale: Locale }) {
               >
                 <MenuIcon />
               </summary>
-              <div className="absolute left-0 top-full z-50 mt-1 w-60 border border-line bg-surface py-1">
+              <div className="menu-pop absolute left-0 top-full z-50 mt-1 w-60 border border-line bg-surface py-1">
                 {sectionItems.map((item) => (
                   <Link
                     key={item.href}
@@ -212,10 +213,12 @@ export default async function Header({ locale }: { locale: Locale }) {
         </div>
       </header>
 
-      {/* Section bar — the only sticky row. */}
-      <div className="rule-double-b sticky top-0 z-40 bg-paper">
-        <div className="wrap">
+      {/* Section bar — the only sticky row. Once the page scrolls, the
+          nameplate re-appears at its right end and the bar gains a shadow. */}
+      <div className="rule-double-b site-sticky sticky top-0 z-40 bg-paper">
+        <div className="wrap relative">
           <NavLinks locale={locale} items={sectionItems} />
+          <MiniBrand brand={dict.brand} brandNative={dict.brandNative} />
         </div>
       </div>
     </>

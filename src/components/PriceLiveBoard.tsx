@@ -221,7 +221,7 @@ export default function PriceLiveBoard({
                   key={item.metric}
                   type="button"
                   onClick={() => setSelected(item.metric)}
-                  className={`inline-flex min-h-8 items-center border px-2.5 py-1 text-[10.5px] transition ${
+                  className={`inline-flex min-h-8 items-center border px-2.5 py-1 text-[10.5px] transition active:scale-[.97] ${
                     active?.metric === item.metric
                       ? "border-ink bg-ink text-paper"
                       : "border-line bg-surface text-ink-soft hover:border-ink hover:text-accent"

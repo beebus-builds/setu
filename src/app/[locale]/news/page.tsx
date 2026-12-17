@@ -13,6 +13,7 @@ import ArticleCard from "@/components/ArticleCard";
 import TopicPills from "@/components/TopicPills";
 import Pagination from "@/components/Pagination";
 import EmptyState from "@/components/EmptyState";
+import Reveal from "@/components/Reveal";
 import { absoluteUrl } from "@/lib/format";
 import { htmlLang } from "@/lib/i18n";
 import { breadcrumbGraph, jsonLdString, websiteId } from "@/lib/seo";
@@ -118,8 +119,10 @@ export default async function NewsPage({ params, searchParams }: PageProps) {
 
       <div className="mt-4">
         {articles.length > 0 ? (
-          articles.map((article) => (
-            <ArticleCard key={article.id} article={article} locale={locale} dict={dict} variant="list" />
+          articles.map((article, index) => (
+            <Reveal key={article.id} delay={Math.min(index, 5) * 55}>
+              <ArticleCard article={article} locale={locale} dict={dict} variant="list" />
+            </Reveal>
           ))
         ) : (
           <EmptyState

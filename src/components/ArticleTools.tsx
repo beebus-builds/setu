@@ -87,7 +87,7 @@ export default function ArticleTools({
     primaryLang === "ne" ? "अक्षर आकार" : primaryLang === "de" ? "Schriftgröße" : "Text size";
 
   const buttonClass =
-    "inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-[11.5px] font-medium text-ink-soft transition hover:border-ink hover:text-accent";
+    "inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-[11.5px] font-medium text-ink-soft transition hover:border-ink hover:text-accent active:scale-[.97]";
 
   return (
     <div>

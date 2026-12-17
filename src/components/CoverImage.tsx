@@ -3,10 +3,11 @@ import type { Locale } from "@/lib/i18n";
 
 /**
  * Story art. When a story has a photograph we show it plainly — no rounded
- * frame, no zoom-on-hover, credit line where the picture ends. When it does
- * not, we do not invent one: the space carries the desk's name in the paper's
- * own type, set on a warm ground, so a text-only story still reads as part of
- * the page rather than a broken image.
+ * frame; the only motion is a slow, slight zoom when a reader hovers the card
+ * (still under reduced motion), and the credit line stays put where the
+ * picture ends. When it does not, we do not invent one: the space carries the
+ * desk's name in the paper's own type, set on a warm ground, so a text-only
+ * story still reads as part of the page rather than a broken image.
  */
 export default function CoverImage({
   article,
@@ -33,7 +34,7 @@ export default function CoverImage({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none group-hover:scale-[1.035]"
         />
       ) : (
         <div

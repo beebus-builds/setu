@@ -188,7 +188,7 @@ export default async function HomePage({ params }: PageProps) {
       {/* Latest strip — real stories only, and only when one is actually new. */}
       {isFresh && freshest && (
         <div className="border-b border-line bg-paper-deep/60">
-          <div className="wrap flex items-baseline gap-3 overflow-hidden py-2">
+          <div className="rise wrap flex items-baseline gap-3 overflow-hidden py-2">
             <span className="shrink-0 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               {copy.latestLabel}
             </span>
@@ -301,22 +301,23 @@ export default async function HomePage({ params }: PageProps) {
         />
         <p className="-mt-2 mb-6 max-w-[60ch] text-[13.5px] leading-relaxed text-muted">{copy.desksNote}</p>
         <div className="grid gap-x-10 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map((section) => (
-            <Link
-              key={section.slug}
-              href={sectionPath(locale, section.slug)}
-              className="group flex items-baseline justify-between gap-4 border-b border-line py-3 transition-colors hover:border-ink"
-            >
-              <span className="min-w-0">
-                <span className="font-serif text-[1.2rem] text-ink transition-colors group-hover:text-accent">
-                  {section.name[locale]}
+          {sections.map((section, index) => (
+            <Reveal key={section.slug} delay={Math.min(index, 5) * 45} className="h-full">
+              <Link
+                href={sectionPath(locale, section.slug)}
+                className="group flex h-full items-baseline justify-between gap-4 border-b border-line py-3 transition-colors hover:border-ink"
+              >
+                <span className="min-w-0">
+                  <span className="font-serif text-[1.2rem] text-ink transition-colors group-hover:text-accent">
+                    {section.name[locale]}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[12px] text-muted">{section.blurb[locale]}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-[12px] text-muted">{section.blurb[locale]}</span>
-              </span>
-              <span className="shrink-0 font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
-                {counts.get(section.topic) ?? 0}
-              </span>
-            </Link>
+                <span className="shrink-0 font-sans text-[10.5px] uppercase tracking-[0.1em] text-muted">
+                  {counts.get(section.topic) ?? 0}
+                </span>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -371,8 +372,8 @@ export default async function HomePage({ params }: PageProps) {
         <section className="wrap py-10" aria-label={dict.ui.moreStories}>
           <SectionHeading label={dict.ui.moreStories} href={`/${locale}/news`} linkLabel={dict.ui.allNews} />
           <div className="grid gap-x-10 sm:grid-cols-2">
-            {more.map((article) => (
-              <Reveal key={article.id}>
+            {more.map((article, index) => (
+              <Reveal key={article.id} delay={(index % 2) * 90 + Math.floor(index / 2) * 40}>
                 <ArticleCard article={article} locale={locale} dict={dict} variant="list" />
               </Reveal>
             ))}
@@ -384,9 +385,10 @@ export default async function HomePage({ params }: PageProps) {
       <section className="wrap pb-12" aria-label={copy.almanac}>
         <SectionHeading label={copy.almanac} href={`/${locale}/calendar`} linkLabel={dict.ui.viewAll} />
         <div className="grid gap-8 sm:grid-cols-3 sm:gap-0">
+          <Reveal className="sm:pr-6">
           <Link
             href={`/${locale}/calendar`}
-            className="group sm:pr-6"
+            className="group block"
           >
             <p className="kicker text-muted">
               {dict.calendar.title} · {dict.calendar.upcoming}
@@ -409,8 +411,10 @@ export default async function HomePage({ params }: PageProps) {
               <span lang={locale === "ne" ? "ne" : undefined}>{bsToday.long}</span>
             </p>
           </Link>
+          </Reveal>
 
-          <Link href={`/${locale}/calendar`} className="group sm:col-rule sm:px-6">
+          <Reveal delay={90} className="sm:col-rule sm:px-6">
+          <Link href={`/${locale}/calendar`} className="group block">
             <p className="kicker text-muted">{dict.weather.title}</p>
             {weather ? (
               <div className="mt-1.5 space-y-1">
@@ -434,8 +438,10 @@ export default async function HomePage({ params }: PageProps) {
               {dict.weather.forecast} →
             </p>
           </Link>
+          </Reveal>
 
-          <Link href={`/${locale}/prices`} className="group sm:col-rule sm:pl-6">
+          <Reveal delay={180} className="sm:col-rule sm:pl-6">
+          <Link href={`/${locale}/prices`} className="group block">
             <p className="kicker text-muted">{dict.prices.title}</p>
             {fxPrice ? (
               <div className="mt-1.5 space-y-1">
@@ -463,6 +469,7 @@ export default async function HomePage({ params }: PageProps) {
               {dict.prices.live} →
             </p>
           </Link>
+          </Reveal>
         </div>
       </section>
 

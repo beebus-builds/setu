@@ -52,9 +52,9 @@ export default function BookmarkButton({
         disabled={pending}
         aria-pressed={saved}
         aria-label={saved ? savedLabel : saveLabel}
-        className="p-2 text-ink-soft transition hover:text-accent"
+        className="p-2 text-ink-soft transition hover:text-accent active:scale-90"
       >
-        <BookmarkIcon filled={saved} className={`h-5 w-5 ${saved ? "text-accent" : ""}`} />
+        <BookmarkIcon filled={saved} className={`h-5 w-5 transition-colors ${saved ? "text-accent" : ""}`} />
       </button>
     );
   }
@@ -65,7 +65,7 @@ export default function BookmarkButton({
       onClick={onClick}
       disabled={pending}
       aria-pressed={saved}
-      className={`inline-flex items-center gap-2 border px-3 py-1.5 text-[11.5px] font-medium transition ${
+      className={`inline-flex items-center gap-2 border px-3 py-1.5 text-[11.5px] font-medium transition active:scale-[.97] ${
         saved
           ? "border-accent text-accent"
           : "border-line text-ink-soft hover:border-ink hover:text-accent"

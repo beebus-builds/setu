@@ -33,7 +33,10 @@ export default function Pagination({
       aria-label="Pagination"
     >
       {page > 1 ? (
-        <Link href={href(page - 1)} className="text-ink-soft transition hover:text-accent">
+        <Link
+          href={href(page - 1)}
+          className="inline-flex h-7 min-w-7 items-center justify-center border border-transparent text-ink-soft transition hover:border-line-strong hover:text-accent active:scale-90"
+        >
           ←
         </Link>
       ) : (
@@ -47,11 +50,17 @@ export default function Pagination({
           <span key={candidate} className="flex items-center gap-4">
             {gap && <span className="text-muted">…</span>}
             {candidate === page ? (
-              <span aria-current="page" className="font-semibold text-accent">
+              <span
+                aria-current="page"
+                className="inline-flex h-7 min-w-7 items-center justify-center border border-accent font-semibold text-accent"
+              >
                 {candidate}
               </span>
             ) : (
-              <Link href={href(candidate)} className="text-ink-soft transition hover:text-accent">
+              <Link
+                href={href(candidate)}
+                className="inline-flex h-7 min-w-7 items-center justify-center border border-transparent text-ink-soft transition hover:border-line-strong hover:text-accent active:scale-90"
+              >
                 {candidate}
               </Link>
             )}
@@ -60,7 +69,10 @@ export default function Pagination({
       })}
 
       {page < totalPages ? (
-        <Link href={href(page + 1)} className="text-ink-soft transition hover:text-accent">
+        <Link
+          href={href(page + 1)}
+          className="inline-flex h-7 min-w-7 items-center justify-center border border-transparent text-ink-soft transition hover:border-line-strong hover:text-accent active:scale-90"
+        >
           →
         </Link>
       ) : (

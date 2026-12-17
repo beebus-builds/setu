@@ -211,6 +211,20 @@
   color: var(--color-ink-soft);
 }
 
+/* In-page anchors land clear of the sticky section bar. */
+[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+/* The sticky section bar: a soft shadow once the page has been scrolled, so
+ * the rule reads as a layer above the story rather than a line in it. */
+.site-sticky {
+  transition: box-shadow 0.3s ease;
+}
+html.is-scrolled .site-sticky {
+  box-shadow: 0 14px 26px -20px color-mix(in srgb, var(--color-night) 60%, transparent);
+}
+
 /* Nav link: editorial underline that draws in from the left. */
 .nav-link {
   position: relative;
@@ -501,6 +515,45 @@ html[lang="ne"] .article-body {
 }
 .title-link:hover {
   background-size: 100% 1px;
+}
+
+/* Market ticker: a slow, seamless marquee. The track holds two identical
+ * groups, so -50% lands exactly where it started. Hover or keyboard focus
+ * pauses it; reduced motion stops it and the strip scrolls by hand instead. */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker-scroll 55s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* Dropdown panels (account menu, mobile section menu) settle in when opened. */
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.menu-pop {
+  animation: menu-pop 0.16s ease-out both;
 }
 
 @utility no-scrollbar {

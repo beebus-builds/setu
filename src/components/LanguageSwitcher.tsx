@@ -16,7 +16,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
           ▾
         </span>
       </summary>
-      <div className="absolute right-0 top-full z-50 mt-2 w-44 border border-line bg-surface py-1">
+      <div className="menu-pop absolute right-0 top-full z-50 mt-2 w-44 border border-line bg-surface py-1">
         <p className="px-3 pb-1 pt-1.5 font-sans text-[10px] uppercase tracking-[0.14em] text-muted">
           {locale === "de" ? "Ausgabe" : locale === "ne" ? "संस्करण" : "Edition"}
         </p>

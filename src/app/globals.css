@@ -242,6 +242,7 @@ html.is-scrolled .site-sticky {
   transition: transform 0.22s ease;
 }
 .nav-link:hover::after,
+.nav-link:active::after,
 .nav-link[aria-current="page"]::after {
   transform: scaleX(1);
 }
@@ -513,8 +514,39 @@ html[lang="ne"] .article-body {
   background-position: 0 100%;
   transition: background-size 0.3s ease;
 }
-.title-link:hover {
+.title-link:hover,
+.title-link:active {
   background-size: 100% 1px;
+}
+
+/* Mobile menu toggle: the hamburger turns into an X while the section
+ * panel is open, so a tap answers the finger before the list appears. */
+.icon-swap {
+  position: relative;
+  display: block;
+  height: 20px;
+  width: 20px;
+}
+.icon-swap > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s ease;
+}
+.icon-swap .icon-alt {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+details[open] .icon-swap .icon-main {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+details[open] .icon-swap .icon-alt {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 /* Market ticker: a slow, seamless marquee. The track holds two identical

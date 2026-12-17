@@ -34,7 +34,7 @@ export default function MiniBrand({
   return (
     <span
       aria-hidden="true"
-      className={`absolute right-0 top-0 hidden h-full items-center gap-1.5 bg-paper pl-10 transition-opacity duration-300 lg:flex ${
+      className={`absolute right-0 top-0 hidden h-full items-center gap-1.5 bg-paper pl-10 transition-opacity duration-300 md:flex ${
         scrolled ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >

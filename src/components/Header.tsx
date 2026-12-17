@@ -8,7 +8,7 @@ import MiniBrand from "@/components/MiniBrand";
 import NavLinks from "@/components/NavLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOutAction } from "@/actions/auth";
-import { BookmarkIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
+import { BookmarkIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
 import { initials } from "@/lib/format";
 import { sections, sectionPath } from "@/lib/sections";
 
@@ -123,10 +123,13 @@ export default async function Header({ locale }: { locale: Locale }) {
           <div className="flex items-center gap-2">
             <details className="group relative lg:hidden">
               <summary
-                className="flex h-9 w-9 cursor-pointer list-none items-center justify-center text-ink-soft transition hover:text-accent"
+                className="flex h-9 w-9 cursor-pointer list-none items-center justify-center text-ink-soft transition hover:text-accent active:scale-90"
                 aria-label={dict.nav.topics}
               >
-                <MenuIcon />
+                <span className="icon-swap">
+                  <MenuIcon className="icon-main" />
+                  <CloseIcon className="icon-alt" />
+                </span>
               </summary>
               <div className="menu-pop absolute left-0 top-full z-50 mt-1 w-60 border border-line bg-surface py-1">
                 {sectionItems.map((item) => (

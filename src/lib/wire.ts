@@ -271,6 +271,10 @@ async function topicIdsBySlug() {
 }
 
 function topicFor(category: string, haystack: string, topics: Map<string, string>) {
+  // Desk categories from the feed itself win first — a TechCrunch/Ars
+  // Technica item is a technology story even when it mentions Nepal.
+  if (category === "technology" && topics.has("technology")) return topics.get("technology") ?? null;
+  if (category === "science" && topics.has("science")) return topics.get("science") ?? null;
   if (category === "sport" && topics.has("sport")) return topics.get("sport") ?? null;
   if (category === "economy" && topics.has("business")) return topics.get("business") ?? null;
   if (category === "culture" && topics.has("culture")) return topics.get("culture") ?? null;
@@ -283,6 +287,7 @@ function topicFor(category: string, haystack: string, topics: Map<string, string
   if (DIASPORA_TERMS.some((term) => haystack.includes(term)) && topics.has("diaspora")) {
     return topics.get("diaspora") ?? null;
   }
+  if (category === "conflict" && topics.has("politics")) return topics.get("politics") ?? null;
   return null;
 }
 

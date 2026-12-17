@@ -21,12 +21,20 @@ function loadEnv(): void {
 }
 
 function mapTopicSlug(item: { category: string; title: string; summary: string | null }): string {
+  // Desk categories from the feed win first: TechCrunch/Ars Technica items
+  // are technology stories, Nature items are science — previously these
+  // fell through to the keyword rules below and were filed as "world",
+  // so the technology (and science) desks never received a candidate and
+  // the daily compile's one-per-topic coverage could never fire for them.
+  if (item.category === "technology") return "technology";
+  if (item.category === "science") return "science";
   if (item.category === "sport") return "sport";
   if (item.category === "economy") return "business";
   if (item.category === "culture") return "culture";
   const hay = `${item.title} ${item.summary ?? ""}`.toLowerCase();
   if (/(nepal|kathmandu|pokhara|nepali)/.test(hay)) return "nepal";
   if (/(germany|berlin|deutschland|munich|hamburg)/.test(hay)) return "germany";
+  if (item.category === "conflict") return "politics";
   return "world";
 }
 
@@ -74,13 +82,37 @@ async function main(): Promise<void> {
         createdAt: { gte: new Date(Date.now() - 2 * 3_600_000) },
       },
       orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
-      take: 40,
+      take: 200,
       include: { source: { select: { name: true } } },
     });
 
+    // Spread the mirror budget across desks round-robin by mapped topic
+    // (best item of each topic first), so high-scoring Nepal items cannot
+    // crowd technology/science out of the 15 mirrored slots every run.
+    const buckets = new Map<string, Array<(typeof items)[number] & { topicSlug: string }>>();
+    for (const item of items) {
+      const topicSlug = mapTopicSlug(item);
+      const list = buckets.get(topicSlug) ?? [];
+      list.push({ ...item, topicSlug });
+      buckets.set(topicSlug, list);
+    }
+    const ordered: Array<(typeof items)[number] & { topicSlug: string }> = [];
+    let added = true;
+    while (added && ordered.length < 40) {
+      added = false;
+      for (const list of buckets.values()) {
+        const next = list.shift();
+        if (next) {
+          ordered.push(next);
+          added = true;
+          if (ordered.length >= 40) break;
+        }
+      }
+    }
+
     let inserted = 0;
     let dupSkipped = 0;
-    for (const item of items) {
+    for (const item of ordered) {
       if (inserted >= 15) break;
       const dup = await db.newsCandidate.findFirst({
         where: {
@@ -93,7 +125,7 @@ async function main(): Promise<void> {
         dupSkipped += 1;
         continue;
       }
-      const topicSlug = mapTopicSlug(item);
+      const topicSlug = item.topicSlug;
       await db.newsCandidate.create({
         data: {
           title: item.title.slice(0, 300),

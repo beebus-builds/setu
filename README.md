@@ -20,9 +20,9 @@ npm run dev        # http://localhost:3000
 ```
 
 `npm run setup` pushes the schema to the database in `.env`, generates the Prisma
-client and loads sample content, three people and a few comments. The site
-redirects `/` to the reader's saved edition, falling back to their browser
-language.
+client and loads sample content, three people and a few comments. The bare
+domain always opens in English first (`/` redirects to `/en`); the Nepali
+and German editions are reached through their slug URLs (`/ne/…`, `/de/…`).
 
 ### Newsroom accounts (created by the seed)
 

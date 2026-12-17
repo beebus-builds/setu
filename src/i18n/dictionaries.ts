@@ -6,7 +6,7 @@ const en = {
   tagline: "Independent reporting from Nepal and the world",
   seo: {
     description:
-      "Setu (सेतु) — independent world news in English, Nepali and German. Global politics, markets, prices, tech and sport, with deep Nepal, Germany and diaspora coverage.",
+      "Setu News (सेतु) — independent world news in English, Nepali and German, with deep Nepal, Germany and diaspora coverage, plus prices and calendar.",
     keywords:
       "Setu news, world news, global news, Weltnachrichten, विश्व समाचार, Nepal news, नेपाली समाचार, Germany news, gold price today, oil price, exchange rates, सुनको मूल्य, Wechselkurse, Nachrichten Nepal, Nepali diaspora news",
   },

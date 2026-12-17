@@ -33,14 +33,14 @@ export function siteGraph(locale: Locale) {
         "@id": organizationId,
         name: SITE_NAME,
         alternateName: ["Setu News", SITE_NATIVE_NAME],
-        url: `${origin}/${locale}`,
+        url: `${origin}/en`,
         slogan: "News, calendar, weather and prices",
         email: CONTACT_EMAIL,
         logo: {
           "@type": "ImageObject",
-          url: absoluteUrl("/favicon.svg"),
-          width: 64,
-          height: 64,
+          url: absoluteUrl("/icons/icon-512.png"),
+          width: 512,
+          height: 512,
         },
         address: [
           {
@@ -60,7 +60,7 @@ export function siteGraph(locale: Locale) {
       {
         "@type": "WebSite",
         "@id": websiteId,
-        url: `${origin}/${locale}`,
+        url: `${origin}/en`,
         name: SITE_NAME,
         inLanguage: locales.map((option) => htmlLang[option]),
         publisher: { "@id": organizationId },

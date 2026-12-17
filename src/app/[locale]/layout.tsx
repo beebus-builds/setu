@@ -64,7 +64,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const languages = Object.fromEntries(locales.map((option) => [option, `/${option}`]));
 
   const ogImage = `/${locale}/opengraph-image`;
-  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION || undefined;
+  // Google Search Console token for setu-news.vercel.app (the HTML-file
+  // verification at /google16490a921d5328f2.html is the primary proof; this
+  // meta tag is the same property's fallback). Env still wins if rotated.
+  const googleVerification =
+    process.env.GOOGLE_SITE_VERIFICATION || "16490a921d5328f2";
   const bingVerification = process.env.BING_SITE_VERIFICATION || undefined;
 
   return {
